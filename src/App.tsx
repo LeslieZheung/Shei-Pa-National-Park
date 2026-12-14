@@ -31,7 +31,7 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-2 sm:px-6 sm:py-3 lg:px-10">
           <a href="#main" className="flex flex-col py-1">
             <span className="kicker hidden text-[10px] text-white/80 sm:block">Shei-Pa National Park</span>
-            <span className="font-serif whitespace-nowrap sm:mt-1 text-lg font-semibold tracking-heading text-white">雪霸三境</span>
+            <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-white sm:mt-1 sm:text-2xl">雪霸三境</span>
           </a>
           <nav aria-label="頁面段落" className="hidden gap-8 text-[14px] text-white/85 lg:flex">
             <a href="#species" className="hover:text-white">保育物種</a>
