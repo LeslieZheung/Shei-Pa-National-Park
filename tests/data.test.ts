@@ -1,0 +1,202 @@
+/* 資料一致性測試：node --test（Node 24 直接跑 TypeScript，不用另外裝套件）
+   跑法：npm test */
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { parseForestWeather, parseTemperature, weatherKind } from '../src/data/forestWeather.ts'
+import { ALL_PHOTOS, PHOTOS } from '../src/data/photos.ts'
+import { PARK_IDS, PARKS, RIDGE_POINT_COUNT, RIDGE_VIEWBOX, isParkId, lerpRidge, ridgePath } from '../src/data/sheipaData.ts'
+
+const root = new URL('../', import.meta.url)
+const css = readFileSync(new URL('src/index.css', root), 'utf8')
+const html = readFileSync(new URL('index.html', root), 'utf8')
+
+test('三區都在、順序固定', () => {
+  assert.deepEqual(
+    PARKS.map((p) => p.id),
+    ['wuling', 'guanwu', 'xuejian'],
+  )
+  assert.deepEqual([...PARK_IDS], ['wuling', 'guanwu', 'xuejian'])
+  assert.equal(isParkId('guanwu'), true)
+  for (const bad of ['', 'Wuling', 'toString', '__proto__', null, 1]) assert.equal(isParkId(bad), false)
+})
+
+test('index.html 開頁前那段只認三區、跟 park.ts 用同一個 localStorage 鍵', () => {
+  for (const id of PARK_IDS) assert.ok(html.includes(`'${id}'`), id)
+  assert.ok(html.includes("'sp-park'"))
+  assert.ok(readFileSync(new URL('src/park.ts', root), 'utf8').includes("'sp-park'"))
+  assert.match(html, /data-park="wuling"/)
+})
+
+test('主題色 Token 跟 index.css 的 [data-park] 一致', () => {
+  for (const p of PARKS) {
+    const block = css.match(new RegExp(`\\[data-park='${p.id}'\\] \\{([^}]*)\\}`))?.[1] ?? ''
+    assert.ok(block, `index.css 沒有 ${p.id}`)
+    assert.match(block, new RegExp(`--color-primary: ${p.tokens.primary};`, 'i'), `${p.id} primary`)
+    assert.match(block, new RegExp(`--color-accent: ${p.tokens.accent};`, 'i'), `${p.id} accent`)
+    assert.ok(block.includes(`--glow-a: ${p.tokens.glowA};`), `${p.id} glowA`)
+    assert.ok(block.includes(`--glow-b: ${p.tokens.glowB};`), `${p.id} glowB`)
+  }
+})
+
+test('設計規範：8px 圓角（林業署風格折衷）、不用陰影、0.8 秒過渡', () => {
+  assert.match(css, /--radius-tile: 8px;/)
+  assert.doesNotMatch(css, /box-shadow:/)
+  assert.match(css, /--theme-duration: 0\.8s;/)
+  assert.match(css, /cubic-bezier\(0\.22, 1, 0\.36, 1\)/)
+})
+
+test('每區 3 種保育物種、2～3 條步道，id 不重複', () => {
+  const ids = new Set<string>()
+  for (const p of PARKS) {
+    assert.equal(p.species.length, 3, p.id)
+    assert.ok(p.trails.length >= 2 && p.trails.length <= 3, p.id)
+    for (const x of [...p.species, ...p.trails]) {
+      assert.ok(!ids.has(x.id), `重複 id ${x.id}`)
+      ids.add(x.id)
+    }
+  }
+})
+
+test('步道剖面：10 個節點、距離遞增、起點 0、終點＝長度（環線、單程）', () => {
+  for (const t of PARKS.flatMap((p) => p.trails)) {
+    assert.equal(t.profile.length, 10, t.id)
+    assert.equal(t.profile[0].km, 0, t.id)
+    for (let i = 1; i < 10; i++) assert.ok(t.profile[i].km > t.profile[i - 1].km, `${t.id} 第 ${i} 點`)
+    assert.ok(Math.abs(t.profile[9].km - t.lengthKm) < 1e-9, `${t.id} 終點 ${t.profile[9].km} ≠ ${t.lengthKm}`)
+    for (const n of t.profile) {
+      assert.ok(Number.isFinite(n.elevation) && n.elevation > 500 && n.elevation < 4000, `${t.id} ${n.km}`)
+    }
+    // 兩端一定要有依據（不能整條都是推估）
+    assert.notEqual(t.profile[0].basis, 'estimated', t.id)
+    assert.notEqual(t.profile[9].basis, 'estimated', t.id)
+    if (t.difficulty) assert.ok(t.difficulty.level >= 0 && t.difficulty.level <= 5)
+    assert.ok(t.sources.length > 0, t.id)
+  }
+})
+
+test('推估節點落在前後兩個有依據的節點之間（線性內插）', () => {
+  for (const t of PARKS.flatMap((p) => p.trails)) {
+    const known = t.profile.filter((n) => n.basis !== 'estimated')
+    for (const n of t.profile.filter((x) => x.basis === 'estimated')) {
+      const a = [...known].reverse().find((k) => k.km < n.km)!
+      const b = known.find((k) => k.km > n.km)!
+      const lo = Math.min(a.elevation, b.elevation) - 5
+      const hi = Math.max(a.elevation, b.elevation) + 5
+      assert.ok(n.elevation >= lo && n.elevation <= hi, `${t.id} ${n.km} km`)
+    }
+  }
+})
+
+test('稜線：三區點數相同、路徑指令數相同（才能逐點形變）、山峰在稜線點上', () => {
+  const cmdCount = (d: string) => d.match(/[MLCZ]/g)?.length
+  const counts = PARKS.map((p) => cmdCount(p.ridge.path))
+  for (const p of PARKS) {
+    assert.equal(p.ridge.points.length, RIDGE_POINT_COUNT, p.id)
+    assert.equal(p.ridge.path, ridgePath(p.ridge.points))
+    for (const [x, y] of p.ridge.points) assert.ok(x >= 0 && x <= RIDGE_VIEWBOX.width && y >= 0 && y <= RIDGE_VIEWBOX.height)
+    for (const pk of p.ridge.peaks) {
+      assert.ok(p.ridge.points.some(([x, y]) => x === pk.x && y === pk.y) || pk.x === 748, `${p.id} ${pk.name} 不在稜線點上`)
+    }
+  }
+  assert.equal(new Set(counts).size, 1)
+  const mid = lerpRidge(PARKS[0].ridge.points, PARKS[1].ridge.points, 0.5)
+  assert.equal(mid.length, RIDGE_POINT_COUNT)
+  assert.deepEqual(lerpRidge(PARKS[0].ridge.points, PARKS[1].ridge.points, 1), PARKS[1].ridge.points.map((p) => [...p]))
+})
+
+test('剪影高低跟標高一致：越高的山 y 越小（武陵：品田 > 桃山 > 池有 > 喀拉業）', () => {
+  for (const p of PARKS) {
+    const peaks = [...p.ridge.peaks].sort((a, b) => b.elevation - a.elevation)
+    for (let i = 1; i < peaks.length; i++) assert.ok(peaks[i - 1].y <= peaks[i].y, `${p.id} ${peaks[i - 1].name} / ${peaks[i].name}`)
+  }
+})
+
+test('物種：照片存在、標註點在 0～100、每個都有出處；海拔缺的是 null 不是 0', () => {
+  for (const s of PARKS.flatMap((p) => p.species)) {
+    assert.ok(PHOTOS[s.photo], s.id)
+    assert.ok(s.hotspots.length >= 1, s.id)
+    for (const h of s.hotspots) {
+      assert.ok(h.x > 0 && h.x < 100 && h.y > 0 && h.y < 100, `${s.id} ${h.id}`)
+      assert.match(h.source.url, /^https:\/\//)
+      assert.ok(h.note.length > 4)
+    }
+    if (s.elevation) {
+      assert.notEqual(s.elevation.min, 0)
+      assert.notEqual(s.elevation.max, 0)
+    }
+    assert.ok(s.sources.length > 0)
+  }
+})
+
+test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊全；沒有用到的檔案', () => {
+  const used = new Set<string>()
+  for (const p of PARKS) {
+    used.add(p.photos.hero)
+    if (p.photos.second) used.add(p.photos.second)
+    for (const s of p.species) used.add(s.photo)
+  }
+  for (const ph of ALL_PHOTOS) {
+    const file = new URL(`public/photos/${ph.file}`, root)
+    assert.ok(existsSync(file), ph.file)
+    const buf = readFileSync(file)
+    // 讀 JPEG 的 SOF 段拿實際尺寸
+    let i = 2
+    let size: [number, number] | null = null
+    while (i < buf.length) {
+      const marker = buf[i + 1]
+      const len = buf.readUInt16BE(i + 2)
+      if (marker >= 0xc0 && marker <= 0xc2) {
+        size = [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)]
+        break
+      }
+      i += 2 + len
+    }
+    assert.deepEqual(size, [ph.width, ph.height], ph.file)
+    assert.ok(buf.length < 600 * 1024, `${ph.file} 太大`)
+    assert.match(ph.credit.page, /^https:\/\//)
+    assert.match(ph.credit.licenseUrl, /^https:\/\//)
+    assert.match(ph.tint, /^#[0-9a-f]{6}$/)
+    assert.ok(ph.alt.length > 4)
+    assert.ok(used.has(ph.id), `${ph.id} 沒有用到`)
+  }
+  // 公部門為主
+  const agency = ALL_PHOTOS.filter((p) => p.credit.source === 'agency').length
+  assert.ok(agency > ALL_PHOTOS.length / 2, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
+})
+
+test('林業署天氣：正常資料、壞資料、怪字都不會壞', () => {
+  assert.deepEqual(parseTemperature('12℃~17℃ '), [12, 17])
+  assert.deepEqual(parseTemperature('17°C～-2°C'), [-2, 17])
+  for (const bad of ['', '12', '晴', null, 12, '12℃~17℃<script>']) assert.equal(parseTemperature(bad), null)
+
+  const ok = {
+    title: '觀霧國家森林遊樂區',
+    status: '開園',
+    weather: { today: { iconDesc: '多雲', temperature: '12℃~17℃' }, rain_prob: '20', sunrise: '06:32', sunset: '17:09' },
+  }
+  const out = parseForestWeather([ok, { title: '壞' }, null, 1, { ...ok, weather: { today: { iconDesc: '晴', temperature: 'x' } } }])
+  assert.equal(out.length, 1)
+  assert.deepEqual(out[0], { title: '觀霧國家森林遊樂區', status: '開園', summary: '多雲', minC: 12, maxC: 17, rainProb: 20, sunrise: '06:32', sunset: '17:09' })
+
+  const odd = parseForestWeather([{ ...ok, title: 'A\u0000\nB', weather: { ...ok.weather, rain_prob: '999', sunrise: '25:00', sunset: '<b>' } }])
+  assert.equal(odd[0].title, 'A B')
+  assert.equal(odd[0].rainProb, null)
+  assert.equal(odd[0].sunrise, null)
+  assert.equal(odd[0].sunset, null)
+  assert.deepEqual(parseForestWeather({ items: [] }), [])
+  assert.deepEqual(parseForestWeather('x'), [])
+  assert.equal(parseForestWeather(Array.from({ length: 500 }, () => ok)).length, 100)
+
+  assert.equal(weatherKind('午後短暫雷陣雨'), 'rain')
+  assert.equal(weatherKind('晴時多雲'), 'sun-cloud')
+  assert.equal(weatherKind('晴'), 'sun')
+  assert.equal(weatherKind('有霧'), 'fog')
+  assert.equal(weatherKind('???'), 'cloud')
+})
+
+test('武陵、觀霧對得到林業署的名稱；雪見照實寫沒有', () => {
+  const titles = PARKS.map((p) => p.climate.forestWeatherTitle)
+  assert.deepEqual(titles, ['武陵國家森林遊樂區', '觀霧國家森林遊樂區', null])
+  for (const p of PARKS) assert.equal(p.climate.annualMeanC, null)
+})

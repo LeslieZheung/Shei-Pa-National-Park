@@ -4,7 +4,7 @@
    原則：不搶眼的自然大地色、襯線／無襯線對比、極度克制的動態。
    三境（武陵／觀霧／雪見）共用「暖霧紙白」底色與微透白霧面卡片，
    只換主色（--color-primary）、輔助點綴（--color-accent）與環境光暈（--bg-glow）。
-   切換：<html data-theme="wuling | guanwu | xuejian">（預設武陵）。
+   切換：<html data-park="wuling | guanwu | xuejian">（預設武陵）。
    ========================================================================= */
 
 /* Google Fonts 必須寫在 @import "tailwindcss" 之前（CSS 規定 @import 只能在最前面） */
@@ -25,6 +25,12 @@
   inherits: true;
   initial-value: #c86d51;
 }
+/* 深色色帶（頂部列、頁尾、資訊色塊）：林業署網站的深森林綠，依園區微調 */
+@property --color-deep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1a3d36;
+}
 @property --glow-a {
   syntax: '<color>';
   inherits: true;
@@ -38,30 +44,35 @@
 
 /* ---------- 1. Tailwind 主題（三境共用的部分） ----------
    寫在 @theme 的會輸出成 :root 變數並產生 utility（bg-primary、text-ink、font-serif…）；
-   主色、輔色在下面依 data-theme 覆寫，utility 會跟著變。 */
+   主色、輔色在下面依 data-park 覆寫，utility 會跟著變。 */
 @theme {
   /* 主題色（預設＝武陵，實際值見第 2 段） */
   --color-primary: #264e46;
   --color-accent: #c86d51;
+  --color-deep: #1a3d36;
 
   /* 文字、線條：帶暖灰，跟暖霧紙白同一個色溫 */
   --color-ink: #2a2925; /* 主要文字 */
   --color-ink-soft: #5e5b53; /* 次要文字（底色上對比 6.3:1） */
   --color-line: #e5e2da; /* 分隔線、卡片邊框 */
 
-  /* 字型：英數字用 Plus Jakarta Sans，中文落到 Noto Sans TC */
+  /* 字型：標題與引言＝思源宋體；內文與介面標籤＝思源黑體；海拔、氣溫、距離等數據＝Plus Jakarta Sans（font-figure） */
   --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
-  --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-figure: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, sans-serif;
 
-  /* 標題字距：雜誌式的編輯感 */
-  --tracking-heading: 0.12em;
-  --tracking-display: 0.15em;
+  /* 字距：中文主標 0.15em（2026/12/14 美學錨點，取代 0.12em）；英文微標籤 0.25em */
+  --tracking-heading: 0.15em;
+  --tracking-label: 0.25em;
 
   /* 緩動：0.8s、cubic-bezier(0.22, 1, 0.36, 1) */
   --ease-sp: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --radius-card: 16px;
-  --shadow-card: 0 1px 2px rgb(42 41 37 / 0.04), 0 12px 32px -16px rgb(42 41 37 / 0.18);
+  /* 圓角：2026/12/14 美學錨點原訂 2px；使用者同日要求帶出林業署風格（該署網站 20～30px），折衷取 8px（rounded-tile） */
+  --radius-card: 8px;
+  --radius-tile: 8px;
+  /* 零重陰影：不用陰影，改用 1px 髮絲線（文字色 15%） */
+  --color-hair: rgb(42 41 37 / 0.15);
 }
 
 /* 底色、卡片底：不屬於 Tailwind 的 --color-* 命名，另外接成 bg-base、bg-surface */
@@ -96,25 +107,28 @@
 
 /* 武陵遊憩區：七家灣溪、櫻花鉤吻鮭、秋楓 */
 :root,
-[data-theme='wuling'] {
+[data-park='wuling'] {
   --color-primary: #264e46;
   --color-accent: #c86d51;
+  --color-deep: #1a3d36; /* 林業署網站的深森林綠 */
   --glow-a: rgb(38 78 70 / 0.1); /* 淡青綠 */
   --glow-b: rgb(200 109 81 / 0.09); /* 暖橘 */
 }
 
 /* 觀霧遊憩區：雲霧檜木林、聖稜線、山椒魚 */
-[data-theme='guanwu'] {
+[data-park='guanwu'] {
   --color-primary: #3b4d59;
   --color-accent: #8fa3b0;
+  --color-deep: #27353f;
   --glow-a: rgb(59 77 89 / 0.1); /* 淡藍灰 */
   --glow-b: rgb(255 255 255 / 0.9); /* 霧白 */
 }
 
 /* 雪見遊憩區：闊葉森林、大安溪谷、泰雅文化 */
-[data-theme='xuejian'] {
+[data-park='xuejian'] {
   --color-primary: #233d2c;
   --color-accent: #b5894c;
+  --color-deep: #182b20;
   --glow-a: rgb(106 128 82 / 0.12); /* 淡苔綠 */
   --glow-b: rgb(181 137 76 / 0.1); /* 暖棕 */
 }
@@ -132,16 +146,30 @@
     transition:
       --color-primary var(--theme-duration) var(--ease-sp),
       --color-accent var(--theme-duration) var(--ease-sp),
+      --color-deep var(--theme-duration) var(--ease-sp),
       --glow-a var(--theme-duration) var(--ease-sp),
       --glow-b var(--theme-duration) var(--ease-sp);
   }
 
   body {
+    position: relative;
+    isolation: isolate; /* 讓下面的紙紋（z-index:-1）只蓋在底色上、不蓋照片與文字 */
     min-height: 100dvh;
-    line-height: 1.75;
+    line-height: 1.8;
     /* 光暈固定在視窗上，捲動時不跟著跑（宣紙留白、自然呼吸） */
     background-image: var(--bg-glow);
     background-attachment: fixed;
+  }
+
+  /* 紙張肌理：feTurbulence 噪點，透明度 0.03，像美術紙 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   h1,
@@ -156,7 +184,6 @@
 
   h1 {
     font-weight: 700;
-    letter-spacing: var(--tracking-display);
   }
 
   ::selection {
@@ -171,20 +198,46 @@
 
 /* ---------- 4. 元件層工具 ---------- */
 @layer components {
-  /* 微透白＋霧面玻璃卡片 */
+  /* 微透白＋霧面玻璃卡片：髮絲線框、2px 圓角、沒有陰影 */
   .glass {
     background-color: var(--bg-surface);
     -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(1.1);
     backdrop-filter: blur(var(--surface-blur)) saturate(1.1);
-    border: 1px solid rgb(255 255 255 / 0.6);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-hair);
+    border-radius: var(--radius-card);
+  }
+
+  /* 標本式微標籤：11px、全大寫、字距 0.25em、透明度 60%（放在中文主標上方） */
+  .kicker {
+    font-family: var(--font-figure);
+    font-size: 11px;
+    line-height: 1.6;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+  }
+
+  /* 直排詩句：writing-mode vertical-rl，配 1px 垂直細線 */
+  .verse {
+    writing-mode: vertical-rl;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: 0.4em;
+    line-height: 2;
+  }
+
+  /* 影像調色一致化：降一點對比與飽和，避免數位感 */
+  .photo-tone {
+    filter: contrast(0.96) saturate(0.88);
   }
 }
 
 @layer utilities {
   /* 海拔、座標、氣溫等數據：等寬數字，對齊不跳動 */
   .figure {
-    font-family: var(--font-sans);
+    font-family: var(--font-figure);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
   }
@@ -194,5 +247,25 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --theme-duration: 0s;
+  }
+}
+
+/* 物種標註點的脈動：慢、淡、只放大不彈跳（2.4 秒一次） */
+@keyframes sp-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@utility animate-sp-pulse {
+  animation: sp-pulse 2.4s var(--ease-sp) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-sp-pulse {
+    animation: none;
   }
 }
