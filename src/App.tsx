@@ -1,4 +1,5 @@
 import { MotionConfig } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
 import { Altimeter } from './components/Altimeter'
 import { Hero } from './components/Hero'
 import { LandscapeSection } from './components/LandscapeSection'
@@ -10,6 +11,12 @@ import { TrailSection } from './components/TrailSection'
 import { PARK_BY_ID } from './data/sheipaData'
 import { useForestWeather } from './hooks/useForestWeather'
 import { usePark } from './park'
+
+/** 頁首最上方的公部門連結（本站資料主要出處） */
+const AGENCY_LINKS = [
+  { name: '林業及自然保育署', url: 'https://www.forest.gov.tw/' },
+  { name: '雪霸國家公園管理處', url: 'https://www.spnp.gov.tw/' },
+]
 
 /**
  * 首頁：三區共用一頁，切換只改 activePark（React state），不換網址、不用 BrowserRouter。
@@ -28,6 +35,20 @@ export default function App() {
       </a>
 
       <header className="sticky top-0 z-40 bg-deep text-white">
+        <div className="border-b border-white/10">
+          <ul aria-label="公部門網站" className="mx-auto flex max-w-7xl items-center justify-end gap-x-4 px-4 py-1.5 text-[11px] tracking-wide text-white/65 sm:px-6 lg:px-10">
+            {AGENCY_LINKS.map((a, i) => (
+              <li key={a.url} className="flex items-center gap-x-4">
+                {i > 0 && <span aria-hidden="true" className="h-2.5 w-px bg-white/20" />}
+                <a href={a.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-0.5 transition-colors duration-300 hover:text-white">
+                  {a.name}
+                  <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3 opacity-60 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px group-hover:opacity-100" />
+                  <span className="sr-only">（另開新視窗）</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-2 sm:px-6 sm:py-3 lg:px-10">
           <a href="#main" className="flex flex-col py-1">
             <span className="kicker hidden text-[10px] text-white/80 sm:block">Shei-Pa National Park</span>

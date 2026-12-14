@@ -141,6 +141,8 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* 頁首黏在上方（含公部門連結那一列）：錨點跳轉時留出頁首高度 */
+    scroll-padding-top: 8rem;
 
     /* 換主題＝這幾個變數 0.8s 漸變，整頁同步 */
     transition:
