@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="wuling">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="雪霸國家公園：武陵、觀霧、雪見三境" />
+    <title>雪霸國家公園｜雪霸三境</title>
+    <!-- 先連上 Google Fonts，字型實際由 src/index.css 載入 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- 開頁前先套用上次選的境，避免畫面先閃一下預設色（鍵名、值跟 src/theme.ts 一致） -->
+    <script>
+      try {
+        var t = localStorage.getItem('sp-theme')
+        if (t === 'wuling' || t === 'guanwu' || t === 'xuejian') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

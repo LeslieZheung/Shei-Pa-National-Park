@@ -1,0 +1,148 @@
+/* =========================================================================
+   雪霸三境 設計系統（Design Tokens）
+   -------------------------------------------------------------------------
+   1. 字型：Noto Serif TC（標題、中文襯線）＋ Plus Jakarta Sans（內文、英數）
+   2. 基礎色：暖霧白底 #F7F6F2，三境共用，不隨主題改變
+   3. 主題色：武陵／觀霧／雪見三組，掛在 <html data-theme="…"> 上切換
+   4. Tailwind：用 @theme inline 把變數接成 utility（bg-mist、text-accent…），
+      class 寫死在元件裡，換主題只改 data-theme，不用重新產生 CSS
+   ========================================================================= */
+
+/* Google Fonts 必須寫在 @import "tailwindcss" 之前（CSS 規定 @import 只能在最前面） */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+/* ---------- 1. 基礎 tokens（三境共用） ---------- */
+:root {
+  /* 中性色：全部帶一點暖灰，跟暖霧白同一個色溫 */
+  --sp-mist: #f7f6f2; /* 頁面底色：暖霧白 */
+  --sp-paper: #fdfcf9; /* 卡片、浮層 */
+  --sp-ink: #2a2925; /* 主要文字 */
+  --sp-ink-soft: #5e5b53; /* 次要文字（在暖霧白上對比 > 6:1） */
+  --sp-line: #e2dfd6; /* 分隔線、邊框 */
+
+  /* 字型 */
+  --sp-font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --sp-font-sans: 'Plus Jakarta Sans', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif;
+
+  /* 圓角、陰影 */
+  --sp-radius-sm: 6px;
+  --sp-radius: 12px;
+  --sp-radius-lg: 20px;
+  --sp-shadow: 0 1px 2px rgb(42 41 37 / 0.04), 0 6px 20px -8px rgb(42 41 37 / 0.12);
+
+  /* 主題切換的過場：慢一點、柔一點，顏色像霧散開一樣換過去 */
+  --sp-theme-duration: 480ms;
+  --sp-theme-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+/* ---------- 2. 三境主題色 ----------
+   每一境同一組名稱：
+     --sp-accent         主色（按鈕底、重點字；白字在上面對比 ≥ 4.5:1）
+     --sp-accent-strong  滑過、按下
+     --sp-accent-soft    淡底（標籤、區塊底）
+     --sp-accent-ink     淡底上的文字
+   三組都是降飽和、偏灰的大地色，彼此色相分開，但放在暖霧白上都不跳。
+   預設（沒有 data-theme 或寫錯）＝武陵。 */
+
+/* 武陵・溪澗青：七家灣溪的清澈溪水 */
+:root,
+[data-theme='wuling'] {
+  --sp-accent: #2f6b5e;
+  --sp-accent-strong: #24564b;
+  --sp-accent-soft: #e4ede9;
+  --sp-accent-ink: #234f45;
+}
+
+/* 觀霧・雲霧藍：檜山雲霧帶的山嵐 */
+[data-theme='guanwu'] {
+  --sp-accent: #4a6178;
+  --sp-accent-strong: #3b4e61;
+  --sp-accent-soft: #e6eaef;
+  --sp-accent-ink: #364759;
+}
+
+/* 雪見・赭岩紅土：北坑溪谷的山岩與泰雅部落的土地 */
+[data-theme='xuejian'] {
+  --sp-accent: #8a5a3b;
+  --sp-accent-strong: #714830;
+  --sp-accent-soft: #f1e8e0;
+  --sp-accent-ink: #6a4430;
+}
+
+/* ---------- 3. 接到 Tailwind ----------
+   inline：utility 直接寫 var(--sp-…)，執行時跟著 data-theme 變。 */
+@theme inline {
+  --color-mist: var(--sp-mist);
+  --color-paper: var(--sp-paper);
+  --color-ink: var(--sp-ink);
+  --color-ink-soft: var(--sp-ink-soft);
+  --color-line: var(--sp-line);
+
+  --color-accent: var(--sp-accent);
+  --color-accent-strong: var(--sp-accent-strong);
+  --color-accent-soft: var(--sp-accent-soft);
+  --color-accent-ink: var(--sp-accent-ink);
+
+  --font-serif: var(--sp-font-serif);
+  --font-sans: var(--sp-font-sans);
+
+  --radius-sp-sm: var(--sp-radius-sm);
+  --radius-sp: var(--sp-radius);
+  --radius-sp-lg: var(--sp-radius-lg);
+  --shadow-sp: var(--sp-shadow);
+}
+
+/* ---------- 4. 全站基礎 ---------- */
+@layer base {
+  html {
+    background-color: var(--sp-mist);
+    color: var(--sp-ink);
+    font-family: var(--sp-font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    line-height: 1.7;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--sp-font-serif);
+    color: var(--sp-ink);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  ::selection {
+    background-color: var(--sp-accent-soft);
+    color: var(--sp-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sp-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- 5. 主題切換過場 ----------
+   只轉顏色類屬性，不動版面；有用到主題色的元素加 .theme-fade。 */
+@layer utilities {
+  .theme-fade {
+    transition-property: color, background-color, border-color, outline-color, fill, stroke, box-shadow;
+    transition-duration: var(--sp-theme-duration);
+    transition-timing-function: var(--sp-theme-ease);
+  }
+}
+
+/* 使用者在系統設定「減少動態效果」：直接換色，不做過場 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sp-theme-duration: 0ms;
+  }
+}
