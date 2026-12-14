@@ -20,27 +20,23 @@ npm run preview   # 用建置結果預覽：http://localhost:4173/Shei-Pa-Nation
   開發、預覽、建置都用同一個 base，所以本機網址也帶這一段。repo 改名時改 `REPO_NAME` 那一行，大小寫要一致。
 - 程式裡引用 `public/` 的檔案請用 `import.meta.env.BASE_URL` 組路徑，不要寫死 `/檔名`。
 
-## 雪霸三境設計系統（`src/index.css`）
+## 雪霸三境設計系統（`src/index.css`，林保署風格）
 
-| 類別 | Token | Tailwind |
-|------|-------|----------|
-| 底色（暖霧白） | `--sp-mist` #F7F6F2 | `bg-mist` |
-| 卡片 | `--sp-paper` | `bg-paper` |
-| 文字／次要文字 | `--sp-ink`／`--sp-ink-soft` | `text-ink`／`text-ink-soft` |
-| 線條 | `--sp-line` | `border-line` |
-| 主題主色／加深 | `--sp-accent`／`--sp-accent-strong` | `bg-accent`、`hover:bg-accent-strong` |
-| 主題淡底／淡底文字 | `--sp-accent-soft`／`--sp-accent-ink` | `bg-accent-soft`、`text-accent-ink` |
-| 字型 | Noto Serif TC／Plus Jakarta Sans | `font-serif`／`font-sans`（預設） |
+原則：不搶眼的自然大地色、襯線／無襯線對比、極度克制的動態。三境共用暖霧紙白底與霧面卡片，只換主色、輔色與環境光暈。
 
-三組主題掛在 `<html data-theme="…">`：
+| 設計變數 | 共通基底 | 武陵 `wuling`（預設） | 觀霧 `guanwu` | 雪見 `xuejian` |
+|----------|----------|----------------------|---------------|----------------|
+| 意象 | 宣紙留白、自然呼吸 | 七家灣溪、櫻花鉤吻鮭、秋楓 | 雲霧檜木林、聖稜線、山椒魚 | 闊葉森林、大安溪谷、泰雅文化 |
+| `--bg-base` | #F7F6F2 暖霧白 | 同 | 同 | 同 |
+| `--bg-surface` | #FFFFFF 85%＋霧面玻璃 | 同 | 同 | 同 |
+| `--color-primary` | — | #264E46 深溪谷青綠 | #3B4D59 雲霧冷杉藍灰 | #233D2C 原始深林墨綠 |
+| `--color-accent` | — | #C86D51 鮭魚紅／楓葉橘 | #8FA3B0 薄霧銀藍 | #B5894C 樹皮暖赭石 |
+| `--bg-glow` | — | 淡青綠＋暖橘徑向漸層 | 淡藍灰＋霧白徑向漸層 | 淡苔綠＋暖棕徑向漸層 |
 
-| 境 | data-theme | 主色 | 意象 |
-|----|-----------|------|------|
-| 武陵 | `wuling`（預設） | #2F6B5E 溪澗青 | 七家灣溪 |
-| 觀霧 | `guanwu` | #4A6178 雲霧藍 | 檜山雲霧帶 |
-| 雪見 | `xuejian` | #8A5A3B 赭岩紅土 | 北坑溪谷 |
+Tailwind 對應：`bg-base`、`bg-surface`、`bg-primary`／`text-primary`、`bg-accent`、`text-ink`／`text-ink-soft`、`border-line`、`font-serif`／`font-sans`、`tracking-heading`（0.12em）／`tracking-display`（0.15em）；霧面卡片用 `glass`、數據用 `figure`（等寬數字）。
 
-- 三組都是降飽和的大地色，底色不變，只換主色系；白字在主色上、主色在暖霧白上對比都 ≥ 4.5:1（WCAG AA）。
-- 切換：`src/theme.ts` 的 `useTheme()` 改 `data-theme` 並記在 localStorage（`sp-theme`）；`index.html` 開頁前先套用，避免閃一下預設色。
-- 過場：有用到主題色的元素加 `theme-fade`（480ms，只轉顏色）；系統設「減少動態效果」時直接換色。
-- 新增一境：`index.css` 加一組 `[data-theme='…']`、`theme.ts` 的 `THEMES` 加一筆、`index.html` 那段小程式的白名單加上去。
+- **輔色只當點綴**：`--color-accent` 在暖霧白上對比只有 2.4～3.4:1，用在線條、圓點、圖示、光暈，不當文字或按鈕底色。文字與按鈕用 `--color-primary`（白字對比 8.8～11.8:1）。
+- **字型**：標題 Noto Serif TC 600／700、字距 0.12～0.15em；內文 Noto Sans TC，英數字由 Plus Jakarta Sans 顯示（海拔、座標、氣溫加 `figure`）。
+- **切換**：`src/theme.ts` 的 `useTheme()` 改 `<html data-theme>`，記在 localStorage（`sp-theme`）；`index.html` 開頁前先套用，避免閃一下預設色。
+- **過場**：0.8s、`cubic-bezier(0.22, 1, 0.36, 1)`。漸層沒辦法直接 transition，所以主色、輔色與兩個光暈顏色用 `@property` 登記成 `<color>`，在 `<html>` 上一起漸變，整頁（含光暈）同步換色，元件不用各自加 transition。元件自己的 hover 過場請只轉需要的屬性、時間短（例：`transition-colors duration-150`），不要用 `transition: all`，不然換主題時會疊成兩段過場。系統設「減少動態效果」時直接換色。
+- **新增一境**：`index.css` 加一組 `[data-theme='…']`（四個變數）、`theme.ts` 的 `THEMES` 加一筆、`index.html` 那段小程式的白名單加上去。

@@ -2,9 +2,30 @@ import { useCallback, useEffect, useState } from 'react'
 
 /** 雪霸三境：data-theme 的值，跟 index.css 的 [data-theme='…'] 一一對應 */
 export const THEMES = [
-  { id: 'wuling', name: '武陵', tone: '溪澗青', note: '七家灣溪的清澈溪水' },
-  { id: 'guanwu', name: '觀霧', tone: '雲霧藍', note: '檜山雲霧帶的山嵐' },
-  { id: 'xuejian', name: '雪見', tone: '赭岩紅土', note: '北坑溪谷的山岩與土地' },
+  {
+    id: 'wuling',
+    name: '武陵',
+    en: 'Wuling',
+    keywords: ['七家灣溪', '櫻花鉤吻鮭', '秋楓'],
+    primary: '深溪谷青綠',
+    accent: '鮭魚紅／楓葉橘',
+  },
+  {
+    id: 'guanwu',
+    name: '觀霧',
+    en: 'Guanwu',
+    keywords: ['雲霧檜木林', '聖稜線', '山椒魚'],
+    primary: '雲霧冷杉藍灰',
+    accent: '薄霧銀藍',
+  },
+  {
+    id: 'xuejian',
+    name: '雪見',
+    en: 'Xuejian',
+    keywords: ['闊葉森林', '大安溪谷', '泰雅文化'],
+    primary: '原始深林墨綠',
+    accent: '樹皮暖赭石',
+  },
 ] as const
 
 export type ThemeId = (typeof THEMES)[number]['id']

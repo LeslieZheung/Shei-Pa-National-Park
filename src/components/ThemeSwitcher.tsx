@@ -8,11 +8,7 @@ type Props = {
 /** 三境切換：一組切換鈕（aria-pressed），鍵盤 Tab＋Enter／空白鍵可操作 */
 export function ThemeSwitcher({ value, onChange }: Props) {
   return (
-    <div
-      role="group"
-      aria-label="切換雪霸三境主題"
-      className="theme-fade inline-flex gap-1 rounded-full border border-line bg-paper p-1 shadow-sp"
-    >
+    <div role="group" aria-label="切換遊憩區主題" className="glass inline-flex gap-1 rounded-full p-1">
       {THEMES.map((t) => {
         const active = t.id === value
         return (
@@ -22,10 +18,9 @@ export function ThemeSwitcher({ value, onChange }: Props) {
             aria-pressed={active}
             onClick={() => onChange(t.id)}
             className={
-              'theme-fade rounded-full px-4 py-1.5 font-serif text-sm tracking-wider ' +
-              (active
-                ? 'bg-accent text-white hover:bg-accent-strong'
-                : 'text-ink-soft hover:bg-accent-soft hover:text-accent-ink')
+              'rounded-full px-4 py-1.5 font-serif text-sm font-semibold tracking-heading ' +
+              'transition-[background-color,color] duration-150 ' +
+              (active ? 'bg-primary text-white' : 'text-ink-soft hover:bg-primary/8 hover:text-primary')
             }
           >
             {t.name}
