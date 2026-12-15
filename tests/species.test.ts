@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { PHOTOS } from '../src/data/photos.ts'
-import { PARKS, findSpecies } from '../src/data/sheipaData.ts'
+import { BIRD_LAYERS, GUANWU_FB_BIRDS, PARKS, findSpecies } from '../src/data/sheipaData.ts'
 
 const ALL = PARKS.flatMap((p) => p.species)
 const OK_HOST = /(^|\.)(gov\.tw|taieol\.tw|taicol\.tw|ntu\.edu\.tw|sinica\.edu\.tw)$/
+/** 例外：觀霧國家森林遊樂區官方臉書粉專（林業署經營）的〈觀霧賞鳥〉貼文，只收這一篇（使用者 2026/12/15） */
+const okSource = (url: string) => url === GUANWU_FB_BIRDS || OK_HOST.test(new URL(url).hostname)
 
 test('對照物種都找得到、不是自己，而且雙向至少有一邊寫了說明', () => {
   let pairs = 0
@@ -34,7 +36,7 @@ test('每種的出處都是公部門、TaiEOL、TaiCOL、中研院或臺大植�
     assert.ok(s.sources.length >= 2, `${s.id} 出處太少`)
     for (const src of [...s.sources, ...s.hotspots.map((h) => h.source)]) {
       const host = new URL(src.url).hostname
-      assert.ok(OK_HOST.test(host), `${s.id} 出處不是公部門：${host}`)
+      assert.ok(okSource(src.url), `${s.id} 出處不是公部門：${host}`)
       assert.equal(new URL(src.url).protocol, 'https:', `${s.id} ${src.url}`)
     }
   }
@@ -70,4 +72,26 @@ test('海拔與保育等級合理（邊界）', () => {
   assert.equal(findSpecies('collared-bush-robin')?.species.status.taiwan, '三級')
   // 冠羽畫眉是三級，不是一般
   assert.equal(findSpecies('taiwan-yuhina')?.species.status.taiwan, '三級')
+})
+
+test('觀霧賞鳥（官方粉專 2025/12/08）列的 17 種都在觀霧，分層照貼文、出處引到那篇貼文', () => {
+  const guanwu = PARKS.find((p) => p.id === 'guanwu')!
+  const want: Record<string, string> = {
+    五色鳥: '樹冠中上層', 白耳畫眉: '樹冠中上層', 青背山雀: '樹冠中上層', 紅頭山雀: '樹冠中上層', 冠羽畫眉: '樹冠中上層', 大赤啄木: '樹冠中上層', 灰喉山椒鳥: '樹冠中上層',
+    臺灣噪眉: '地面及灌木草叢', 黃胸藪眉: '地面及灌木草叢', 臺灣竹雞: '地面及灌木草叢', 藍腹鷴: '地面及灌木草叢', 帝雉: '地面及灌木草叢', 白尾鴝: '地面及灌木草叢', 白氏地鶇: '地面及灌木草叢', 樹鵲: '地面及灌木草叢',
+    大冠鷲: '高空飛羽', 林鵰: '高空飛羽',
+  }
+  for (const [name, layer] of Object.entries(want)) {
+    const s = guanwu.species.find((x) => x.name.startsWith(name))
+    assert.ok(s, `觀霧沒有 ${name}`)
+    assert.equal(s.layer, layer, name)
+    assert.equal(s.kind, '鳥類', name)
+    assert.ok(s.sources.some((src) => src.url === GUANWU_FB_BIRDS && src.quote), `${name} 沒有引貼文`)
+  }
+  // 有分層的只會是鳥、而且只在觀霧（貼文只講觀霧）
+  for (const p of PARKS) for (const s of p.species) if (s.layer) {
+    assert.equal(p.id, 'guanwu', s.id)
+    assert.ok((BIRD_LAYERS as readonly string[]).includes(s.layer), s.id)
+  }
+  assert.equal(guanwu.species.filter((s) => s.layer).length, 17)
 })

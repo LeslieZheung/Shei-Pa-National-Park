@@ -46,10 +46,10 @@ test('設計規範：8px 圓角（林業署風格折衷）、不用陰影、0.8 
   assert.match(css, /cubic-bezier\(0\.22, 1, 0\.36, 1\)/)
 })
 
-test('每區 5～8 種代表物種、2～3 條步道，id 不重複', () => {
+test('每區至少 5 種代表物種（觀霧 2026/12/15 起照官方賞鳥貼文加到 20 多種）、2～3 條步道，id 不重複', () => {
   const ids = new Set<string>()
   for (const p of PARKS) {
-    assert.ok(p.species.length >= 5 && p.species.length <= 8, `${p.id} ${p.species.length}`)
+    assert.ok(p.species.length >= 5 && p.species.length <= 30, `${p.id} ${p.species.length}`)
     assert.ok(p.trails.length >= 2 && p.trails.length <= 3, p.id)
     for (const x of [...p.species, ...p.trails]) {
       assert.ok(!ids.has(x.id), `重複 id ${x.id}`)
@@ -160,9 +160,10 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
     assert.ok(ph.alt.length > 4)
     assert.ok(used.has(ph.id), `${ph.id} 沒有用到`)
   }
-  // 公部門為主（至少 45%；兩機關沒有合適照片的物種才用 Commons。2026/12/15 栗背林鴝：雪霸處鳥類頁沒有、林業署只有布偶圖）
+  // 公部門為主（至少三分之一；機關沒有合適照片的物種才用 Commons）。2026/12/15 觀霧賞鳥 15 種翻過：雪霸處鳥類頁只有 13 種、照片 200 像素寬；
+  // 林業署臺中分署〈大雪山鳥類導覽〉多為 270～390 像素縮圖（只有紅頭山雀夠大）；台灣山林悠遊網的物種照片是 CC BY-NC，不能用
   const agency = ALL_PHOTOS.filter((p) => p.credit.source === 'agency').length
-  assert.ok(agency >= ALL_PHOTOS.length * 0.45, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
+  assert.ok(agency >= ALL_PHOTOS.length / 3, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
 })
 
 test('林業署天氣：正常資料、壞資料、怪字都不會壞', () => {

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowRightLeft } from 'lucide-react'
 import { useState } from 'react'
-import { findSpecies, sourceLabel, type Park, type ParkId, type Species } from '../data/sheipaData'
+import { BIRD_LAYERS, GUANWU_FB_BIRDS, findSpecies, sourceLabel, type Park, type ParkId, type Species } from '../data/sheipaData'
 import { habitatText } from '../data/derive'
 import { EASE } from '../motion'
 import { HotspotPhoto } from './HotspotPhoto'
@@ -21,6 +21,17 @@ const KIND_LABEL: Record<Species['kind'], string> = {
   植物: '代表植物',
 }
 const KIND_ORDER = Object.keys(KIND_LABEL) as Species['kind'][]
+/** 名錄超過這個數量就改成可捲動的清單，右邊的照片不會被推到很下面 */
+const LIST_SCROLL_AT = 8
+
+/** 只看鳥類、而且有鳥標了「哪一層」時，照觀霧官方粉專的三層分組；沒標的放最後 */
+function groupList(shown: readonly Species[], kind: Species['kind'] | 'all') {
+  if (kind !== '鳥類' || !shown.some((s) => s.layer)) return [{ label: null, items: shown }]
+  return [
+    ...BIRD_LAYERS.map((l) => ({ label: l as string | null, items: shown.filter((s) => s.layer === l) })),
+    { label: '其他鳥類', items: shown.filter((s) => !s.layer) },
+  ].filter((g) => g.items.length > 0)
+}
 
 function statusChips(s: Species) {
   const out: string[] = []
@@ -42,7 +53,11 @@ export function SpeciesSection({ park, onPark }: Props) {
 
   const kind = filter.park === park.id ? filter.kind : 'all'
   const kinds = KIND_ORDER.filter((k) => park.species.some((s) => s.kind === k))
-  const shown = park.species.filter((s) => kind === 'all' || s.kind === kind)
+  const filtered = park.species.filter((s) => kind === 'all' || s.kind === kind)
+  const groups = groupList(filtered, kind)
+  const layered = groups.some((g) => g.label)
+  // 名錄照畫面上的順序（分組後的順序）編號、預設選第一個
+  const shown = groups.flatMap((g) => g.items)
   const pickedId = pick.park === park.id ? pick.id : null
   const sp = shown.find((s) => s.id === pickedId) ?? shown[0] ?? park.species[0]
   const pair = sp.pairedWith ? findSpecies(sp.pairedWith.id) : null
@@ -88,9 +103,26 @@ export function SpeciesSection({ park, onPark }: Props) {
 
         <div className="mt-4 grid gap-3 lg:grid-cols-12 lg:gap-4">
           <div className="flex flex-col gap-3 lg:col-span-4">
+            {layered && (
+              <p className="text-[12px] leading-relaxed text-ink-soft">
+                分層依{' '}
+                <a href={GUANWU_FB_BIRDS} target="_blank" rel="noopener noreferrer" className="underline decoration-ink/20 underline-offset-2 hover:decoration-primary">
+                  觀霧國家森林遊樂區官方粉專〈觀霧賞鳥〉
+                </a>
+              </p>
+            )}
+            <div
+              className={shown.length > LIST_SCROLL_AT ? 'max-h-[30rem] overflow-y-auto overscroll-contain pr-1 lg:max-h-[38rem]' : undefined}
+              tabIndex={shown.length > LIST_SCROLL_AT ? 0 : undefined}
+              aria-label={shown.length > LIST_SCROLL_AT ? '物種名錄（可捲動）' : undefined}
+            >
+            {groups.map((g) => (
+            <div key={g.label ?? 'all'} className={g.label ? 'mb-3 last:mb-0' : undefined}>
+            {g.label && <p className="kicker mb-2 text-[11px] text-ink-soft">{g.label}<span className="figure ml-1.5 text-ink-soft/70">{g.items.length}</span></p>}
             <motion.ol layout className="flex flex-col gap-2">
               <AnimatePresence initial={false} mode="popLayout">
-                {shown.map((s, i) => {
+                {g.items.map((s) => {
+                  const i = shown.indexOf(s)
                   const active = s.id === sp.id
                   return (
                     <motion.li
@@ -125,6 +157,9 @@ export function SpeciesSection({ park, onPark }: Props) {
                 })}
               </AnimatePresence>
             </motion.ol>
+            </div>
+            ))}
+            </div>
 
             {/* 生態摘要（深色色塊） */}
             <div className="flex flex-1 flex-col rounded-tile bg-deep p-6 text-white">
@@ -243,6 +278,15 @@ function SpeciesNote({ species: s }: { species: Species }) {
           <span className="figure">{habitatText(s)}</span>
           {s.elevation?.note && <span className="mt-1 block text-[12px] text-ink-soft">{s.elevation.note}</span>}
         </dd>
+        {s.layer && (
+          <>
+            <dt className="border-b border-hair py-4 text-ink-soft">觀察位置</dt>
+            <dd className="border-b border-hair py-4 text-ink">
+              {s.layer}
+              <span className="mt-1 block text-[12px] text-ink-soft">觀霧國家森林遊樂區官方粉專〈觀霧賞鳥〉的分法</span>
+            </dd>
+          </>
+        )}
       </dl>
 
       <h3 className="mt-10 text-lg">生態</h3>

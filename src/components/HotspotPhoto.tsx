@@ -24,8 +24,13 @@ export function HotspotPhoto({ species, eager = false }: { species: Species; eag
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  // 直幅照片最高約 70% 畫面高（寬度跟著縮、置中）；橫幅不受影響。標註點用百分比，跟著外框一起縮
   return (
-    <div className="relative rounded-sm" style={{ aspectRatio: `${photo.width} / ${photo.height}` }} onClick={() => setOpen(null)}>
+    <div
+      className="relative mx-auto rounded-sm"
+      style={{ aspectRatio: `${photo.width} / ${photo.height}`, width: `min(100%, calc(70vh * ${(photo.width / photo.height).toFixed(4)}))` }}
+      onClick={() => setOpen(null)}
+    >
       <Photo id={species.photo} eager={eager} className="absolute inset-0 rounded-sm" />
       {species.hotspots.map((h, i) => {
         const active = open === h.id
