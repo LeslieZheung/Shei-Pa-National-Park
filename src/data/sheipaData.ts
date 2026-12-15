@@ -278,6 +278,21 @@ function profile(anchors: readonly Anchor[]): ProfileNode[] {
 
 const TAIEOL = (page: number, note?: string): Source => ({ url: `https://taieol.tw/pages/${page}`, note: note ?? 'TaiEOL 臺灣生命大百科' })
 
+/** 雪霸處委託研究報告（PDF）；雪見官網沒寫到的物種，以這幾份報告的雪見調查紀錄為園區證據（2026/12/15 使用者要求找官方出處） */
+const XJ_BIRDSONG_2009: Source = {
+  url: 'https://www.spnp.gov.tw/001/upload/oldfile_spnp/resultreport/9823%E9%9B%AA%E9%9C%B8%E5%9C%8B%E5%AE%B6%E5%85%AC%E5%9C%92%E9%B3%A5%E9%A1%9E%E9%B3%B4%E8%81%B2%E8%B3%87%E6%96%99%E5%BA%AB%E5%BB%BA%E7%BD%AE%E2%94%80%E9%9B%AA%E8%A6%8B%E5%9C%B0%E5%8D%80_m.pdf',
+  note: '雪霸處委託計畫期末報告〈雪霸國家公園鳥類鳴聲資料庫建置─雪見地區〉（2009）',
+}
+const XJ_MAMMALS_2019: Source = {
+  url: 'https://www.spnp.gov.tw/001/upload/oldfile_spnp/resultreport/20200219141849_%E3%80%8C%E9%9B%AA%E8%A6%8B%E5%9C%B0%E5%8D%80%28%E7%8B%A9%E7%8D%B5%E8%A9%A6%E8%BE%A6%E5%8D%80%29%E4%B8%AD%E5%A4%A7%E5%9E%8B%E5%93%BA%E4%B9%B3%E5%8B%95%E7%89%A9%E8%88%87%E9%9B%89%E7%A7%91%E9%B3%A5%E9%A1%9E%E6%97%8F%E7%BE%A4%E8%A9%95%E4%BC%B0%E8%AA%BF%E6%9F%A5%E3%80%8D%E6%88%90%E6%9E%9C%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf',
+  note: '雪霸處委託成果報告〈雪見地區（狩獵試辦區）中大型哺乳動物與雉科鳥類族群評估調查〉（2019）',
+}
+const XJ_MAMMALS_2021: Source = {
+  url: 'https://www.spnp.gov.tw/001/upload/438/relfile/12583/260053/54086b76-d416-481b-8c01-9467f9c867bc.pdf',
+  note: '雪霸處委託〈雪見地區中大型哺乳動物與雉科鳥類動態監測〉（2021）',
+}
+const spnpPage = (path: string, quote: string): Source => ({ url: `https://www.spnp.gov.tw/ch/florafauna/${path}`, quote })
+
 const HOTSPOTS = {
   salmon: [
     {
@@ -531,7 +546,7 @@ const HOTSPOTS = {
   greenTit: [
     { id: 'cheek', x: 54, y: 35, part: '頭與臉頰', note: '頭部黑藍色，臉頰白色，後頸有白斑。', source: { ...TAIEOL(75160), quote: '頭部黑藍色，臉頰白色，後頸有白斑' } },
     { id: 'wing-bars', x: 41, y: 44, part: '白色翼帶', note: '大覆羽和中覆羽形成兩條白色翼帶。', source: { ...TAIEOL(75160), quote: '大覆羽和中覆羽具兩條白色翼帶' } },
-    { id: 'belly', x: 51, y: 55, part: '腹面黑色縱帶', note: '腹面黃色，下頦、喉部到腹部中央有一條黑色縱帶；雌鳥的黑帶比較窄、比較短。', source: { ...TAIEOL(75160), quote: '身體腹面黃色，下頦、喉部至腹部中央有一條黑色縱帶' } },
+    { id: 'belly', x: 54, y: 51, part: '腹面黑色縱帶', note: '腹面黃色，下頦、喉部到腹部中央有一條黑色縱帶；雌鳥的黑帶比較窄、比較短。', source: { ...TAIEOL(75160), quote: '身體腹面黃色，下頦、喉部至腹部中央有一條黑色縱帶' } },
   ],
   bushtit: [
     { id: 'crown', x: 57, y: 39, part: '頭頂', note: '頭頂到頸後栗紅色；雌雄外形相同。', source: { ...TAIEOL(246317), quote: '頭頂至頸後栗紅色' } },
@@ -540,7 +555,7 @@ const HOTSPOTS = {
   ],
   woodpecker: [
     { id: 'crown', x: 52, y: 31, part: '頭頂（雄鳥）', note: '雄鳥頭頂到後頸朱紅色、雜有黑色小斑點；雌鳥頭頂是黑色。', source: { ...TAIEOL(75423), quote: '頭頂至後頸朱紅色、雜有黑色小斑點' } },
-    { id: 'face', x: 57, y: 41, part: '臉部', note: '眼先到耳羽乳白色，下緣與後緣有一道黑色橫帶。', source: { ...TAIEOL(75423), quote: '眼先至耳羽乳白色，其下緣及後緣有一黑色橫帶' } },
+    { id: 'face', x: 55, y: 36, part: '臉部', note: '眼先到耳羽乳白色，下緣與後緣有一道黑色橫帶。', source: { ...TAIEOL(75423), quote: '眼先至耳羽乳白色，其下緣及後緣有一黑色橫帶' } },
     { id: 'vent', x: 48, y: 62, part: '腹部與尾下', note: '腹部和尾下覆羽紅色，帶黑色縱紋（照片不是臺灣亞種，胸腹的縱紋與臺灣族群不一定相同）。', source: { ...TAIEOL(75423), quote: '腹部及尾下覆羽紅色，帶黑色縱紋' } },
   ],
   minivet: [
@@ -582,6 +597,37 @@ const HOTSPOTS = {
     { id: 'crest', x: 57, y: 25, part: '冠羽', note: '頭頂到後枕有黑白相間的冠羽；雌雄同型。', source: { ...TAIEOL(74043), quote: '頭頂至後枕具黑白相間的冠羽' } },
     { id: 'cere', x: 68, y: 27, part: '黃色蠟膜', note: '眼睛黃色，眼先和蠟膜鮮黃色。', source: { ...TAIEOL(74043), quote: '眼黃色，眼先及蠟膜鮮黃色' } },
     { id: 'tail', x: 42, y: 76, part: '尾羽白帶', note: '尾羽褐色，有一道白色橫帶。', source: { ...TAIEOL(74043), quote: '尾羽褐色，有一白色橫帶' } },
+  ],
+  // 2026/12/15 雪見新增
+  yellowTit: [
+    { id: 'crest', x: 44, y: 29, part: '黑色羽冠', note: '頭頂到後頸黑色，有黑色羽冠（照片看不出雌雄：雄鳥泄殖腔四周黑色，雌鳥不是）。', source: { ...TAIEOL(73287), quote: '雄鳥頭頂至後頸黑色，有黑色羽冠' } },
+    { id: 'belly', x: 46, y: 52, part: '黃色臉與腹', note: '臉部與身體腹面黃色。', source: { ...TAIEOL(73287), quote: '臉部與身體腹面黃色' } },
+    { id: 'wing', x: 56, y: 53, part: '藍灰色背翼', note: '翼、背到尾部藍灰色。', source: { ...XJ_BIRDSONG_2009, quote: '頭頂具羽冠，腹部鵝黃色，翼、背至尾部藍灰色' } },
+  ],
+  woodOwl: [
+    { id: 'disc', x: 60, y: 27, part: '臉盤', note: '土褐色臉盤明顯，嘴基長有剛毛（照片是印度的族群，臉盤顏色與臺灣亞種可能略有不同）。', source: { ...spnpPage('birds/550', '嘴基著生剛毛，土褐色臉盤明顯') } },
+    { id: 'eye', x: 42, y: 28, part: '眼睛', note: '眼睛深褐色，有粉紅色的細眼圈。', source: { ...TAIEOL(75467), quote: '眼深褐色，具粉紅色的細眼圈' } },
+    { id: 'breast', x: 50, y: 46, part: '胸腹橫紋', note: '胸腹淡黃褐色，綴有褐色橫紋。', source: { ...spnpPage('birds/550', '胸腹淡黃褐色綴有褐色橫紋') } },
+  ],
+  serow: [
+    { id: 'horns', x: 59, y: 47, part: '角', note: '雌雄都有一對洞角，終生不脫落，尖端略向後彎。', source: { ...spnpPage('mammals/540', '一對洞角，終生不脫落') } },
+    { id: 'throat', x: 60, y: 61, part: '喉部', note: '腮、喉和上頸淺黃褐色。', source: { ...spnpPage('mammals/540', '腮、喉部和上頸為淺黃褐色') } },
+    { id: 'body', x: 48, y: 61, part: '體色', note: '全身深褐色。', source: { ...spnpPage('mammals/540', '全體為深褐色') } },
+  ],
+  sambar: [
+    { id: 'antlers', x: 68, y: 35, part: '角（雄鹿）', note: '雄鹿的角大而結實，頸部和前胸有鬃毛；母鹿沒有角。', source: { ...spnpPage('mammals/539', '雄鹿頸部和前胸有鬃毛，角大而結實') } },
+    { id: 'ear', x: 67, y: 41, part: '耳朵', note: '耳朵大而圓；喉部中央有一塊無毛的圓形腺體。', source: { ...spnpPage('mammals/539', '耳大而圓') } },
+    { id: 'coat', x: 40, y: 50, part: '毛色', note: '夏季毛色較淡、黃褐色，冬季轉成暗褐色。', source: { ...TAIEOL(75525), quote: '夏季身體的毛色較淡，為黃褐色，冬季體色則呈暗褐色' } },
+  ],
+  marten: [
+    { id: 'head', x: 55, y: 46, part: '頭部', note: '頭、後頸、背、四肢下半部和尾巴黑色或暗褐色。', source: { ...spnpPage('mammals/532', '頭、後頸、背、四肢下半部、尾為黑色或暗褐色') } },
+    { id: 'chin', x: 57, y: 55, part: '下顎', note: '下顎與臉頰白色。', source: { ...TAIEOL(75550), quote: '頭下顎部與臉頰為白色' } },
+    { id: 'throat', x: 58, y: 69, part: '黃色喉胸', note: '下頜到胸部鮮黃色，是名字的由來。', source: { ...spnpPage('mammals/532', '下頜到胸部為鮮黃色') } },
+  ],
+  mongoose: [
+    { id: 'stripe', x: 32, y: 52, part: '頸側白紋', note: '從嘴角到肩膀有一道明顯的白紋。', source: { ...spnpPage('mammals/531', '由口角至肩有顯著白紋') } },
+    { id: 'fur', x: 58, y: 44, part: '長毛', note: '體毛很長，底端黑褐色、末端白色，看起來灰白交雜。', source: { ...spnpPage('mammals/531', '底端黑褐色，末端變為白色') } },
+    { id: 'tail', x: 84, y: 47, part: '尾巴', note: '身體和尾巴的毛都長而蓬鬆。', source: { ...TAIEOL(75540), quote: '身體的體毛與尾毛均長而膨鬆' } },
   ],
   cypress: [
     {
@@ -1470,6 +1516,98 @@ const XUEJIAN: Park = {
       sources: [{ url: X, quote: '屬瀕臨絕種保育類的林鵰最為珍貴' }, taicol('Ictinaetus malaiensis')],
     },
     {
+      id: 'taiwan-yuhina-xuejian',
+      name: '冠羽畫眉',
+      scientificName: 'Yuhina brunneiceps',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1200, max: 2800 },
+      ecology: '雪霸處列為雪見全區前五種優勢鳥的第一名。常成小群，好幾對親鳥共組一群、共用一個巢；叫聲像「吐米酒－」。',
+      photo: 'sp-yuhina',
+      hotspots: HOTSPOTS.yuhina,
+      sources: [
+        { url: X, quote: '全區的前五種優勢鳥分別為冠羽畫眉、繡眼畫眉、山紅頭、黃胸藪眉(藪鳥)以及白耳畫眉' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/birds/10', quote: '婉轉悅耳似「吐米酒－」圓潤之聲' },
+        { ...TAIEOL(73458), quote: '多對親鳥共同組成一個群體，共用1巢' },
+        { ...TAIEOL(73458), quote: '海拔 1,200 至2,800m' },
+        taicol('Yuhina brunneiceps'),
+      ],
+    },
+    {
+      id: 'white-eared-sibia-xuejian',
+      name: '白耳畫眉',
+      scientificName: 'Heterophasia auricularis',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1000, max: 2400, note: '冬季會垂直遷移到海拔 300 公尺的丘陵（TaiEOL）' },
+      ecology: '雪霸處列為雪見全區前五種優勢鳥之一，賞鳥季節以四到六月較佳。臺灣特有種，雜食，在樹上吃花蜜、果實與昆蟲；哨音似「飛、飛、飛呀－」。',
+      photo: 'sp-sibia',
+      hotspots: HOTSPOTS.sibia,
+      sources: [
+        { url: X, quote: '全區的前五種優勢鳥分別為冠羽畫眉、繡眼畫眉、山紅頭、黃胸藪眉(藪鳥)以及白耳畫眉' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/birds/543', quote: '嘹亮悅耳似「飛、飛、飛呀－」之哨音' },
+        { ...TAIEOL(73454), quote: '中海拔 1,000 至 2,400m 的闊葉樹林' },
+        taicol('Heterophasia auricularis'),
+      ],
+    },
+    {
+      id: 'swinhoes-pheasant-xuejian',
+      name: '藍腹鷴',
+      scientificName: 'Lophura swinhoii',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '二級', iucn: 'NT', redListTw: null },
+      elevation: { min: 300, max: 2300 },
+      ecology: '雪霸處說雪見的藍腹鷴有穩定的族群。臺灣特有種雉科鳥類，棲息於海拔 2,300 公尺以下闊葉林的底層。',
+      photo: 'sp-pheasant',
+      hotspots: HOTSPOTS.pheasant,
+      sources: [
+        { url: X, quote: '屬於珍貴稀有保育類的藍腹鷴與白喉笑鶇也有穩定之族群' },
+        { ...TAIEOL(73078, 'TaiEOL 臺灣生命大百科（臺灣鳥類誌，顏重威）'), quote: '山丘300公尺至中山海拔高度2300公尺以下闊葉樹林' },
+        taicol('Lophura swinhoii'),
+      ],
+    },
+    {
+      id: 'yellow-tit',
+      name: '黃山雀',
+      scientificName: 'Machlolophus holsti',
+      synonyms: ['Parus holsti'],
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '二級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1000, max: 2500, note: '主要在 1,000～2,500 公尺，最低記錄 700 公尺（TaiEOL）' },
+      ecology: '臺灣特有種。雪霸處委託的雪見鳥類鳴聲調查（2009）記載雪見全區都有，以司馬限林道 22.5K 到雪見遊客中心一帶的闊葉林較常見。常單獨或成對活動，也會和其他山雀、繡眼畫眉組成混合鳥群；在大樹的樹洞裡築巢。',
+      photo: 'sp-yellow-tit',
+      hotspots: HOTSPOTS.yellowTit,
+      sources: [
+        { ...XJ_BIRDSONG_2009, quote: '雪見全區都有分布，但以司馬限林道22.5k至雪見遊客中心一帶闊葉林中較常見' },
+        { ...TAIEOL(73287), quote: '主要在海拔高度 1,000 至 2,500m 的範圍內' },
+        { ...TAIEOL(73287), quote: '在大樹的洞中築巢繁殖' },
+        taicol('Machlolophus holsti'),
+      ],
+    },
+    {
+      id: 'brown-wood-owl',
+      name: '褐林鴞',
+      scientificName: 'Strix leptogrammica caligata',
+      kind: '鳥類',
+      status: { taiwan: '二級', iucn: 'LC', redListTw: null, note: 'IUCN 為物種 Strix leptogrammica 的等級；臺灣是亞種 caligata' },
+      elevation: { min: 300, max: 2000, note: '臺灣零散分布於 300～2,000 公尺的山區（TaiEOL）' },
+      ecology: '大型夜行性貓頭鷹，以飛鼠為主食，會避開人類干擾的區域；春、秋兩季常聽到低沉的「呼、呼－」聲。雪霸處委託的雪見鳥類鳴聲調查（2009）記載以 22.5K 到雪見遊客中心一帶的闊葉林較常見，不過該報告的錄音紀錄都標示「疑似」。',
+      photo: 'sp-wood-owl',
+      hotspots: HOTSPOTS.woodOwl,
+      sources: [
+        { ...XJ_BIRDSONG_2009, quote: '雪見地區以22.5k至雪見遊客中心一帶闊葉林中比較常見' },
+        { ...XJ_BIRDSONG_2009, quote: '褐林鴞疑似' },
+        spnpPage('birds/550', '春秋兩季常聞低沉'),
+        { ...TAIEOL(75467), quote: '台灣零散分布於全島海拔 300 至 2,000 公尺的山區' },
+        { ...TAIEOL(75467), quote: '以飛鼠為主食' },
+        taicol('Strix leptogrammica caligata'),
+      ],
+    },
+    {
       id: 'tailless-leaf-nosed-bat',
       name: '無尾葉鼻蝠',
       scientificName: 'Coelops frithii',
@@ -1501,6 +1639,84 @@ const XUEJIAN: Park = {
         { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/538', quote: '鳴聲似狗吠般的一連串短促叫聲' },
         { ...TAIEOL(75514), quote: '自低海拔山麓至海拔3,000公尺' },
         taicol('Muntiacus reevesi micrurus'),
+      ],
+    },
+    {
+      id: 'formosan-serow',
+      name: '臺灣野山羊（長鬃山羊）',
+      scientificName: 'Capricornis swinhoei',
+      kind: '哺乳類',
+      endemic: '特有種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: null },
+      elevation: { min: null, max: 3500, note: '低海拔山麓到 3,500 公尺左右（TaiEOL）' },
+      ecology: '臺灣特有種，也是臺灣唯一的牛科動物，雌雄都有一對終生不脫落的角。常出現在裸露岩石的崩塌地和陡峭山區，多單獨活動，清晨與黃昏最活躍。雪霸處記載雪見可見野山羊的活動痕跡，2020～2021 年的自動相機監測也持續拍到。',
+      photo: 'sp-serow',
+      hotspots: HOTSPOTS.serow,
+      sources: [
+        { url: X, quote: '可見台灣野山羊、台灣野豬、台灣山羌、台灣獼猴等動物痕跡' },
+        { ...XJ_MAMMALS_2021, quote: '臺灣野山羊OI值分別為3.36及4.37' },
+        spnpPage('mammals/540', '台灣產唯一牛科動物'),
+        spnpPage('mammals/540', '常出現於裸露岩石崩塌處和險峻陡峭山區'),
+        { ...TAIEOL(73527), quote: '從低海拔山麓起至海拔3,500 公尺左右之山區都可見到牠的蹤跡' },
+        taicol('Capricornis swinhoei'),
+      ],
+    },
+    {
+      id: 'formosan-sambar',
+      name: '臺灣水鹿',
+      scientificName: 'Rusa unicolor swinhoii',
+      kind: '哺乳類',
+      endemic: '特有亞種',
+      status: { taiwan: '三級', iucn: 'VU', redListTw: null, note: 'IUCN 為物種 Rusa unicolor 的等級（亞種未個別評估）' },
+      elevation: { min: 1500, max: null, note: '主要分布在 1,500 公尺以上的原始森林與高山草原（TaiEOL）' },
+      ecology: '臺灣最大的鹿科動物。雪霸處記載在雪見可以發現野外已少見的水鹿足印。高海拔以玉山箭竹、高山芒和紅毛杜鵑為主食，偏向白天活動、以晨昏為主。',
+      photo: 'sp-sambar',
+      hotspots: HOTSPOTS.sambar,
+      sources: [
+        { url: X, quote: '亦可發現目前野外已少見之台灣水鹿足印' },
+        spnpPage('mammals/539', '水鹿為台灣最大鹿科動物'),
+        spnpPage('mammals/539', '玉山箭竹、高山芒及紅毛杜鵑為主食'),
+        { ...TAIEOL(75525), quote: '主要分布於海拔 1,500 公尺以上之原始森林與高山草原中' },
+        taicol('Rusa unicolor swinhoii'),
+      ],
+    },
+    {
+      id: 'yellow-throated-marten',
+      name: '黃喉貂',
+      scientificName: 'Martes flavigula chrysospila',
+      kind: '哺乳類',
+      endemic: '特有亞種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: 'NVU', note: 'IUCN 為物種 Martes flavigula 的等級；臺灣紅皮書列為國家易危（NVU）' },
+      elevation: { min: null, max: null, note: 'TaiEOL 兩位作者寫法不同：低海拔山麓到 2,000 公尺左右；或 300～3,900 公尺干擾較少的森林' },
+      ecology: '臺灣特有亞種，日行性，常成對或以家族一起捕食，會合作獵捕山羌、山羊等較大的獵物。雪霸處委託的雪見調查（2019）在東洗水山登山口附近用自動相機拍到，是雪見過去沒有的紀錄，報告推測族群數量十分稀少。',
+      photo: 'sp-marten',
+      hotspots: HOTSPOTS.marten,
+      sources: [
+        { ...XJ_MAMMALS_2019, quote: '樣區三位在東水洗山登山口左方，共記拍攝15種動物包括台灣白喉噪鶥、黃喉貂等' },
+        { ...XJ_MAMMALS_2019, quote: '黃喉貂與條紋松鼠都是過去所沒有發現的' },
+        spnpPage('mammals/532', '常成對或以家族集體捕食'),
+        { ...TAIEOL(75550), quote: '分布於全島低海拔山麓至海拔2,000公尺左右之森林中' },
+        { ...TAIEOL(75550), quote: '主要分布於海拔300m到3,900m干擾較少的原始森林或人造林' },
+        taicol('Martes flavigula chrysospila'),
+      ],
+    },
+    {
+      id: 'crab-eating-mongoose',
+      name: '食蟹獴',
+      scientificName: 'Urva urva formosana',
+      synonyms: ['Herpestes urva formosanus'],
+      kind: '哺乳類',
+      endemic: '特有亞種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: null, note: 'IUCN 為物種 Urva urva 的等級（TaiCOL 中文名「棕簑貓」）' },
+      elevation: { min: null, max: null, note: '主要分布在低至中海拔山區（TaiEOL）' },
+      ecology: '臺灣特有亞種，從嘴角到肩膀有一道明顯的白紋。棲息在森林近溪流處，主要吃蟹、蝦等節肢動物和蝸牛、螺類。雪霸處委託的雪見調查（2019）在東洗水山登山口等多個樣區用自動相機拍到。',
+      photo: 'sp-mongoose',
+      hotspots: HOTSPOTS.mongoose,
+      sources: [
+        { ...XJ_MAMMALS_2019, quote: '樣區四位在東水洗山登山口右側，合計共拍攝12種物種，包括食蟹獴、黃鼠狼、白鼻心等' },
+        spnpPage('mammals/531', '棲息在森林近溪流處'),
+        { ...TAIEOL(75540), quote: '主要分布於低至中海拔山區' },
+        taicol('Urva urva formosana'),
       ],
     },
     {

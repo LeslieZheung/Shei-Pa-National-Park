@@ -95,3 +95,14 @@ test('觀霧賞鳥（官方粉專 2025/12/08）列的 17 種都在觀霧，分�
   }
   assert.equal(guanwu.species.filter((s) => s.layer).length, 17)
 })
+
+test('雪見：使用者指定的 9 種都在雪見，每種都有寫到雪見的雪霸處出處（官網雪見頁或委託研究報告，帶原文）', () => {
+  const xuejian = PARKS.find((p) => p.id === 'xuejian')!
+  const want = ['白耳畫眉', '冠羽畫眉', '黃山雀', '藍腹鷴', '褐林鴞', '臺灣野山羊', '臺灣水鹿', '黃喉貂', '食蟹獴']
+  const local = (u: string) => u.includes('xuejian-recreation-area') || /spnp\.gov\.tw\/001\/upload\/.+\.pdf$/.test(u)
+  for (const name of want) {
+    const s = xuejian.species.find((x) => x.name.startsWith(name))
+    assert.ok(s, `雪見沒有 ${name}`)
+    assert.ok(s.sources.some((src) => local(src.url) && src.quote), `${name} 沒有雪見的出處`)
+  }
+})
