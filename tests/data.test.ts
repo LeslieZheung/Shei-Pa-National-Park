@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import { parseForestWeather, parseTemperature, weatherKind } from '../src/data/forestWeather.ts'
 import { ALL_PHOTOS, PHOTOS } from '../src/data/photos.ts'
 import { PARK_IDS, PARKS, RIDGE_POINT_COUNT, RIDGE_VIEWBOX, isParkId, lerpRidge, ridgePath } from '../src/data/sheipaData.ts'
+import { TREES } from '../src/data/forestryData.ts'
 
 const root = new URL('../', import.meta.url)
 const css = readFileSync(new URL('src/index.css', root), 'utf8')
@@ -136,6 +137,7 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
     if (p.photos.second) used.add(p.photos.second)
     for (const s of p.species) used.add(s.photo)
   }
+  for (const t of TREES) used.add(t.photo)
   for (const ph of ALL_PHOTOS) {
     const file = new URL(`public/photos/${ph.file}`, root)
     assert.ok(existsSync(file), ph.file)

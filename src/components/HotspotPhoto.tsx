@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useId, useState } from 'react'
 import { PHOTOS } from '../data/photos'
-import { sourceLabel, type Species } from '../data/sheipaData'
+import { sourceLabel, type Hotspot, type Species } from '../data/sheipaData'
 import { EASE } from '../motion'
 import { Photo } from './Photo'
 
@@ -9,7 +9,7 @@ import { Photo } from './Photo'
  * 物種照片＋特徵標註點。照片照原比例顯示（不裁切），標註點的百分比座標才對得準。
  * 標註點：實心小點＋慢速脈動圈；點了在旁邊出現說明（再點一次、按 Esc、點別處收起）。
  */
-export function HotspotPhoto({ species, eager = false }: { species: Species; eager?: boolean }) {
+export function HotspotPhoto({ species, eager = false }: { species: Pick<Species, 'id' | 'photo'> & { hotspots: readonly Hotspot[] }; eager?: boolean }) {
   const photo = PHOTOS[species.photo]
   // 打開的標註點記著是哪一種物種的；換物種自然就收起來
   const [openKey, setOpenKey] = useState<{ sp: string; id: string } | null>(null)

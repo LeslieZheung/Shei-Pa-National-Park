@@ -9,7 +9,14 @@
    ========================================================================= */
 
 export const CWA_OPEN_DATA = 'https://opendata.cwa.gov.tw/'
-export const STATIONS_JSON_URL = 'https://raw.githubusercontent.com/LeslieZheung/Shei-Pa-National-Park/weather-data/stations.json'
+/**
+ * 先讀跟網站同一個網址的 stations.json（部署時從 weather-data 分支複製進去；有些網路連不到 raw.githubusercontent.com，
+ * 2026/12/15 使用者的網路就是），讀不到再讀 weather-data 分支的原始檔。
+ */
+export const STATIONS_JSON_URLS = [
+  `${import.meta.env?.BASE_URL ?? '/'}stations.json`,
+  'https://raw.githubusercontent.com/LeslieZheung/Shei-Pa-National-Park/weather-data/stations.json',
+] as const
 export const STATIONS_REFRESH_MS = 60 * 60 * 1000
 
 export type StationId = 'A0F010' | 'C0E940' | 'C0E960'

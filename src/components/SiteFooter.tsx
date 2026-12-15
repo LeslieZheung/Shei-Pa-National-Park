@@ -9,6 +9,8 @@ const AGENCIES = [
   { name: '台灣山林悠遊網', url: 'https://recreation.forest.gov.tw/' },
   { name: '國家公園署', url: 'https://npgis.nps.gov.tw/' },
   { name: '中研院臺灣物種名錄', url: 'https://taicol.tw/' },
+  { name: '林業試驗所', url: 'https://www.tfri.gov.tw/' },
+  { name: '國立自然科學博物館', url: 'https://www.nmns.edu.tw/' },
 ]
 
 export function SiteFooter() {

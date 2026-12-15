@@ -7,7 +7,9 @@ import { LandscapeSection } from './components/LandscapeSection'
 import { ParkSwitcher } from './components/ParkSwitcher'
 import { RidgeBand } from './components/RidgeBand'
 import { SiteFooter } from './components/SiteFooter'
+import { ForestrySection } from './components/ForestrySection'
 import { SpeciesSection } from './components/SpeciesSection'
+import { showSpecies } from './events'
 import { TrailSection } from './components/TrailSection'
 import { VerticalTransect } from './components/VerticalTransect'
 import { PARK_BY_ID } from './data/sheipaData'
@@ -18,8 +20,19 @@ import { usePark } from './park'
 
 /** 頁首最上方的公部門連結（本站資料主要出處） */
 const AGENCY_LINKS = [
-  { name: '林業及自然保育署', url: 'https://www.forest.gov.tw/' },
-  { name: '雪霸國家公園管理處', url: 'https://www.spnp.gov.tw/' },
+  { name: '林業及自然保育署', short: '林業署', url: 'https://www.forest.gov.tw/' },
+  { name: '雪霸國家公園管理處', short: '雪霸處', url: 'https://www.spnp.gov.tw/' },
+]
+
+/** 頁面段落（桌機在頁首右邊；手機放在最上面那一列，不然手機沒辦法跳段落） */
+/** 林業專區：官方照片還在查，好了再打開（2026/12/15） */
+const FORESTRY_READY = false
+
+const SECTIONS = [
+  { id: 'species', name: '代表物種', short: '物種' },
+  ...(FORESTRY_READY ? [{ id: 'forestry', name: '森林與林業', short: '林業' }] : []),
+  { id: 'trails', name: '經典步道', short: '步道' },
+  { id: 'sources', name: '資料來源', short: '來源' },
 ]
 
 /**
@@ -40,32 +53,44 @@ export default function App() {
         跳到主要內容
       </a>
 
-      <header className="sticky top-0 z-40 bg-deep text-white">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-deep text-white shadow-[0_1px_0_rgb(0_0_0/0.12)]">
         <div className="border-b border-white/10">
-          <ul aria-label="公部門網站" className="mx-auto flex max-w-7xl items-center justify-end gap-x-4 px-4 py-1.5 text-[11px] tracking-wide text-white/65 sm:px-6 lg:px-10">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-1.5 text-[11px] tracking-wide text-white/65 sm:px-6 lg:justify-end lg:px-10">
+          <nav aria-label="頁面段落" className="flex gap-x-3.5 lg:hidden">
+            {SECTIONS.map((x) => (
+              <a key={x.id} href={`#${x.id}`} className="py-1 text-white/80 hover:text-white">
+                {x.short}
+              </a>
+            ))}
+          </nav>
+          <ul aria-label="公部門網站" className="flex items-center gap-x-3 sm:gap-x-4">
             {AGENCY_LINKS.map((a, i) => (
-              <li key={a.url} className="flex items-center gap-x-4">
+              <li key={a.url} className="flex items-center gap-x-3 sm:gap-x-4">
                 {i > 0 && <span aria-hidden="true" className="h-2.5 w-px bg-white/20" />}
                 <a href={a.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-0.5 transition-colors duration-300 hover:text-white">
-                  {a.name}
+                  <span className="sm:hidden">{a.short}</span>
+                  <span className="hidden sm:inline">{a.name}</span>
                   <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3 opacity-60 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px group-hover:opacity-100" />
                   <span className="sr-only">（另開新視窗）</span>
                 </a>
               </li>
             ))}
           </ul>
+          </div>
         </div>
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-2 sm:px-6 sm:py-3 lg:px-10">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-2 sm:px-6 sm:py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
           <a href="#main" className="flex flex-col py-1">
             <span className="kicker hidden text-[10px] text-white/80 sm:block">Shei-Pa National Park</span>
             <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-white sm:mt-1 sm:text-2xl">雪霸三境</span>
           </a>
-          <nav aria-label="頁面段落" className="hidden gap-8 text-[14px] text-white/85 lg:flex">
-            <a href="#species" className="hover:text-white">代表物種</a>
-            <a href="#trails" className="hover:text-white">經典步道</a>
-            <a href="#sources" className="hover:text-white">資料來源</a>
-          </nav>
           <ParkSwitcher activePark={activePark} onChange={setActivePark} />
+          <nav aria-label="頁面段落" className="hidden gap-7 justify-self-end text-[14px] text-white/85 lg:flex">
+            {SECTIONS.map((x) => (
+              <a key={x.id} href={`#${x.id}`} className="hover:text-white">
+                {x.name}
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
 
@@ -75,6 +100,7 @@ export default function App() {
         <VerticalTransect park={park} temps={temps} />
         <LandscapeSection park={park} />
         <SpeciesSection park={park} onPark={setActivePark} />
+        {FORESTRY_READY && <ForestrySection park={park} onSpecies={showSpecies} />}
         <TrailSection park={park} />
       </main>
 

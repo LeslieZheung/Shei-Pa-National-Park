@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowRightLeft } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BIRD_LAYERS, GUANWU_FB_BIRDS, findSpecies, sourceLabel, type Park, type ParkId, type Species } from '../data/sheipaData'
 import { habitatText } from '../data/derive'
+import { SHOW_SPECIES } from '../events'
 import { EASE } from '../motion'
+import { revealOnNarrow } from '../scrollTo'
 import { HotspotPhoto } from './HotspotPhoto'
 import { NoteDrawer } from './NoteDrawer'
 import { Photo, PhotoCredit } from './Photo'
@@ -44,6 +46,7 @@ function statusChips(s: Species) {
 
 type Props = { park: Park; onPark: (id: ParkId) => void }
 
+
 /** 代表物種：類群篩選＋名錄縮圖、照片與標註點、對照物種（可跳到另一區）；「生態觀察筆記」打開側邊抽屜 */
 export function SpeciesSection({ park, onPark }: Props) {
   // 選到哪一種、篩哪一類都記著是哪一區的；換區就回到第一種、全部類群（用推導，不在 effect 裡重設）
@@ -62,7 +65,22 @@ export function SpeciesSection({ park, onPark }: Props) {
   const sp = shown.find((s) => s.id === pickedId) ?? shown[0] ?? park.species[0]
   const pair = sp.pairedWith ? findSpecies(sp.pairedWith.id) : null
 
-  const choose = (id: string) => setPick({ park: park.id, id })
+  const choose = (id: string) => {
+    setPick({ park: park.id, id })
+    revealOnNarrow('species-detail')
+  }
+
+  useEffect(() => {
+    const onShow = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail
+      if (!park.species.some((s) => s.id === id)) return
+      setFilter({ park: park.id, kind: 'all' })
+      setPick({ park: park.id, id })
+      document.getElementById('species')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    window.addEventListener(SHOW_SPECIES, onShow)
+    return () => window.removeEventListener(SHOW_SPECIES, onShow)
+  }, [park])
   const jumpToPair = () => {
     if (!pair) return
     setFilter({ park: pair.park.id, kind: 'all' })
@@ -183,7 +201,7 @@ export function SpeciesSection({ park, onPark }: Props) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 lg:col-span-8 lg:gap-4">
+          <div id="species-detail" className="flex scroll-mt-32 flex-col gap-3 lg:col-span-8 lg:gap-4">
             <AnimatePresence mode="wait" initial={false}>
               <motion.figure
                 key={sp.id}

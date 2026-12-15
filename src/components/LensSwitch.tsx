@@ -38,7 +38,7 @@ export function LensSwitch({ lens, onChange }: { lens: Lens; onChange: (l: Lens)
               />
             )}
             <Icon aria-hidden="true" strokeWidth={1.5} className="relative size-3.5" />
-            <span className="relative">{label}</span>
+            <span className="relative sr-only sm:not-sr-only">{label}</span>
           </button>
         )
       })}

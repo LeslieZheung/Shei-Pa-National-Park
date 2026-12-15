@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  # 寫完新資料後叫部署流程重新部署（網站從同一個網址讀 stations.json）
+  actions: write
 
 concurrency:
   group: stations
@@ -42,5 +44,12 @@ jobs:
           git add stations.json
           git commit -q -m "更新測站氣溫"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" weather-data
+          echo "NEW_DATA=1" >> "$GITHUB_ENV"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Redeploy site
+        if: env.NEW_DATA == '1'
+        run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

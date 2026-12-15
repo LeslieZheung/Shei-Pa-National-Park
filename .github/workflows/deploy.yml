@@ -43,6 +43,15 @@ jobs:
       - name: Build
         run: npm run build
 
+      # 測站氣溫放在 weather-data 分支；複製一份進網站，網頁從同一個網址讀（有些網路連不到 raw.githubusercontent.com）
+      - name: Copy station temperatures
+        run: |
+          if git fetch -q --depth=1 origin weather-data; then
+            git show FETCH_HEAD:stations.json > dist/stations.json && echo "已複製 stations.json"
+          else
+            echo "還沒有 weather-data 分支"
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 

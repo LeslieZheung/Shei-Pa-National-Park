@@ -74,7 +74,7 @@ export function Altimeter({ park }: { park: Park }) {
       </aside>
 
       {/* 手機、平板：右下角小標籤 */}
-      <div className="glass fixed right-4 bottom-4 z-30 flex items-center gap-2 px-3 py-2 2xl:hidden" aria-hidden="true">
+      <div className="glass fixed right-4 bottom-4 z-30 hidden items-center sm:flex gap-2 px-3 py-2 2xl:hidden" aria-hidden="true">
         <span className="kicker text-[9px]">Alt.</span>
         <span ref={pill} className="figure text-[14px] font-semibold text-primary">
           {initial}

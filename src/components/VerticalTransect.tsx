@@ -225,10 +225,19 @@ export function VerticalTransect({ park, temps }: Props) {
               </div>
               {species.length > 0 && (
                 <div>
-                  <dt className="kicker text-[10px] text-white/70">Species</dt>
-                  <dd className="mt-1.5 text-[13px] leading-relaxed text-white/85">
-                    {species.map(({ s, p }) => `${s.name}（${p.name}）`).join('、')}
-                  </dd>
+                  <dt className="kicker text-[10px] text-white/70">
+                    Species<span className="figure ml-1.5">{species.length}</span>
+                  </dt>
+                  {/* 依園區分行（同一種在兩區各列一次），不再每個名字後面都括園區 */}
+                  {PARKS.map((p) => {
+                    const names = species.filter((x) => x.p.id === p.id).map((x) => x.s.name)
+                    return names.length ? (
+                      <dd key={p.id} className="mt-1.5 grid grid-cols-[2.5rem_1fr] text-[13px] leading-relaxed text-white/85">
+                        <span className="text-white/55">{p.name}</span>
+                        <span>{names.join('、')}</span>
+                      </dd>
+                    ) : null
+                  })}
                 </div>
               )}
             </dl>

@@ -40,7 +40,7 @@ export function Hero({ park, weather }: { park: Park; weather: Weather }) {
             </motion.div>
           </AnimatePresence>
           {/* 文字底下壓一層由下往上的暗色，白字才看得清楚 */}
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/70 via-black/15 to-transparent" />
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/75 via-black/30 via-40% to-transparent" />
 
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={park.id} {...swap} className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-10">

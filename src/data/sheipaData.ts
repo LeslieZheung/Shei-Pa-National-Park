@@ -1894,6 +1894,7 @@ export function sourceHost(src: Source): string {
   if (host === 'npgis.nps.gov.tw') return '內政部國家公園署 生態旅遊地圖'
   if (host === 'taieol.tw') return 'TaiEOL 臺灣生命大百科'
   if (host.endsWith('nmns.edu.tw')) return '國立自然科學博物館'
+  if (host.endsWith('tfri.gov.tw')) return '農業部林業試驗所'
   if (host === 'fishdb.sinica.edu.tw') return '中研院臺灣魚類資料庫'
   if (host.endsWith('taicol.tw')) return 'TaiCOL 臺灣物種名錄'
   return host
