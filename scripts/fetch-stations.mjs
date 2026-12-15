@@ -50,11 +50,38 @@ for (const ds of DATASETS) {
   }
 }
 
-if (!found.size) {
-  console.log('三個測站都沒有讀到氣溫，不更新')
+// 測站缺測時的備援：氣象署「育樂天氣預報—農場」逐時溫度預報（F-B0053-017），武陵農場 E033。
+// 只取溫度與時間（不放描述文字），最多 48 小時。
+const FARM_DATASET = 'F-B0053-017'
+const FARMS = { E033: '武陵農場' }
+const forecasts = []
+try {
+  const res = await fetch(`https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/${FARM_DATASET}?format=JSON`, { headers: { Authorization: KEY }, signal: AbortSignal.timeout(30000) })
+  if (!res.ok) console.log(`${FARM_DATASET}：HTTP ${res.status}`)
+  else {
+    const j = await res.json()
+    const list = j?.cwaopendata?.Dataset?.Locations?.Location
+    for (const loc of Array.isArray(list) ? list : []) {
+      const id = loc?.ParameterSet?.Parameter?.ParameterValue
+      if (!Object.hasOwn(FARMS, id) || loc.LocationName !== FARMS[id]) continue
+      const el = (Array.isArray(loc.WeatherElement) ? loc.WeatherElement : []).find((e) => e.ElementName === '溫度')
+      const points = []
+      for (const t of Array.isArray(el?.Time) ? el.Time : []) {
+        const v = Number(t?.ElementValue?.Temperature)
+        if (typeof t?.DataTime === 'string' && Number.isFinite(v) && v > -30 && v < 40) points.push([t.DataTime, v])
+      }
+      if (points.length) forecasts.push({ id, name: FARMS[id], issued: j.cwaopendata.Dataset.DatasetInfo?.IssueTime ?? null, points: points.slice(0, 48) })
+    }
+  }
+} catch (e) {
+  console.log(`${FARM_DATASET}：${e instanceof Error ? e.name : '讀取失敗'}`)
+}
+
+if (!found.size && !forecasts.length) {
+  console.log('測站與預報都沒有讀到，不更新')
   process.exit(1)
 }
 mkdirSync(OUT, { recursive: true })
-const data = { fetchedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), stations: [...found.values()] }
+const data = { fetchedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), stations: [...found.values()], forecasts }
 writeFileSync(join(OUT, 'stations.json'), JSON.stringify(data, null, 2) + '\n')
-console.log(`寫入 ${found.size} 個測站：${[...found.keys()].join('、')}`)
+console.log(`寫入 ${found.size} 個測站：${[...found.keys()].join('、')}；預報 ${forecasts.map((f) => `${f.name} ${f.points.length} 筆`).join('、') || '無'}`)

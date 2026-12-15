@@ -28,7 +28,15 @@ export const STATIONS: readonly { id: StationId; name: string; park: 'wuling' | 
 ]
 
 export type StationTemp = { id: StationId; tempC: number; obsTime: string }
-export type StationTemps = { fetchedAt: string; stations: StationTemp[] }
+/** 氣象署育樂天氣預報（農場）的逐時溫度：測站缺測時的備援 */
+export type FarmForecast = { id: FarmId; name: string; points: [string, number][] }
+export type StationTemps = { fetchedAt: string; stations: StationTemp[]; forecasts: FarmForecast[] }
+
+/** 各區測站缺測時改用哪一個氣象署預報點（目前只有武陵：武陵農場 E033，F-B0053-017） */
+export const PARK_FORECAST = { wuling: { id: 'E033', name: '武陵農場' } } as const
+export type FarmId = (typeof PARK_FORECAST)[keyof typeof PARK_FORECAST]['id']
+const FARM_IDS = new Set<string>(Object.values(PARK_FORECAST).map((f) => f.id))
+export const CWA_FARM_FORECAST = 'https://www.cwa.gov.tw/V8/C/L/Farm/Farm.html?PID=E033'
 
 const IDS = new Set<string>(STATIONS.map((s) => s.id))
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/
@@ -47,7 +55,17 @@ export function parseStationTemps(json: unknown): StationTemps | null {
     if (typeof r.obsTime !== 'string' || !ISO_RE.test(r.obsTime)) continue
     stations.push({ id: r.id as StationId, tempC: Math.round(r.tempC * 10) / 10, obsTime: r.obsTime })
   }
-  return stations.length ? { fetchedAt: rec.fetchedAt, stations } : null
+  const forecasts: FarmForecast[] = []
+  for (const f of Array.isArray(rec.forecasts) ? rec.forecasts.slice(0, 5) : []) {
+    if (!f || typeof f !== 'object') continue
+    const r = f as Record<string, unknown>
+    if (typeof r.id !== 'string' || !FARM_IDS.has(r.id) || typeof r.name !== 'string' || !Array.isArray(r.points)) continue
+    const points = r.points
+      .slice(0, 72)
+      .filter((p): p is [string, number] => Array.isArray(p) && typeof p[0] === 'string' && ISO_RE.test(p[0]) && typeof p[1] === 'number' && Number.isFinite(p[1]) && p[1] > -30 && p[1] < 40)
+    if (points.length) forecasts.push({ id: r.id as FarmId, name: r.name.slice(0, 20), points })
+  }
+  return stations.length || forecasts.length ? { fetchedAt: rec.fetchedAt, stations, forecasts } : null
 }
 
 /**
@@ -83,5 +101,19 @@ export function parkStationTemp(park: string, temps: StationTemps | null, now = 
   if (!station) return null
   const t = temps?.stations.find((x) => x.id === station.id)
   const fresh = t && now - Date.parse(t.obsTime) <= STATION_STALE_MS ? t : null
-  return { station, temp: fresh }
+  // 測站缺測：用氣象署這一區預報點「現在這個小時」的預報（前後 90 分鐘內最接近的那一筆），畫面標「預報」
+  const target = Object.hasOwn(PARK_FORECAST, park) ? PARK_FORECAST[park as keyof typeof PARK_FORECAST] : null
+  let forecast: { name: string; tempC: number; at: string } | null = null
+  if (!fresh && target) {
+    const f = temps?.forecasts.find((x) => x.id === target.id)
+    let gap = 90 * 60 * 1000
+    for (const [at, tempC] of f?.points ?? []) {
+      const d = Math.abs(Date.parse(at) - now)
+      if (d <= gap) {
+        gap = d
+        forecast = { name: target.name, tempC, at }
+      }
+    }
+  }
+  return { station, temp: fresh, forecast }
 }

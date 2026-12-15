@@ -1,7 +1,7 @@
 import { Cloud, CloudFog, CloudRain, CloudSun, Sun, type LucideIcon } from 'lucide-react'
 import { FOREST_WEATHER_SOURCE, weatherKind, type ForestWeather } from '../data/forestWeather'
 import type { Park } from '../data/sheipaData'
-import { CWA_OPEN_DATA, type parkStationTemp } from '../data/stations'
+import { CWA_FARM_FORECAST, CWA_OPEN_DATA, type parkStationTemp } from '../data/stations'
 
 const ICONS: Record<ReturnType<typeof weatherKind>, LucideIcon> = {
   sun: Sun,
@@ -30,6 +30,7 @@ export function WeatherNote({ park, items, fetchedAt, error, station = null, onD
   const title = park.climate.forestWeatherTitle
   const w = title ? items.find((i) => i.title === title) : undefined
   const live = station?.temp ?? null
+  const fc = live ? null : (station?.forecast ?? null)
   // 「觀霧分站」本身就有「站」字，不再接「測站」
   const stName = station ? (station.station.name.endsWith('站') ? station.station.name : `${station.station.name}測站`) : ''
   const Icon = w ? ICONS[weatherKind(w.summary)] : null
@@ -48,6 +49,11 @@ export function WeatherNote({ park, items, fetchedAt, error, station = null, onD
             {live.tempC.toFixed(1)}
             <span className={`ml-0.5 text-[16px] ${soft}`}>°C</span>
           </p>
+        ) : fc ? (
+          <p className={`figure text-3xl font-medium ${strong}`}>
+            {fc.tempC}
+            <span className={`ml-0.5 text-[16px] ${soft}`}>°C</span>
+          </p>
         ) : w ? (
           <p className={`figure text-3xl font-medium ${strong}`}>
             {w.minC}–{w.maxC}
@@ -61,13 +67,15 @@ export function WeatherNote({ park, items, fetchedAt, error, station = null, onD
         <p className={`figure mt-2 text-[12px] ${soft}`}>
           {live
             ? `${stName}（海拔 ${station.station.elevation.toLocaleString('en-US')} m）${hm.format(Date.parse(live.obsTime))} 實測`
-            : `${stName}目前沒有即時氣溫（缺測或尚未更新）${w ? '，上方為今日預報' : ''}`}
+            : fc
+              ? `${stName}暫無實測；上方為中央氣象署「${fc.name}」${hm.format(Date.parse(fc.at))} 預報`
+              : `${stName}目前沒有即時氣溫（缺測或尚未更新）${w ? '，上方為今日預報' : ''}`}
         </p>
       )}
 
       {w ? (
         <p className={`figure mt-1 text-[12px] ${soft}`}>
-          {live && <>今日預報 {w.minC}–{w.maxC}°C　</>}
+          {(live || fc) && <>今日預報 {w.minC}–{w.maxC}°C　</>}
           {w.rainProb !== null && <>降雨機率 {w.rainProb}%　</>}
           {w.sunrise && <>日出 {w.sunrise}　</>}
           {w.sunset && <>日落 {w.sunset}</>}
@@ -79,7 +87,7 @@ export function WeatherNote({ park, items, fetchedAt, error, station = null, onD
       ) : null}
 
       <p className={`mt-1 text-[11px] ${soft}`}>
-        資料：{station && <>{a(CWA_OPEN_DATA, '中央氣象署')}測站實測{w || title ? '、' : ''}</>}
+        資料：{station && <>{fc ? a(CWA_FARM_FORECAST, '中央氣象署') : a(CWA_OPEN_DATA, '中央氣象署')}{fc ? '育樂天氣預報' : '測站實測'}{w || title ? '、' : ''}</>}
         {title && <>{a(FOREST_WEATHER_SOURCE, '林業及自然保育署')}今日預報{fetchedAt ? `（${hm.format(fetchedAt)} 取得）` : ''}</>}
       </p>
     </div>

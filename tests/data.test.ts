@@ -234,6 +234,19 @@ test('今日天氣的單一氣溫只用該區自己的測站；缺測、太舊�
   // 沒有任何資料
   assert.equal(parkStationTemp('guanwu', null, now)?.temp, null)
   assert.equal(parkStationTemp('nowhere', temps, now), null)
+  // 武陵測站缺測：有氣象署武陵農場的逐時預報就用最接近現在的那一筆（90 分鐘內），標成預報
+  const withFc = parseStationTemps({
+    fetchedAt: '2026-12-15T03:16:35Z',
+    stations: [],
+    forecasts: [{ id: 'E033', name: '武陵農場', points: [['2026-12-15T11:00:00+08:00', 15], ['2026-12-15T12:00:00+08:00', 16], ['bad', 3], ['2026-12-15T13:00:00+08:00', 99]] }],
+  })
+  assert.equal(withFc?.forecasts[0].points.length, 2)
+  assert.deepEqual(parkStationTemp('wuling', withFc, now)?.forecast, { name: '武陵農場', tempC: 15, at: '2026-12-15T11:00:00+08:00' })
+  // 預報離現在超過 90 分鐘：不用
+  assert.equal(parkStationTemp('wuling', withFc, Date.parse('2026-12-15T16:00:00+08:00'))?.forecast, null)
+  // 觀霧沒有預報點備援；不認得的預報點略過
+  assert.equal(parkStationTemp('guanwu', withFc, now)?.forecast, null)
+  assert.equal(parseStationTemps({ fetchedAt: '2026-12-15T03:16:35Z', stations: [], forecasts: [{ id: 'X999', name: 'x', points: [['2026-12-15T11:00:00+08:00', 1]] }] }), null)
   // 每一區都有自己的測站
   for (const p of PARKS) assert.ok(STATIONS.some((s) => s.park === p.id), p.id)
 })
