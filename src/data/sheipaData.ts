@@ -190,6 +190,13 @@ const GUANWU_LEAFLET =
 const GF = 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0200004'
 /** 觀霧國家森林遊樂區官方臉書粉專（林業及自然保育署新竹分署經營）〈觀霧賞鳥〉，2025/12/08 */
 export const GUANWU_FB_BIRDS = 'https://www.facebook.com/story.php?story_fbid=1155788530065679&id=100069036270782'
+/** 雪霸國家公園官方臉書粉專〈臺灣第二大的貓頭鷹－褐林鴞〉，2023/08/04（使用者 2026/12/15 提供） */
+export const SHEIPA_FB_OWL = 'https://www.facebook.com/SHEIPA.NP/posts/676271621193211/'
+/** 收錄為出處的官方粉專貼文（其他臉書網址測試會擋） */
+export const OFFICIAL_FB_POSTS: readonly string[] = [GUANWU_FB_BIRDS, SHEIPA_FB_OWL]
+const sheipaFb = (quote: string): Source => ({ url: SHEIPA_FB_OWL, quote, note: '雪霸國家公園官方粉專（雪霸國家公園管理處，2023/08/04）' })
+const NMNS_OWL = 'https://www.nmns.edu.tw/park_fhk/exhibitions/birds/Theme-000597/'
+const nmnsOwl = (quote: string): Source => ({ url: NMNS_OWL, quote, note: '國立自然科學博物館 鳳凰谷鳥園生態園區〈褐林鴞〉' })
 const gwBirds = (quote: string): Source => ({
   url: GUANWU_FB_BIRDS,
   quote,
@@ -1595,12 +1602,16 @@ const XUEJIAN: Park = {
       kind: '鳥類',
       status: { taiwan: '二級', iucn: 'LC', redListTw: null, note: 'IUCN 為物種 Strix leptogrammica 的等級；臺灣是亞種 caligata' },
       elevation: { min: 300, max: 2000, note: '臺灣零散分布於 300～2,000 公尺的山區（TaiEOL）' },
-      ecology: '大型夜行性貓頭鷹，以飛鼠為主食，會避開人類干擾的區域；春、秋兩季常聽到低沉的「呼、呼－」聲。雪霸處委託的雪見鳥類鳴聲調查（2009）記載以 22.5K 到雪見遊客中心一帶的闊葉林較常見，不過該報告的錄音紀錄都標示「疑似」。',
+      ecology: '臺灣第二大的貓頭鷹，夜行性，會避開人類干擾的區域；偏好吃飛鼠，親鳥在繁殖期帶回的食物約一半是飛鼠。幼鳥孵化後到 4 個月大前全身白羽。雪霸處粉專記載巡查人員在深山夜裡聽過牠的叫聲，也拍到親鳥與幼鳥同框；雪見方面，雪霸處委託的鳥類鳴聲調查（2009）記載以 22.5K 到雪見遊客中心一帶的闊葉林較常見，不過該報告的錄音紀錄都標示「疑似」。',
       photo: 'sp-wood-owl',
       hotspots: HOTSPOTS.woodOwl,
       sources: [
         { ...XJ_BIRDSONG_2009, quote: '雪見地區以22.5k至雪見遊客中心一帶闊葉林中比較常見' },
         { ...XJ_BIRDSONG_2009, quote: '褐林鴞疑似' },
+        sheipaFb('牠是臺灣第二大的貓頭鷹-褐林鴞'),
+        sheipaFb('褐林鴞親鳥與幼鳥同框的難得畫面'),
+        sheipaFb('幼鳥孵化後到4個月前都是披著白羽'),
+        nmnsOwl('親鳥在繁殖期間提供的食物中，約有一半是飛鼠'),
         spnpPage('birds/550', '春秋兩季常聞低沉'),
         { ...TAIEOL(75467), quote: '台灣零散分布於全島海拔 300 至 2,000 公尺的山區' },
         { ...TAIEOL(75467), quote: '以飛鼠為主食' },
@@ -1831,6 +1842,7 @@ export function sourceHost(src: Source): string {
   if (host.endsWith('forest.gov.tw')) return '林業及自然保育署'
   if (host === 'npgis.nps.gov.tw') return '內政部國家公園署 生態旅遊地圖'
   if (host === 'taieol.tw') return 'TaiEOL 臺灣生命大百科'
+  if (host.endsWith('nmns.edu.tw')) return '國立自然科學博物館'
   if (host === 'fishdb.sinica.edu.tw') return '中研院臺灣魚類資料庫'
   if (host.endsWith('taicol.tw')) return 'TaiCOL 臺灣物種名錄'
   return host

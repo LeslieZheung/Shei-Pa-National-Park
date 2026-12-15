@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { PHOTOS } from '../src/data/photos.ts'
-import { BIRD_LAYERS, GUANWU_FB_BIRDS, PARKS, findSpecies } from '../src/data/sheipaData.ts'
+import { BIRD_LAYERS, GUANWU_FB_BIRDS, OFFICIAL_FB_POSTS, PARKS, findSpecies } from '../src/data/sheipaData.ts'
 
 const ALL = PARKS.flatMap((p) => p.species)
-const OK_HOST = /(^|\.)(gov\.tw|taieol\.tw|taicol\.tw|ntu\.edu\.tw|sinica\.edu\.tw)$/
+const OK_HOST = /(^|\.)(gov\.tw|taieol\.tw|taicol\.tw|ntu\.edu\.tw|sinica\.edu\.tw|nmns\.edu\.tw)$/
 /** 例外：觀霧國家森林遊樂區官方臉書粉專（林業署經營）的〈觀霧賞鳥〉貼文，只收這一篇（使用者 2026/12/15） */
-const okSource = (url: string) => url === GUANWU_FB_BIRDS || OK_HOST.test(new URL(url).hostname)
+const okSource = (url: string) => OFFICIAL_FB_POSTS.includes(url) || OK_HOST.test(new URL(url).hostname)
 
 test('對照物種都找得到、不是自己，而且雙向至少有一邊寫了說明', () => {
   let pairs = 0
