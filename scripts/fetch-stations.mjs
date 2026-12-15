@@ -6,7 +6,7 @@ import { join } from 'node:path'
 
 const KEY = process.env.CWA_API_KEY
 const OUT = process.argv[2] ?? 'out'
-const IDS = ['A0F01', 'C0E94', 'C0E96']
+const IDS = ['A0F010', 'C0E940', 'C0E960']
 // 自動氣象站、局屬氣象站分在兩個資料集，兩個都問
 const DATASETS = ['O-A0001-001', 'O-A0003-001']
 

@@ -12,12 +12,12 @@ export const CWA_OPEN_DATA = 'https://opendata.cwa.gov.tw/'
 export const STATIONS_JSON_URL = 'https://raw.githubusercontent.com/LeslieZheung/Shei-Pa-National-Park/weather-data/stations.json'
 export const STATIONS_REFRESH_MS = 60 * 60 * 1000
 
-export type StationId = 'A0F01' | 'C0E94' | 'C0E96'
+export type StationId = 'A0F010' | 'C0E940' | 'C0E960'
 
 export const STATIONS: readonly { id: StationId; name: string; park: 'wuling' | 'xuejian' | 'guanwu'; elevation: number }[] = [
-  { id: 'A0F01', name: '武陵', park: 'wuling', elevation: 1804 },
-  { id: 'C0E94', name: '雪見', park: 'xuejian', elevation: 1881 },
-  { id: 'C0E96', name: '觀霧分站', park: 'guanwu', elevation: 2094 },
+  { id: 'A0F010', name: '武陵', park: 'wuling', elevation: 1804 },
+  { id: 'C0E940', name: '雪見', park: 'xuejian', elevation: 1881 },
+  { id: 'C0E960', name: '觀霧分站', park: 'guanwu', elevation: 2094 },
 ]
 
 export type StationTemp = { id: StationId; tempC: number; obsTime: string }

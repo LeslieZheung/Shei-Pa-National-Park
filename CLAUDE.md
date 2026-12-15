@@ -47,7 +47,7 @@ repo：GitHub `LeslieZheung/Shei-Pa-National-Park`，推上 `main` 由 `.github/
   ⚠️ **不要用 `text-base`**：`--color-base` 是底色，Tailwind 會把 `text-base` 當成文字顏色，字變成跟底色一樣看不見（測試擋）；字級寫 `text-[16px]`。
 - **日夜生態切換器**：左下角「日間光影／暮色夜觀」，`[data-lens=night]`（`src/lens.ts`，localStorage `sp-lens`），夜間底色 `#181C1A`；顏色一律走 `--bg-*`、`--color-ink*`、`--primary-ink` 變數。
 - **垂直海拔橫切面**（`#transect`）：植被帶與標記在 `src/data/transect.ts`（每一條都有出處）；氣溫＝最近的中央氣象署測站氣溫＋每 100 公尺 0.6°C（氣象署 2008 年報告，標「推估」）。
-  測站（武陵 A0F01、雪見 C0E94、觀霧 C0E96）每小時由 GitHub Actions（`.github/workflows/stations.yml`，`scripts/fetch-stations.mjs`）抓氣象署開放資料，寫到 `weather-data` 分支的 `stations.json`，網頁每小時讀一次。**金鑰只放 GitHub Secret `CWA_API_KEY`**（使用者自己申請、自己設，不寫進程式或網頁）；沒設時畫面寫「即時氣溫尚未取得」。
+  測站（武陵 A0F010、雪見 C0E940、觀霧 C0E960；2026/12/15 氣象署已改成 6 碼，舊的 5 碼查回 0 站）每小時由 GitHub Actions（`.github/workflows/stations.yml`，`scripts/fetch-stations.mjs`）抓氣象署開放資料，寫到 `weather-data` 分支的 `stations.json`，網頁每小時讀一次。**金鑰只放 GitHub Secret `CWA_API_KEY`**（使用者自己申請、自己設，不寫進程式或網頁）；沒設時畫面寫「即時氣溫尚未取得」。
 
 ## 6. 提交前
 
