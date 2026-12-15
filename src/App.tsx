@@ -25,12 +25,10 @@ const AGENCY_LINKS = [
 ]
 
 /** 頁面段落（桌機在頁首右邊；手機放在最上面那一列，不然手機沒辦法跳段落） */
-/** 林業專區：官方照片還在查，好了再打開（2026/12/15） */
-const FORESTRY_READY = false
 
 const SECTIONS = [
   { id: 'species', name: '代表物種', short: '物種' },
-  ...(FORESTRY_READY ? [{ id: 'forestry', name: '森林與林業', short: '林業' }] : []),
+  { id: 'forestry', name: '森林與林業', short: '林業' },
   { id: 'trails', name: '經典步道', short: '步道' },
   { id: 'sources', name: '資料來源', short: '來源' },
 ]
@@ -100,7 +98,7 @@ export default function App() {
         <VerticalTransect park={park} temps={temps} />
         <LandscapeSection park={park} />
         <SpeciesSection park={park} onPark={setActivePark} />
-        {FORESTRY_READY && <ForestrySection park={park} onSpecies={showSpecies} />}
+        <ForestrySection park={park} onSpecies={showSpecies} />
         <TrailSection park={park} />
       </main>
 

@@ -62,6 +62,7 @@ const f = (text: string, url: string, quote: string, note?: string): Fact => ({ 
 const tfri = (text: string, quote: string) => f(text, TFRI_CYPRESS, quote, '林業試驗所〈臺灣檜木之分布與特徵比較〉')
 const gf = (text: string, quote: string) => f(text, GF, quote)
 const wf = (text: string, quote: string) => f(text, WF, quote)
+const hs = (id: string, x: number, y: number, part: string, note: string, fact: Fact): Hotspot => ({ id, x, y, part, note, source: fact.source })
 const bigTrees = (text: string, quote: string) => f(text, XJ_BIGTREES, quote, '雪霸處委託報告〈雪見遊憩區大徑木健康狀況及分布情形調查〉（2023）')
 
 export const TREES: Tree[] = [
@@ -105,8 +106,11 @@ export const TREES: Tree[] = [
     origin: '特有種',
     status: { iucn: 'VU', redListTw: 'NNT' },
     elevation: tfri('海拔 1,300～2,900 公尺，最旺盛的是 1,500～2,600 公尺；通常比紅檜略高。', '臺灣扁柏分布海拔為1300~2900 m'),
-    photo: 'sp-cypress',
-    hotspots: [],
+    photo: 'tree-hinoki',
+    hotspots: [
+      hs('bark', 52, 38, '樹皮', '紅褐到暗褐色，比紅檜厚，縱向淺裂或長條剝落，俗稱「厚殼仔」。', tfri('', '樹皮較厚縱向淺裂或長條剝落')),
+      hs('trunk', 60, 70, '樹幹', '扁柏的樹幹不易空心；紅檜巨木則常因蓮根菌腐蝕而中空。', tfri('', '樹幹不易空心')),
+    ],
     where: {
       guanwu: gf('檜山巨木群步道一帶主要的針葉樹是紅檜和扁柏；林業署也把臺灣扁柏列為觀霧的冰河期留存物種。', '主要的針葉樹種為紅檜及扁柏'),
     },
@@ -132,8 +136,10 @@ export const TREES: Tree[] = [
     origin: '歸化',
     status: { iucn: 'NT', redListTw: null, note: 'TaiCOL 列為歸化種（日治時期自日本引進造林）' },
     elevation: null,
-    photo: 'sp-cypress',
-    hotspots: [],
+    photo: 'tree-sugi',
+    hotspots: [
+      hs('trunk', 47, 40, '樹幹', '樹幹通直，高可達 40 公尺，曾是臺灣主要的人工造林樹種。', f('', 'https://www.forest.gov.tw/0005018', '樹幹通直，高可達40公尺', '林業及自然保育署')),
+    ],
     where: {
       guanwu: f('觀霧的人工林以柳杉造林地為主。', G, '人工林以柳杉造林地為主。'),
       xuejian: f('東洗水山登山口（司馬限林道 27.5 公里）附近是柳杉造林地，部分混植香杉。', X, '登山口位於司馬限林道27.5公里處，附近為柳杉造林地及部份混植香杉造林'),
@@ -143,7 +149,9 @@ export const TREES: Tree[] = [
       f('雪見的造林地多是日治時期與光復初期種的，樹種包括臺灣櫸、柳杉、香杉。', X, '多為日治時期及光復初期的產物，其植物種類包括台灣櫸、柳杉、香杉'),
       f('全臺柳杉人工林約占人工林總面積的一成三。', 'https://www.forest.gov.tw/MagazineFile/5824', '全台的柳杉人工林面積約佔人工林總面積的1成3', '林業及自然保育署《台灣林業》'),
     ],
-    botany: [],
+    botany: [
+      f('樹幹通直，高可達 40 公尺；臺灣的柳杉人工林目前多已成熟、甚至進入衰老階段。', 'https://www.forest.gov.tw/0005018', '樹幹通直，高可達40公尺', '林業及自然保育署'),
+    ],
     sources: [taicol('Cryptomeria japonica')],
   },
   {
@@ -156,14 +164,17 @@ export const TREES: Tree[] = [
     origin: '特有種',
     status: { iucn: 'EN', redListTw: 'NVU' },
     elevation: f('海拔 1,300～2,800 公尺。', NT('53aaa1ae38304e19a809897d3de3903e'), '1300~2800公尺', '林業及自然保育署 臺灣原生樹木推廣及媒合平臺'),
-    photo: 'sp-cypress',
-    hotspots: [],
+    photo: 'tree-luanta',
+    hotspots: [
+      hs('trunk', 51, 75, '樹幹', '巒大杉樹高 5～70 公尺，是臺灣最高大的樹種之一；照片中段的人是攀樹調查人員。', f('', NT('53aaa1ae38304e19a809897d3de3903e'), '5~70公尺', '林業及自然保育署 臺灣原生樹木推廣及媒合平臺')),
+    ],
     where: {
       wuling: f('武陵路底往桃山瀑布的步道沿線，有成片的巒大杉與臺灣杉造林地。', W, '武陵路底往桃山瀑布的步道沿線，就有成片巒大杉與臺灣杉的造林地。'),
       guanwu: gf('觀霧瀑布步道沿途可以看到香杉巨木。', '步道沿途可觀賞香杉巨木、人工針葉林、天然闊葉林'),
       xuejian: bigTrees('雪見遊憩區的大徑木調查記錄到 3 株巒大杉（香杉）。', '巒大杉（香杉）3株'),
     },
     history: [
+      f('1907 年最早在南投縣信義鄉巒大山發現，因此命名巒大杉；木材芳香濃郁，又稱香杉。', 'https://www.forest.gov.tw/news/0073245', '最早為1907年最先在南投縣信義鄉', '林業及自然保育署 南投分署'),
       tfri('香杉和紅檜、扁柏、肖楠一樣含油量高，木材很能抗白蟻。', '紅檜、臺灣扁柏、臺灣肖楠以及香杉等含油量較高之木材都具有優良之抗白蟻性質'),
       f('近年的盜伐以牛樟、香杉為主，用來做培育樟芝的段木。', 'https://www.forest.gov.tw/forest-news/0063653', '盜伐樹種以用於培育樟芝段木的牛樟、香杉為主', '林業及自然保育署'),
     ],
@@ -182,8 +193,11 @@ export const TREES: Tree[] = [
     origin: '特有種',
     status: { iucn: null, redListTw: 'NEN' },
     elevation: f('海拔 450～1,800 公尺。', 'https://theme.forest.gov.tw/forestplant/info/000004', '分布於海拔450~1800公尺之地', '林業及自然保育署'),
-    photo: 'sp-cypress',
-    hotspots: [],
+    photo: 'tree-kanehirae',
+    hotspots: [
+      hs('panicle', 58, 25, '花序', '頂生的圓錐花序，花期 4～5 月（照片攝於 5 月初）。', f('', NT('9ee2167d0c7c4f09adcb3528fc19e733'), '花序：圓錐花序,頂生', '林業及自然保育署 臺灣原生樹木推廣及媒合平臺')),
+      hs('leaf', 45, 52, '葉', '單葉互生，薄革質，深綠色。', f('', NT('9ee2167d0c7c4f09adcb3528fc19e733'), '質地：薄革質', '林業及自然保育署 臺灣原生樹木推廣及媒合平臺')),
+    ],
     where: {
       guanwu: f('觀霧常見的闊葉樹有樟科的紅楠、牛樟、霧社木薑子。', G, '常見的闊葉樹種有樟科的紅楠、牛樟、霧社木薑子'),
     },
@@ -208,8 +222,10 @@ export const TREES: Tree[] = [
     origin: '原生',
     status: { iucn: 'LC', redListTw: 'NLC', note: '不是特有種（中國也有分布）' },
     elevation: f('海拔 300～2,000 公尺。', NT('35b3c75831ef43a1aba5967effc908ba'), '300~2000公尺', '林業及自然保育署 臺灣原生樹木推廣及媒合平臺'),
-    photo: 'sp-cypress',
-    hotspots: [],
+    photo: 'tree-carlesii',
+    hotspots: [
+      hs('leaf', 54, 42, '葉', '單葉互生，革質，深綠色，四季常綠。', f('', NT('35b3c75831ef43a1aba5967effc908ba'), '質地：革質', '林業及自然保育署 臺灣原生樹木推廣及媒合平臺')),
+    ],
     where: {
       xuejian: bigTrees('雪見司馬限林道的步道區以長尾尖葉櫧占多數。', '以長尾尖葉櫧佔多數'),
       guanwu: f('觀霧常見的殼斗科樹種有卡氏櫧（即長尾尖葉櫧）、森氏櫟和狹葉高山櫟。', G, '與殼斗科的卡氏櫧、森氏櫟及狹葉高山櫟等'),
@@ -258,8 +274,11 @@ export const TREES: Tree[] = [
     origin: '特有種',
     status: { iucn: null, redListTw: 'NLC' },
     elevation: f('主要分布在海拔 2,000～3,000 公尺的山區。', 'https://kgonline.forest.gov.tw/introduction/index.php?parent_id=220', '主要分佈於海拔2,000-3,000公尺的山區', '林業及自然保育署'),
-    photo: 'sp-pine',
-    hotspots: [],
+    photo: 'tree-hemlock',
+    hotspots: [
+      hs('crown', 35, 15, '樹冠', '枝椏伸展，形成傘形樹冠。', f('', 'https://kgonline.forest.gov.tw/introduction/index.php?parent_id=220', '形成優美的傘形樹冠', '林業及自然保育署')),
+      hs('trunk', 48, 62, '樹幹', '喬木，高可達 50 公尺。', wf('', '喬木高可達50 m')),
+    ],
     where: {
       wuling: f('七家灣溪河岸有許多高聳孤立的臺灣鐵杉。', W, '許多高聳孤立的臺灣二葉松、臺灣鐵杉、臺灣黃杉'),
       guanwu: f('觀霧天然林常見的針葉樹有紅檜、臺灣扁柏、臺灣鐵杉、臺灣黃杉。', G, '紅檜、臺灣扁柏、臺灣鐵杉、臺灣黃杉'),

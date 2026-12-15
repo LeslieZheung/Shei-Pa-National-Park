@@ -48,6 +48,9 @@ repo：GitHub `LeslieZheung/Shei-Pa-National-Park`，推上 `main` 由 `.github/
 - **日夜生態切換器**：左下角「日間光影／暮色夜觀」，`[data-lens=night]`（`src/lens.ts`，localStorage `sp-lens`），夜間底色 `#181C1A`；顏色一律走 `--bg-*`、`--color-ink*`、`--primary-ink` 變數。
 - **垂直海拔橫切面**（`#transect`）：植被帶與標記在 `src/data/transect.ts`（每一條都有出處）；氣溫＝最近的中央氣象署測站氣溫＋每 100 公尺 0.6°C（氣象署 2008 年報告，標「推估」）。
   測站（武陵 A0F010、雪見 C0E940、觀霧 C0E960；2026/12/15 氣象署已改成 6 碼，舊的 5 碼查回 0 站）每小時由 GitHub Actions（`.github/workflows/stations.yml`，`scripts/fetch-stations.mjs`）抓氣象署開放資料，寫到 `weather-data` 分支的 `stations.json`，網頁每小時讀一次。**金鑰只放 GitHub Secret `CWA_API_KEY`**（使用者自己申請、自己設，不寫進程式或網頁）；沒設時畫面寫「即時氣溫尚未取得」。
+- **森林與林業記憶**（`#forestry`，`src/data/forestryData.ts`＋`ForestrySection.tsx`；使用者 2026/12/15：「另做林業專區」「跟現有整合一起 就是類似獨立出來」）：深色色帶獨立一區，放在代表物種與經典步道之間，頁首段落連結「森林與林業」。8 種樹的草稿是使用者請 Gemini 篩的，**每一句都要官方原文**（`Fact.source.quote`；`tests/forestry.test.ts` 擋），查不到的草稿內容不放；查證時改掉的錯（長尾尖葉櫧不是特有種、牛樟煉不出樟腦、長條剝落是扁柏不是紅檜、柳杉是歸化種）測試也擋。主題＝巨木／人工造林／伐木與林業轉型／森林生態基石。紅檜、二葉松跟代表物種共用照片與標註點（`speciesId`）；其他 6 種雪霸處、林業署沒有拍得出辨識特徵的照片（2026/12/15 查過，兩機關照片多是大場景、樹的特寫多為第三方作者），用 Commons CC BY／BY-SA，有些不是在雪霸拍的（照片說明寫地點）。
+- **頁首**（使用者 2026/12/15：「三個園區按鈕在右側 反倒是功能至中 應該要顛倒」）：園區切換置中、段落連結在右；手機（沒有段落連結的寬度）把段落捷徑放在最上面那一列。手機點清單（物種、樹種）會捲到內容（`src/scrollTo.ts`）。
+- **測站氣溫**：網頁先讀同網址的 `stations.json`（部署時從 `weather-data` 分支複製；有些網路連不到 raw.githubusercontent.com），讀不到再讀原始檔；測站流程寫完新資料就叫部署流程重跑。
 
 ## 6. 提交前
 

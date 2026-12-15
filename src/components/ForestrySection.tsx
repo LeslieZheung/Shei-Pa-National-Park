@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { FORESTRY_THEMES, THEME_ORDER, treesOf, type Fact, type ForestryTheme, type Tree } from '../data/forestryData'
-import { sourceLabel, type Park, type ParkId } from '../data/sheipaData'
+import { findSpecies, sourceLabel, type Park, type ParkId } from '../data/sheipaData'
 import { EASE } from '../motion'
 import { revealOnNarrow } from '../scrollTo'
 import { HotspotPhoto } from './HotspotPhoto'
@@ -35,6 +35,8 @@ export function ForestrySection({ park, onSpecies }: Props) {
   const shown = trees.filter((t) => theme === 'all' || t.themes.includes(theme))
   const pickedId = pick.park === park.id ? pick.id : null
   const tree = shown.find((t) => t.id === pickedId) ?? shown[0] ?? trees[0]
+  // 紅檜、臺灣二葉松跟代表物種共用照片：標註點也沿用物種卡的
+  const spots = tree.hotspots.length || !tree.speciesId ? tree.hotspots : (findSpecies(tree.speciesId)?.species.hotspots ?? [])
 
   return (
     <section id="forestry" aria-labelledby="forestry-title" className="bg-deep py-16 text-white lg:py-20">
@@ -106,9 +108,11 @@ export function ForestrySection({ park, onSpecies }: Props) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: EASE }}
               aria-label={tree.name}
-              className="rounded-tile bg-base p-3 text-ink ring-1 ring-white/10"
+              className="grid gap-x-6 rounded-tile bg-base p-3 text-ink ring-1 ring-white/10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
             >
-              <HotspotPhoto species={tree} />
+              {/* 桌機：照片在左（直幅照片不會兩側空一大片）、文字在右 */}
+              <div className="lg:sticky lg:top-36 lg:self-start">
+              <HotspotPhoto species={{ id: tree.id, photo: tree.photo, hotspots: spots }} />
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 pt-4">
                 <ul className="flex flex-wrap gap-2" aria-label="特有性與保育評估">
                   {statusChips(tree).map((c) => (
@@ -119,8 +123,9 @@ export function ForestrySection({ park, onSpecies }: Props) {
                 </ul>
                 <PhotoCredit id={tree.photo} />
               </div>
+              </div>
 
-              <div className="px-2 pt-6 pb-3 sm:px-4">
+              <div className="px-2 pt-6 pb-3 sm:px-4 lg:px-2 lg:pt-3">
                 <p className="kicker text-primary">{tree.themes.map((k) => FORESTRY_THEMES[k].en).join(' · ')}</p>
                 <h3 className="mt-2 text-2xl">
                   {tree.name}
@@ -150,9 +155,9 @@ export function ForestrySection({ park, onSpecies }: Props) {
                   )}
                 </dl>
 
-                <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-hair">
-                  <FactColumn kicker="History" title="林業人文" facts={tree.history} className="md:pr-8" />
-                  <FactColumn kicker="Botany" title="植物學特徵" facts={tree.botany} className="md:pl-8" />
+                <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-hair lg:grid-cols-1 lg:gap-7 lg:divide-x-0">
+                  <FactColumn kicker="History" title="林業人文" facts={tree.history} className="md:pr-8 lg:pr-0" />
+                  <FactColumn kicker="Botany" title="植物學特徵" facts={tree.botany} className="md:pl-8 lg:border-t lg:border-hair lg:pt-7 lg:pl-0" />
                 </div>
 
                 {tree.speciesId && park.species.some((s) => s.id === tree.speciesId) && (
