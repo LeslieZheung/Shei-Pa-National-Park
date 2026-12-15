@@ -41,7 +41,7 @@ export function WeatherNote({ park, items, fetchedAt, error, onDark = false }: P
         <Icon aria-hidden="true" strokeWidth={1.25} className={`size-7 ${icon}`} />
         <p className={`figure text-3xl font-medium ${strong}`}>
           {w.minC}–{w.maxC}
-          <span className={`ml-0.5 text-base ${soft}`}>°C</span>
+          <span className={`ml-0.5 text-[16px] ${soft}`}>°C</span>
         </p>
         <p className={`text-[14px] ${strong}`}>{w.summary}</p>
       </div>

@@ -31,6 +31,43 @@
   inherits: true;
   initial-value: #1a3d36;
 }
+/* 日夜切換（data-lens）：底色、文字、線條也登記成 <color>，0.8 秒一起漸變 */
+@property --bg-base {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f7f6f2;
+}
+@property --bg-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.85);
+}
+@property --color-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a2925;
+}
+@property --color-ink-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5e5b53;
+}
+@property --color-line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e5e2da;
+}
+@property --color-hair {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(42 41 37 / 0.15);
+}
+/* 主色當「文字、線條」用時的顏色：白天＝主色；夜觀＝主色調亮（深綠字放在炭灰底上看不見） */
+@property --primary-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #264e46;
+}
 @property --glow-a {
   syntax: '<color>';
   inherits: true;
@@ -101,6 +138,7 @@
     radial-gradient(50rem 36rem at 95% 8%, var(--glow-b), transparent 70%);
 
   --theme-duration: 0.8s;
+  --primary-ink: var(--color-primary);
 
   color-scheme: light;
 }
@@ -133,6 +171,28 @@
   --glow-b: rgb(181 137 76 / 0.1); /* 暖棕 */
 }
 
+/* 暮色夜觀：底色轉為深夜森林炭灰 #181C1A，文字與線條降為低對比的暖灰；三園區主題色不變。
+   要寫在三個 [data-park] 後面（同樣權重，後面的蓋前面的，光暈才換得掉）。
+   文字對比：#DCD8CD／#181C1A 約 12:1、#A6A296 約 7:1。 */
+[data-lens='night'] {
+  --bg-base: #181c1a;
+  --bg-surface: rgb(34 39 36 / 0.88);
+  --color-ink: #dcd8cd;
+  --color-ink-soft: #a6a296;
+  --color-line: #2c322f;
+  --color-hair: rgb(220 216 205 / 0.14);
+  --primary-ink: color-mix(in oklab, var(--color-primary) 35%, #e6e1d3);
+  --glow-a: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --glow-b: rgb(255 255 255 / 0.025);
+  color-scheme: dark;
+}
+[data-lens='night'] .text-primary {
+  color: var(--primary-ink);
+}
+[data-lens='night'] .fill-primary {
+  fill: var(--primary-ink);
+}
+
 /* ---------- 3. 全站基礎 ---------- */
 @layer base {
   html {
@@ -150,7 +210,14 @@
       --color-accent var(--theme-duration) var(--ease-sp),
       --color-deep var(--theme-duration) var(--ease-sp),
       --glow-a var(--theme-duration) var(--ease-sp),
-      --glow-b var(--theme-duration) var(--ease-sp);
+      --glow-b var(--theme-duration) var(--ease-sp),
+      --bg-base var(--theme-duration) var(--ease-sp),
+      --bg-surface var(--theme-duration) var(--ease-sp),
+      --color-ink var(--theme-duration) var(--ease-sp),
+      --color-ink-soft var(--theme-duration) var(--ease-sp),
+      --color-line var(--theme-duration) var(--ease-sp),
+      --color-hair var(--theme-duration) var(--ease-sp),
+      --primary-ink var(--theme-duration) var(--ease-sp);
   }
 
   body {

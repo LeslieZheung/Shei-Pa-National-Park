@@ -107,7 +107,7 @@ export function Hero({ park, weather }: { park: Park; weather: Weather }) {
             </motion.div>
           </AnimatePresence>
           <a href="#species" className="group mt-auto flex items-center gap-2 pt-5 text-[14px] text-primary">
-            認識保育物種
+            認識代表物種
             <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />
           </a>
         </div>

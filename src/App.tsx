@@ -2,14 +2,18 @@ import { MotionConfig } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { Altimeter } from './components/Altimeter'
 import { Hero } from './components/Hero'
+import { LensSwitch } from './components/LensSwitch'
 import { LandscapeSection } from './components/LandscapeSection'
 import { ParkSwitcher } from './components/ParkSwitcher'
 import { RidgeBand } from './components/RidgeBand'
 import { SiteFooter } from './components/SiteFooter'
 import { SpeciesSection } from './components/SpeciesSection'
 import { TrailSection } from './components/TrailSection'
+import { VerticalTransect } from './components/VerticalTransect'
 import { PARK_BY_ID } from './data/sheipaData'
 import { useForestWeather } from './hooks/useForestWeather'
+import { useStationTemps } from './hooks/useStationTemps'
+import { useLens } from './lens'
 import { usePark } from './park'
 
 /** 頁首最上方的公部門連結（本站資料主要出處） */
@@ -25,8 +29,10 @@ const AGENCY_LINKS = [
  */
 export default function App() {
   const { activePark, setActivePark } = usePark()
+  const { lens, setLens } = useLens()
   const park = PARK_BY_ID[activePark]
   const weather = useForestWeather()
+  const temps = useStationTemps()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -55,7 +61,7 @@ export default function App() {
             <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-white sm:mt-1 sm:text-2xl">雪霸三境</span>
           </a>
           <nav aria-label="頁面段落" className="hidden gap-8 text-[14px] text-white/85 lg:flex">
-            <a href="#species" className="hover:text-white">保育物種</a>
+            <a href="#species" className="hover:text-white">代表物種</a>
             <a href="#trails" className="hover:text-white">經典步道</a>
             <a href="#sources" className="hover:text-white">資料來源</a>
           </nav>
@@ -66,12 +72,14 @@ export default function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero park={park} weather={weather} />
         <RidgeBand park={park} />
+        <VerticalTransect park={park} temps={temps} />
         <LandscapeSection park={park} />
-        <SpeciesSection park={park} />
+        <SpeciesSection park={park} onPark={setActivePark} />
         <TrailSection park={park} />
       </main>
 
       <SiteFooter />
+      <LensSwitch lens={lens} onChange={setLens} />
       <Altimeter park={park} />
     </MotionConfig>
   )

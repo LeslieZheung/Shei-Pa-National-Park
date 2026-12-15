@@ -46,10 +46,10 @@ test('設計規範：8px 圓角（林業署風格折衷）、不用陰影、0.8 
   assert.match(css, /cubic-bezier\(0\.22, 1, 0\.36, 1\)/)
 })
 
-test('每區 3 種保育物種、2～3 條步道，id 不重複', () => {
+test('每區 5～8 種代表物種、2～3 條步道，id 不重複', () => {
   const ids = new Set<string>()
   for (const p of PARKS) {
-    assert.equal(p.species.length, 3, p.id)
+    assert.ok(p.species.length >= 5 && p.species.length <= 8, `${p.id} ${p.species.length}`)
     assert.ok(p.trails.length >= 2 && p.trails.length <= 3, p.id)
     for (const x of [...p.species, ...p.trails]) {
       assert.ok(!ids.has(x.id), `重複 id ${x.id}`)
@@ -160,9 +160,9 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
     assert.ok(ph.alt.length > 4)
     assert.ok(used.has(ph.id), `${ph.id} 沒有用到`)
   }
-  // 公部門為主
+  // 公部門為主（至少一半；兩機關沒有合適照片的物種才用 Commons）
   const agency = ALL_PHOTOS.filter((p) => p.credit.source === 'agency').length
-  assert.ok(agency > ALL_PHOTOS.length / 2, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
+  assert.ok(agency >= ALL_PHOTOS.length / 2, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
 })
 
 test('林業署天氣：正常資料、壞資料、怪字都不會壞', () => {
@@ -199,4 +199,13 @@ test('武陵、觀霧對得到林業署的名稱；雪見照實寫沒有', () =>
   const titles = PARKS.map((p) => p.climate.forestWeatherTitle)
   assert.deepEqual(titles, ['武陵國家森林遊樂區', '觀霧國家森林遊樂區', null])
   for (const p of PARKS) assert.equal(p.climate.annualMeanC, null)
+})
+
+test('不用 text-base（--color-base 是底色，text-base 會把字變成底色）', async () => {
+  const { readdirSync } = await import('node:fs')
+  const dir = new URL('src/components/', root)
+  for (const f of readdirSync(dir)) {
+    const src = readFileSync(new URL(f, dir), 'utf8')
+    assert.doesNotMatch(src, /\btext-base\b/, f)
+  }
 })

@@ -20,7 +20,7 @@ export type PhotoCredit = {
   /** 拍攝者或提供機關 */
   by: string
   source: 'agency' | 'commons'
-  license: 'CC BY 2.0' | 'CC BY-SA 3.0' | 'CC BY-SA 4.0' | '政府網站資料開放宣告'
+  license: 'CC BY 2.0' | 'CC BY 3.0' | 'CC BY 4.0' | 'CC BY-SA 2.0' | 'CC BY-SA 3.0' | 'CC BY-SA 4.0' | '政府網站資料開放宣告'
   licenseUrl: string
   /** 照片所在的原始頁面 */
   page: string
@@ -41,6 +41,9 @@ export type Photo = {
 }
 
 const BY2 = 'https://creativecommons.org/licenses/by/2.0/'
+const BY3 = 'https://creativecommons.org/licenses/by/3.0/'
+const BY4 = 'https://creativecommons.org/licenses/by/4.0/'
+const BYSA2 = 'https://creativecommons.org/licenses/by-sa/2.0/'
 const BYSA3 = 'https://creativecommons.org/licenses/by-sa/3.0/'
 const BYSA4 = 'https://creativecommons.org/licenses/by-sa/4.0/'
 const C = 'https://commons.wikimedia.org/wiki/File:'
@@ -195,6 +198,119 @@ export const PHOTOS = {
     place: null,
     tint: '#212020',
     credit: spnp('https://www.spnp.gov.tw/ch/florafauna/mammals/484'),
+  },
+  // ---- 2026/12/14 第二批物種；公部門網站沒有合適照片的取 Commons（CC BY／BY-SA） ----
+  'sp-mandarin': {
+    id: 'sp-mandarin',
+    file: 'sp-mandarin.jpg',
+    width: 1280,
+    height: 850,
+    alt: '雄鴛鴦，紅色的喙、橙色的頸羽與背上的帆羽',
+    place: null,
+    tint: '#a1867f',
+    credit: { by: 'Isana Chiba', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Mandarin_duck_male.jpg` },
+  },
+  'sp-whistling-thrush': {
+    id: 'sp-whistling-thrush',
+    file: 'sp-whistling-thrush.jpg',
+    width: 1280,
+    height: 853,
+    alt: '停在欄杆上的臺灣紫嘯鶇，全身深藍色',
+    place: '臺北市北投區',
+    tint: '#868186',
+    credit: {
+      by: 'Charles J. Sharp',
+      source: 'commons',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: BYSA4,
+      page: `${C}Taiwan_whistling-thrush_(Myophonus_insularis)_Qianshan.jpg`,
+    },
+  },
+  'sp-macaque': {
+    id: 'sp-macaque',
+    file: 'sp-macaque.jpg',
+    width: 1280,
+    height: 854,
+    alt: '在樹上吃嫩葉的臺灣獼猴',
+    place: '大武山自然保留區',
+    tint: '#9ba291',
+    credit: { by: 'Rasputinemark', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Formosan_rock-monkey,_TaWuShan_Nature_Reserve_2.jpg` },
+  },
+  'sp-pine': {
+    id: 'sp-pine',
+    file: 'sp-pine.jpg',
+    width: 1280,
+    height: 850,
+    alt: '臺灣二葉松的針葉與毬果',
+    place: '雪山主峰步道',
+    tint: '#536c43',
+    credit: { by: 'mutolisp', source: 'commons', license: 'CC BY 4.0', licenseUrl: BY4, page: `${C}Pinus_taiwanensis,_雪山主峰步道，Taichung,_Taiwan_1.jpg` },
+  },
+  'sp-mikado': {
+    id: 'sp-mikado',
+    file: 'sp-mikado.jpg',
+    width: 1280,
+    height: 888,
+    alt: '走在路上的雄帝雉，眼周紅色、尾羽有白色橫紋',
+    place: '玉山國家公園',
+    tint: '#868672',
+    credit: { by: '邱文強', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}DSC03831帝雉的王者之姿.jpg` },
+  },
+  'sp-yuhina': {
+    id: 'sp-yuhina',
+    file: 'sp-yuhina.jpg',
+    width: 1280,
+    height: 854,
+    alt: '停在櫻花枝上的冠羽畫眉，頭上羽冠豎起',
+    place: null,
+    tint: '#9b969c',
+    credit: { by: 'LiCheng Shih', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}Yuhina_brunneiceps_(25228453046).jpg` },
+  },
+  'sp-cypress': {
+    id: 'sp-cypress',
+    file: 'sp-cypress.jpg',
+    width: 1280,
+    height: 960,
+    alt: '紅檜巨木的樹幹與樹冠（攝於司馬庫斯巨木群）',
+    place: '新竹縣司馬庫斯',
+    tint: '#6f705d',
+    credit: { by: 'lienyuan lee', source: 'commons', license: 'CC BY 3.0', licenseUrl: BY3, page: `${C}Smangus_Giant_Tree_司馬庫斯巨木_-_panoramio.jpg` },
+  },
+  'sp-balsam': {
+    id: 'sp-balsam',
+    file: 'sp-balsam.jpg',
+    width: 1280,
+    height: 932,
+    alt: '棣慕華鳳仙花的花與花距（台北花博栽培展示）',
+    place: '台北花博',
+    tint: '#242d1d',
+    credit: {
+      by: '阿橋 HQ',
+      source: 'commons',
+      license: 'CC BY-SA 2.0',
+      licenseUrl: BYSA2,
+      page: `${C}棣慕華鳳仙花_Impatiens_devolii_-台北花博_Taipei_Flora_Expo-_(15121908720).jpg`,
+    },
+  },
+  'sp-muntjac': {
+    id: 'sp-muntjac',
+    file: 'sp-muntjac.jpg',
+    width: 1400,
+    height: 931,
+    alt: '夜間在落葉地面覓食的山羌',
+    place: null,
+    tint: '#494c35',
+    credit: spnp('https://www.spnp.gov.tw/ch/florafauna/mammals/538'),
+  },
+  'sp-treefrog': {
+    id: 'sp-treefrog',
+    file: 'sp-treefrog.jpg',
+    width: 1400,
+    height: 786,
+    alt: '趴在葉面上的莫氏樹蛙，背部綠色、眼睛橘紅色',
+    place: null,
+    tint: '#233407',
+    credit: spnp('https://www.spnp.gov.tw/ch/florafauna/amphibians/455'),
   },
 } as const satisfies Record<string, Photo>
 

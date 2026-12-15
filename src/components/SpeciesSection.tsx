@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft } from 'lucide-react'
 import { useState } from 'react'
-import { sourceLabel, type Park, type Species } from '../data/sheipaData'
+import { findSpecies, sourceLabel, type Park, type ParkId, type Species } from '../data/sheipaData'
 import { habitatText } from '../data/derive'
 import { EASE } from '../motion'
 import { HotspotPhoto } from './HotspotPhoto'
@@ -11,64 +11,124 @@ import { SectionTitle } from './SectionTitle'
 
 const TW_STATUS: Record<string, string> = { 一級: '一級保育類（瀕臨絕種）', 二級: '二級保育類（珍貴稀有）', 三級: '三級保育類（其他應予保育）' }
 
+/** 類群篩選的名稱與順序（只顯示這一區有的類群） */
+const KIND_LABEL: Record<Species['kind'], string> = {
+  魚類: '溪流魚類',
+  哺乳類: '哺乳類',
+  鳥類: '鳥類',
+  兩生類: '兩棲類',
+  昆蟲: '昆蟲類',
+  植物: '代表植物',
+}
+const KIND_ORDER = Object.keys(KIND_LABEL) as Species['kind'][]
+
 function statusChips(s: Species) {
   const out: string[] = []
   if (s.status.taiwan) out.push(TW_STATUS[s.status.taiwan])
+  if (s.endemic) out.push(`臺灣${s.endemic}`)
   if (s.status.iucn) out.push(`IUCN ${s.status.iucn}`)
   if (s.status.redListTw) out.push(`臺灣紅皮書 ${s.status.redListTw}`)
   return out
 }
 
-/** 保育物種（格狀色塊）：左 4 欄名錄縮圖＋生態摘要、右 8 欄照片與標註點；「生態觀察筆記」打開側邊抽屜 */
-export function SpeciesSection({ park }: { park: Park }) {
-  // 選到第幾種記著是哪一區的；換區就回到第一種（用推導，不在 effect 裡重設）
-  const [pick, setPick] = useState({ park: park.id, index: 0 })
-  const index = pick.park === park.id ? pick.index : 0
-  const setIndex = (i: number) => setPick({ park: park.id, index: i })
+type Props = { park: Park; onPark: (id: ParkId) => void }
+
+/** 代表物種：類群篩選＋名錄縮圖、照片與標註點、對照物種（可跳到另一區）；「生態觀察筆記」打開側邊抽屜 */
+export function SpeciesSection({ park, onPark }: Props) {
+  // 選到哪一種、篩哪一類都記著是哪一區的；換區就回到第一種、全部類群（用推導，不在 effect 裡重設）
+  const [pick, setPick] = useState<{ park: ParkId; id: string | null }>({ park: park.id, id: null })
+  const [filter, setFilter] = useState<{ park: ParkId; kind: Species['kind'] | 'all' }>({ park: park.id, kind: 'all' })
   const [drawer, setDrawer] = useState(false)
-  const sp = park.species[index] ?? park.species[0]
+
+  const kind = filter.park === park.id ? filter.kind : 'all'
+  const kinds = KIND_ORDER.filter((k) => park.species.some((s) => s.kind === k))
+  const shown = park.species.filter((s) => kind === 'all' || s.kind === kind)
+  const pickedId = pick.park === park.id ? pick.id : null
+  const sp = shown.find((s) => s.id === pickedId) ?? shown[0] ?? park.species[0]
+  const pair = sp.pairedWith ? findSpecies(sp.pairedWith.id) : null
+
+  const choose = (id: string) => setPick({ park: park.id, id })
+  const jumpToPair = () => {
+    if (!pair) return
+    setFilter({ park: pair.park.id, kind: 'all' })
+    setPick({ park: pair.park.id, id: pair.species.id })
+    setDrawer(false)
+    if (pair.park.id !== park.id) onPark(pair.park.id)
+    document.getElementById('species')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <section id="species" aria-labelledby="species-title" className="py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <SectionTitle id="species-title" kicker={`${park.en} · Protected species · 03`} title="保育物種">
-          點選照片上的標註點看辨識特徵；完整的生態解說收在側邊的觀察筆記。
+        <SectionTitle id="species-title" kicker={`${park.en} · Species · ${String(park.species.length).padStart(2, '0')}`} title="代表物種">
+          依類群篩選；點選照片上的標註點看辨識特徵，完整解說收在側邊的觀察筆記。物種資料依雪霸國家公園管理處、林業及自然保育署與 TaiCOL。
         </SectionTitle>
 
-        <div className="mt-10 grid gap-3 lg:grid-cols-12 lg:gap-4">
+        {/* 類群篩選 */}
+        <div role="group" aria-label="依類群篩選" className="mt-10 flex flex-wrap gap-2">
+          {(['all', ...kinds] as const).map((k) => {
+            const on = kind === k
+            const count = k === 'all' ? park.species.length : park.species.filter((s) => s.kind === k).length
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setFilter({ park: park.id, kind: k })}
+                className={`rounded-full border px-4 py-1.5 text-[13px] transition-colors duration-300 ${
+                  on ? 'border-primary bg-primary text-white' : 'border-hair bg-surface text-ink-soft hover:border-primary/40 hover:text-ink'
+                }`}
+              >
+                {k === 'all' ? '全部物種' : KIND_LABEL[k]}
+                <span className={`figure ml-1.5 text-[11px] ${on ? 'text-white/70' : 'text-ink-soft/70'}`}>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="mt-4 grid gap-3 lg:grid-cols-12 lg:gap-4">
           <div className="flex flex-col gap-3 lg:col-span-4">
-            <ol className="flex flex-col gap-3">
-              {park.species.map((s, i) => {
-                const active = i === index
-                return (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setIndex(i)}
-                      className={`group flex w-full items-center gap-4 rounded-tile p-3 text-left ${
-                        active ? 'bg-primary text-white' : 'border border-hair bg-surface text-ink hover:border-primary/40'
-                      }`}
+            <motion.ol layout className="flex flex-col gap-2">
+              <AnimatePresence initial={false} mode="popLayout">
+                {shown.map((s, i) => {
+                  const active = s.id === sp.id
+                  return (
+                    <motion.li
+                      key={s.id}
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.35, ease: EASE }}
                     >
-                      <span className="block w-24 shrink-0 overflow-hidden rounded-[4px]">
-                        <Photo id={s.photo} zoomOnHover className="aspect-[4/3]" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={`figure block text-[11px] ${active ? 'text-white/70' : 'text-ink-soft'}`}>
-                          {String(i + 1).padStart(2, '0')} · {s.kind}
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => choose(s.id)}
+                        className={`group flex w-full items-center gap-3 rounded-tile p-2.5 text-left ${
+                          active ? 'bg-primary text-white' : 'border border-hair bg-surface text-ink hover:border-primary/40'
+                        }`}
+                      >
+                        <span className="block w-16 shrink-0 overflow-hidden rounded-[4px] sm:w-20">
+                          <Photo id={s.photo} zoomOnHover className="aspect-[4/3]" />
                         </span>
-                        <span className="mt-1 block font-serif text-lg font-semibold tracking-heading">{s.name}</span>
-                        <span className={`block truncate font-figure text-[12px] italic ${active ? 'text-white/75' : 'text-ink-soft'}`}>{s.scientificName}</span>
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
+                        <span className="min-w-0 flex-1">
+                          <span className={`figure block text-[11px] ${active ? 'text-white/70' : 'text-ink-soft'}`}>
+                            {String(i + 1).padStart(2, '0')} · {KIND_LABEL[s.kind]}
+                          </span>
+                          <span className="mt-0.5 block font-serif text-[16px] font-semibold tracking-heading">{s.name}</span>
+                          <span className={`block truncate font-figure text-[12px] italic ${active ? 'text-white/75' : 'text-ink-soft'}`}>{s.scientificName}</span>
+                        </span>
+                      </button>
+                    </motion.li>
+                  )
+                })}
+              </AnimatePresence>
+            </motion.ol>
 
             {/* 生態摘要（深色色塊） */}
             <div className="flex flex-1 flex-col rounded-tile bg-deep p-6 text-white">
-              <p className="kicker text-white/75">Ecology · {sp.kind}</p>
+              <p className="kicker text-white/75">Ecology · {KIND_LABEL[sp.kind]}</p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={sp.id}
@@ -88,7 +148,7 @@ export function SpeciesSection({ park }: { park: Park }) {
             </div>
           </div>
 
-          <div className="lg:col-span-8">
+          <div className="flex flex-col gap-3 lg:col-span-8 lg:gap-4">
             <AnimatePresence mode="wait" initial={false}>
               <motion.figure
                 key={sp.id}
@@ -100,7 +160,7 @@ export function SpeciesSection({ park }: { park: Park }) {
               >
                 <HotspotPhoto species={sp} />
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 pt-4 pb-1">
-                  <ul className="flex flex-wrap gap-2" aria-label="保育等級">
+                  <ul className="flex flex-wrap gap-2" aria-label="保育等級與特有性">
                     {statusChips(sp).map((c) => (
                       <li key={c} className="rounded-full bg-primary/8 px-3 py-1 text-[12px] text-primary">
                         {c}
@@ -111,14 +171,53 @@ export function SpeciesSection({ park }: { park: Park }) {
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
+
+            {pair && <PairTile from={sp} pair={pair} current={park.id} onJump={jumpToPair} />}
           </div>
         </div>
       </div>
 
-      <NoteDrawer open={drawer} onClose={() => setDrawer(false)} kicker={`${park.en} · Field note · ${sp.kind}`} title={sp.name}>
+      <NoteDrawer open={drawer} onClose={() => setDrawer(false)} kicker={`${park.en} · Field note · ${KIND_LABEL[sp.kind]}`} title={sp.name}>
         <SpeciesNote species={sp} />
       </NoteDrawer>
     </section>
+  )
+}
+
+/** 對照物種：縮圖＋兩種的關係＋一鍵切過去（跨園區時連主題色一起換） */
+function PairTile({ from, pair, current, onJump }: { from: Species; pair: { species: Species; park: Park }; current: ParkId; onJump: () => void }) {
+  const cross = pair.park.id !== current
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={from.id}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.5, ease: EASE }}
+        className="flex flex-col gap-4 rounded-tile border border-hair bg-surface p-4 sm:flex-row sm:items-center"
+      >
+        <span className="block w-full shrink-0 overflow-hidden rounded-[4px] sm:w-32">
+          <Photo id={pair.species.photo} className="aspect-[4/3]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="kicker flex items-center gap-1.5 text-[10px] text-ink-soft">
+            <ArrowRightLeft aria-hidden="true" strokeWidth={1.5} className="size-3" />
+            {cross ? `Cross-park pair · ${pair.park.en}` : 'Paired species'}
+          </p>
+          <p className="mt-1.5 font-serif text-lg font-semibold tracking-heading text-ink">
+            {from.name} ↔ {pair.species.name}
+            {cross && <span className="ml-2 align-middle text-[12px] font-normal tracking-normal text-ink-soft">{pair.park.name}</span>}
+          </p>
+          <p className="mt-1.5 text-[13px] leading-[1.85] text-ink-soft">{from.pairedWith?.note}</p>
+        </div>
+        <button type="button" onClick={onJump} className="group flex shrink-0 items-center gap-2 self-start text-[14px] text-primary sm:self-center">
+          {cross ? `到${pair.park.name}看` : '看'}
+          {pair.species.name}
+          <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />
+        </button>
+      </motion.div>
+    </AnimatePresence>
   )
 }
 
@@ -136,7 +235,7 @@ function SpeciesNote({ species: s }: { species: Species }) {
         </dd>
         <dt className="border-b border-hair py-4 text-ink-soft">保育等級</dt>
         <dd className="border-b border-hair py-4 text-ink">
-          {statusChips(s).join('｜') || '—'}
+          {statusChips(s).join('｜') || '一般類'}
           {s.status.note && <span className="mt-1 block text-[12px] text-ink-soft">{s.status.note}</span>}
         </dd>
         <dt className="border-b border-hair py-4 text-ink-soft">棲息海拔</dt>

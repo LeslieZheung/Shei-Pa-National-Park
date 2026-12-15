@@ -17,7 +17,7 @@ type Props = {
 
 /**
  * 步道卡片上的海拔剖面小圖：平滑三次貝茲曲線（單調，不畫出不存在的山頭）。
- * 線條與填色都用 CSS 變數 --color-primary／--color-accent，換園區時跟著主題色 0.8 秒漸變。
+ * 線條與填色都用 CSS 變數 --primary-ink（白天＝主色）／--color-accent，換園區時跟著主題色 0.8 秒漸變。
  */
 export function ElevationSparkline({ data, label, className = '' }: Props) {
   const gid = useId()
@@ -42,11 +42,11 @@ export function ElevationSparkline({ data, label, className = '' }: Props) {
         {/* 線：沿路由輔色漸到主色；樣式寫在 style 才吃得到 CSS 變數的轉場 */}
         <linearGradient id={`${gid}l`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" style={{ stopColor: 'var(--color-accent)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--color-primary)' }} />
+          <stop offset="100%" style={{ stopColor: 'var(--primary-ink)' }} />
         </linearGradient>
         <linearGradient id={`${gid}a`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.22 }} />
-          <stop offset="100%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0 }} />
+          <stop offset="0%" style={{ stopColor: 'var(--primary-ink)', stopOpacity: 0.22 }} />
+          <stop offset="100%" style={{ stopColor: 'var(--primary-ink)', stopOpacity: 0 }} />
         </linearGradient>
       </defs>
       <motion.path
@@ -67,7 +67,7 @@ export function ElevationSparkline({ data, label, className = '' }: Props) {
         animate={{ pathLength: 1 }}
         transition={{ duration: 1.1, ease: EASE }}
       />
-      <circle cx={pts[top].x} cy={pts[top].y} r="3" style={{ fill: 'var(--color-primary)' }} />
+      <circle cx={pts[top].x} cy={pts[top].y} r="3" style={{ fill: 'var(--primary-ink)' }} />
     </svg>
   )
 }

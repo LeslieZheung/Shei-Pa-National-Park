@@ -1,0 +1,65 @@
+/* =========================================================================
+   遊客中心旁的中央氣象署測站：即時氣溫（海拔橫切面用）
+   -------------------------------------------------------------------------
+   測站代號、名稱、海拔取自中央氣象署網站測站清單
+   https://www.cwa.gov.tw/Data/js/Observe/OSM/C/STMap.json（2026/12/14 讀取）。
+   氣溫由 GitHub Actions 每小時用中央氣象署開放資料平臺（需授權碼，存在 GitHub Secret，
+   不放進網頁）抓一次，寫到 weather-data 分支的 stations.json；網頁每小時讀那個檔。
+   格式任何一處對不上就當作沒有資料（畫面照舊，只是不顯示氣溫）。
+   ========================================================================= */
+
+export const CWA_OPEN_DATA = 'https://opendata.cwa.gov.tw/'
+export const STATIONS_JSON_URL = 'https://raw.githubusercontent.com/LeslieZheung/Shei-Pa-National-Park/weather-data/stations.json'
+export const STATIONS_REFRESH_MS = 60 * 60 * 1000
+
+export type StationId = 'A0F01' | 'C0E94' | 'C0E96'
+
+export const STATIONS: readonly { id: StationId; name: string; park: 'wuling' | 'xuejian' | 'guanwu'; elevation: number }[] = [
+  { id: 'A0F01', name: '武陵', park: 'wuling', elevation: 1804 },
+  { id: 'C0E94', name: '雪見', park: 'xuejian', elevation: 1881 },
+  { id: 'C0E96', name: '觀霧分站', park: 'guanwu', elevation: 2094 },
+]
+
+export type StationTemp = { id: StationId; tempC: number; obsTime: string }
+export type StationTemps = { fetchedAt: string; stations: StationTemp[] }
+
+const IDS = new Set<string>(STATIONS.map((s) => s.id))
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/
+
+/** 驗證 weather-data 分支的 stations.json；不合格的那一筆略過，整份不像樣回 null */
+export function parseStationTemps(json: unknown): StationTemps | null {
+  if (!json || typeof json !== 'object') return null
+  const rec = json as Record<string, unknown>
+  if (typeof rec.fetchedAt !== 'string' || !ISO_RE.test(rec.fetchedAt) || !Array.isArray(rec.stations)) return null
+  const stations: StationTemp[] = []
+  for (const s of rec.stations.slice(0, 10)) {
+    if (!s || typeof s !== 'object') continue
+    const r = s as Record<string, unknown>
+    if (typeof r.id !== 'string' || !IDS.has(r.id)) continue
+    if (typeof r.tempC !== 'number' || !Number.isFinite(r.tempC) || r.tempC < -30 || r.tempC > 40) continue
+    if (typeof r.obsTime !== 'string' || !ISO_RE.test(r.obsTime)) continue
+    stations.push({ id: r.id as StationId, tempC: Math.round(r.tempC * 10) / 10, obsTime: r.obsTime })
+  }
+  return stations.length ? { fetchedAt: rec.fetchedAt, stations } : null
+}
+
+/**
+ * 某個海拔的推估氣溫：取海拔最接近的測站讀數，依氣溫垂直遞減率換算。
+ * 遞減率 0.6°C／100 公尺是大氣科學常用的平均值，實際依天氣變化，畫面一律標「推估」。
+ */
+export const LAPSE_C_PER_100M = 0.6
+
+export function estimateTemp(elevation: number, temps: readonly StationTemp[]): { tempC: number; from: (typeof STATIONS)[number] } | null {
+  let best: { tempC: number; from: (typeof STATIONS)[number] } | null = null
+  let gap = Infinity
+  for (const t of temps) {
+    const st = STATIONS.find((s) => s.id === t.id)
+    if (!st) continue
+    const d = Math.abs(st.elevation - elevation)
+    if (d < gap) {
+      gap = d
+      best = { tempC: t.tempC - ((elevation - st.elevation) / 100) * LAPSE_C_PER_100M, from: st }
+    }
+  }
+  return best && { tempC: Math.round(best.tempC * 10) / 10, from: best.from }
+}

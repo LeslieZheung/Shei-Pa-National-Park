@@ -98,6 +98,10 @@ export type Species = {
   photo: PhotoId
   hotspots: readonly Hotspot[]
   sources: readonly Source[]
+  /** 臺灣特有（TaiCOL）；非特有就不填 */
+  endemic?: '特有種' | '特有亞種'
+  /** 跨園區或同園區的對照物種（id＝另一種的 id）；note 依兩種各自的出處寫 */
+  pairedWith?: { id: string; note: string }
 }
 
 /** 剖面節點的海拔依據 */
@@ -164,7 +168,7 @@ export type Park = {
     seasonal: { text: string; source: Source } | null
   }
   ridge: Ridge
-  species: readonly [Species, Species, Species]
+  species: readonly Species[]
   trails: readonly Trail[]
 }
 
@@ -177,6 +181,9 @@ const GRADING =
   'https://recreation.forest.gov.tw/Files/News/File/20211007003_file_雪霸國家公園步道系統分級結果.pdf'
 const GUANWU_LEAFLET =
   'https://recreation.forest.gov.tw/Files/Forest/RA/DM/0200004/觀霧_解說摺頁_1216 定稿-1.pdf'
+const GF = 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0200004'
+const TFRI_CYPRESS =
+  'https://ws.tfri.gov.tw/001/Upload/OldFile/files/06.105-18_%E8%87%BA%E7%81%A3%E6%AA%9C%E6%9C%A8%E4%B9%8B%E5%88%86%E5%B8%83%E8%88%87%E7%89%B9%E5%BE%B5%E6%AF%94%E8%BC%83_1797168401.pdf'
 const taicol = (name: string): Source => ({
   url: `https://api.taicol.tw/v2/taxon?scientific_name=${encodeURIComponent(name)}`,
   note: 'TaiCOL 臺灣物種名錄：保育等級、IUCN、臺灣紅皮書',
@@ -445,6 +452,83 @@ const HOTSPOTS = {
       source: { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/484', quote: '棲息於人工或天然之隧道或洞穴中' },
     },
   ],
+  /* ---- 2026/12/14 第二批：座標在照片上加 10% 格線量的 ---- */
+  mandarin: [
+    { id: 'sail', x: 19, y: 54, part: '帆羽（雄鳥）', note: '雄鳥背上有一對栗黃色、扇狀直立的帆羽。', source: { ...TAIEOL(72596), quote: '栗黃色的扇狀直立帆羽' } },
+    { id: 'bill', x: 46, y: 38, part: '喙（雄鳥）', note: '雄鳥喙紅色、喙甲白色；雌鳥眼周有白色眼圈。', source: { ...TAIEOL(72596), quote: '喙紅色，喙甲白色' } },
+  ],
+  whistlingThrush: [
+    {
+      id: 'plumage',
+      x: 44,
+      y: 46,
+      part: '羽色',
+      note: '全身深藍色，在陽光下反射出藍紫色的光澤。',
+      source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1687', quote: '反射出藍紫色的光澤' },
+    },
+    { id: 'breast', x: 51, y: 33, part: '喉與胸', note: '黑色的羽毛邊緣是閃光藍色，呈鱗片狀；雌雄同型。', source: { ...TAIEOL(73498), quote: '各羽羽緣為閃光藍色，呈鱗片狀' } },
+  ],
+  macaque: [
+    { id: 'face', x: 34, y: 43, part: '臉部', note: '頭圓、臉扁，額頭裸出。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/527', quote: '頭圓、臉扁、額裸出' } },
+    { id: 'coat', x: 40, y: 63, part: '體毛', note: '毛色隨季節變化，夏季呈橄欖綠色；尾巴末端黑色。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/527', quote: '夏季則呈橄欖綠色' } },
+  ],
+  pine: [
+    { id: 'needles', x: 30, y: 30, part: '針葉', note: '2 針一束，長 8～11 公分。', source: { ...TAIEOL(219439), quote: '2 針一束，長 8~11 公分' } },
+    { id: 'cone', x: 67, y: 58, part: '毬果', note: '卵形、近無柄，成熟時黑褐色。', source: { ...TAIEOL(219439), quote: '成熟時黑褐色' } },
+  ],
+  mikado: [
+    { id: 'face', x: 24, y: 43, part: '臉部', note: '眼周裸露鮮紅色，雌雄都有。', source: { ...TAIEOL(73091), quote: '眼周裸露鮮紅色' } },
+    {
+      id: 'plumage',
+      x: 40,
+      y: 57,
+      part: '羽色（雄鳥）',
+      note: '雄鳥羽毛帶藍黑色金屬光澤；雌鳥為褐色。',
+      source: { url: 'https://kgonline-en.forest.gov.tw/caution/index.php?parent_id=234', quote: '雄鳥有藍黑色金屬光澤的羽毛', note: '林業及自然保育署' },
+    },
+    { id: 'tail', x: 75, y: 62, part: '尾羽（雄鳥）', note: '尾羽很長，有 15 條白色橫紋。', source: { ...TAIEOL(73091), quote: '尾羽甚長，有15條白色橫紋' } },
+  ],
+  yuhina: [
+    { id: 'crest', x: 57, y: 53, part: '冠羽', note: '頭上羽毛豎起成冠羽，冠羽前半栗褐色。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/birds/10', quote: '頭上羽毛豎起呈冠羽狀' } },
+    {
+      id: 'throat',
+      x: 58,
+      y: 60,
+      part: '喉側',
+      note: '一條黑色弧線由下喙基部往後延伸。',
+      source: { url: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0200004', quote: '有一條黑色弧線由下喙基部' },
+    },
+  ],
+  cypress: [
+    {
+      id: 'bark',
+      x: 55,
+      y: 42,
+      part: '樹皮',
+      note: '樹皮較薄，有縱向淺溝裂；巨木常因蓮根菌腐蝕而樹幹中空。',
+      source: { url: TFRI_CYPRESS, quote: '樹皮較薄縱向淺溝裂', note: '林業試驗所〈臺灣檜木之分布與特徵比較〉' },
+    },
+  ],
+  balsam: [
+    {
+      id: 'corolla',
+      x: 56,
+      y: 52,
+      part: '花冠',
+      note: '總狀花序，一串 3～6 朵花；花冠淡紫紅色（最早的描述寫成黃色）。',
+      source: { url: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0200004', quote: '花冠淡紫紅色(原始描述為黃色)' },
+    },
+    { id: 'spur', x: 36, y: 44, part: '花距', note: '花的後方帶有尖狀的尾巴（花距）。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/plant-resources/418', quote: '紫紅色的小花帶有尖狀的尾巴' } },
+  ],
+  muntjac: [
+    { id: 'forehead', x: 44, y: 35, part: '額部', note: '額部內緣到角基內側有黑色條紋。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/538', quote: '額部內緣至角基內側有黑色條紋' } },
+    { id: 'body', x: 62, y: 60, part: '體型與角（雄羌）', note: '臺灣鹿科中體型最小；雄羌角短、只有年長的老羌角有分叉，上犬齒突出。', source: { ...TAIEOL(75514), quote: '僅年長老羌的角有分叉' } },
+  ],
+  treefrog: [
+    { id: 'eye', x: 30, y: 49, part: '眼睛', note: '虹膜橘紅色；外形相似的臺北樹蛙虹膜是黃色。', source: { ...TAIEOL(225724), quote: '眼睛虹膜也是橘紅色的' } },
+    { id: 'back', x: 40, y: 44, part: '背部', note: '背部光滑、綠色，偶有白色細點；股部周圍紅色帶大型黑斑（照片上看不到）。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/amphibians/455', quote: '背部光滑呈綠色偶有白色細點' } },
+    { id: 'toes', x: 29, y: 82, part: '指趾', note: '指趾端有明顯的吸盤。', source: { url: 'https://www.spnp.gov.tw/ch/florafauna/amphibians/455', quote: '指趾端有明顯吸盤' } },
+  ],
 } satisfies Record<string, readonly Hotspot[]>
 
 /* ---------- 三區資料 ---------- */
@@ -511,6 +595,10 @@ const WULING: Park = {
         '冰河時期遺留的陸封型鮭魚，是武陵地區最具代表性的動物。棲息於七家灣溪水系，溪水終年約 3～20°C，主要分布在水溫低於 17°C 的河段。',
       photo: 'sp-salmon',
       hotspots: HOTSPOTS.salmon,
+      pairedWith: {
+        id: 'guanwu-salamander',
+        note: '武陵的櫻花鉤吻鮭是冰河時期遺留的陸封型鮭魚；林業署也把觀霧山椒魚、紅檜列為觀霧的冰河期留存物種。',
+      },
       sources: [
         { url: 'https://www.spnp.gov.tw/ch/florafauna/fish/1', quote: '水溫終年約在3~20℃；台灣鮭魚主要棲息在水溫低於17℃的河段' },
         { url: W, quote: '武陵地區最具代表性的動物資源' },
@@ -538,11 +626,90 @@ const WULING: Park = {
       scientificName: 'Lophura swinhoii',
       kind: '鳥類',
       status: { taiwan: '二級', iucn: 'NT', redListTw: null },
-      elevation: null,
-      ecology: '臺灣特有種雉科鳥類。官方指出桃山瀑布步道是武陵最容易遇見藍腹鷴與白眉林鴝的地方。',
+      elevation: { min: 300, max: 2300 },
+      ecology: '臺灣特有種雉科鳥類，棲息於海拔 2,300 公尺以下闊葉林的底層。官方指出桃山瀑布步道是武陵最容易遇見藍腹鷴與白眉林鴝的地方。',
+      endemic: '特有種',
+      pairedWith: {
+        id: 'mikado-pheasant',
+        note: '同為臺灣特有的雉科鳥類，海拔分層明顯：藍腹鷴在 2,300 公尺以下的闊葉林底層，帝雉在 1,800～3,300 公尺的針闊葉混合林下。',
+      },
       photo: 'sp-pheasant',
       hotspots: HOTSPOTS.pheasant,
-      sources: [{ url: W, quote: '這裡是武陵最容易看到白眉林鴝以及藍腹鷴的地方' }, taicol('Lophura swinhoii')],
+      sources: [
+        { url: W, quote: '這裡是武陵最容易看到白眉林鴝以及藍腹鷴的地方' },
+        { ...TAIEOL(73078, 'TaiEOL 臺灣生命大百科（臺灣鳥類誌，顏重威）'), quote: '山丘300公尺至中山海拔高度2300公尺以下闊葉樹林' },
+        taicol('Lophura swinhoii'),
+      ],
+    },
+    {
+      id: 'mandarin-duck',
+      name: '鴛鴦',
+      scientificName: 'Aix galericulata',
+      kind: '鳥類',
+      status: { taiwan: '二級', iucn: 'LC', redListTw: null },
+      elevation: null,
+      ecology: '武陵常年可見的溪鳥，在溪邊老樹的樹洞裡繁殖，主要分布在有勝溪；七家灣溪迎賓橋下與觀魚台偶爾也看得到。',
+      photo: 'sp-mandarin',
+      hotspots: HOTSPOTS.mandarin,
+      sources: [
+        { url: W, quote: '七家灣溪迎賓橋下及觀魚台，偶而可見鴛鴦的蹤跡' },
+        { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1742', quote: '鴛鴦在溪邊的老樹樹洞內繁殖' },
+        taicol('Aix galericulata'),
+      ],
+    },
+    {
+      id: 'taiwan-whistling-thrush',
+      name: '臺灣紫嘯鶇',
+      scientificName: 'Myophonus insularis',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: 'LC', redListTw: null },
+      elevation: null,
+      ecology: '和七家灣溪共生的溪鳥。叫聲是像煞車聲的長聲鳴叫，繁殖期雄鳥則婉轉鳴唱；在岩壁、橋墩築巢，武陵的紫嘯鶇最早 5 月下旬才開始築巢。',
+      photo: 'sp-whistling-thrush',
+      hotspots: HOTSPOTS.whistlingThrush,
+      sources: [
+        { url: W, quote: '伴隨七家灣溪溪流生態共生的溪鳥，如紫嘯鶇' },
+        { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1687', quote: '有如煞車聲的長聲鳴叫' },
+        { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1742', quote: '繁殖在岩壁、橋墩' },
+        taicol('Myophonus insularis'),
+      ],
+    },
+    {
+      id: 'formosan-macaque',
+      name: '臺灣獼猴',
+      scientificName: 'Macaca cyclopis',
+      kind: '哺乳類',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: 'LC', redListTw: null, note: '2019 年 1 月 9 日起調整為一般類野生動物' },
+      elevation: { min: null, max: 3600, note: '林業署：從平地到海拔 3,600 公尺的森林都有紀錄' },
+      ecology: '武陵體型最大的哺乳動物之一。成群生活，一群多半 20 隻左右；白天活動，清晨和黃昏是覓食高峰。武陵有人猴衝突，請遵守不餵食、不挑釁、不接觸、食物不外露。',
+      photo: 'sp-macaque',
+      hotspots: HOTSPOTS.macaque,
+      sources: [
+        { url: W, quote: '武陵地區體型最大的哺乳動物有臺灣獼猴' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/527', quote: '清晨和黃昏為覓食高峰' },
+        { url: 'https://www.forest.gov.tw/MagazineFile/6926', quote: '從平地到海拔3,600 公尺高之森林裡，皆有出現紀錄' },
+        taicol('Macaca cyclopis'),
+      ],
+    },
+    {
+      id: 'taiwan-red-pine',
+      name: '臺灣二葉松',
+      scientificName: 'Pinus taiwanensis',
+      kind: '植物',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: 'LC', redListTw: null, note: '植物不適用野生動物保育等級' },
+      elevation: null,
+      ecology: '喜歡陽光的樹種。七家灣溪兩岸有許多高聳孤立的臺灣二葉松，三月滿樹立起毬花。成片的二葉松林也是高山林火容易延燒的地方。',
+      photo: 'sp-pine',
+      hotspots: HOTSPOTS.pine,
+      sources: [
+        { url: W, quote: '許多高聳孤立的臺灣二葉松' },
+        { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1747', quote: '立起滿樹的毬花' },
+        { url: 'https://www.forest.gov.tw/MagazineFile/7258', quote: '高山林火的彈藥庫：二葉松林' },
+        TAIEOL(219439, 'TaiEOL 臺灣生命大百科'),
+      ],
     },
   ],
   trails: [
@@ -657,6 +824,10 @@ const GUANWU: Park = {
         '分布於雪山山脈海拔 1,300～2,200 公尺的原始森林，是山椒魚在臺灣分布的最北界。官網學名寫 Hynobius fuca，TaiCOL 有效名為 Hynobius fucus。',
       photo: 'sp-salamander',
       hotspots: HOTSPOTS.salamander,
+      pairedWith: {
+        id: 'formosan-landlocked-salmon',
+        note: '林業署把觀霧山椒魚列為觀霧的冰河期留存物種；武陵的櫻花鉤吻鮭同樣是冰河時期遺留下來的。',
+      },
       sources: [
         {
           url: 'https://www.spnp.gov.tw/ch/florafauna/amphibians/461',
@@ -676,6 +847,8 @@ const GUANWU: Park = {
       ecology: '臺灣特有種，被列為國寶級的蝴蝶。幼蟲唯一的食草是臺灣檫樹，族群與檫樹的存續緊密相連。',
       photo: 'sp-swallowtail',
       hotspots: HOTSPOTS.swallowtail,
+      endemic: '特有種',
+      pairedWith: { id: 'taiwan-sassafras', note: '寬尾鳳蝶幼蟲唯一的食草是臺灣檫樹，兩者的存續緊密相連，在觀霧都看得到。' },
       sources: [
         { url: G, quote: '最特殊的是台灣特有種列為國寶級的寬尾鳳蝶' },
         { url: 'https://npgis.nps.gov.tw/public/Eco-Trip/index.aspx?p=SP003', quote: '唯一食草為台灣檫樹' },
@@ -692,9 +865,88 @@ const GUANWU: Park = {
       ecology: '第三紀冰河孑遺植物，幼葉是保育類寬尾鳳蝶幼蟲的主要食物來源。',
       photo: 'sp-sassafras',
       hotspots: HOTSPOTS.sassafras,
+      pairedWith: { id: 'broad-tailed-swallowtail', note: '臺灣檫樹的幼葉是寬尾鳳蝶幼蟲的主要食物，兩者的存續緊密相連。' },
       sources: [
         { url: 'https://www.spnp.gov.tw/ch/florafauna/plant-resources/449', quote: '其幼葉又為保育類寬尾鳳蝶的主要食餌來源' },
         taicol('Sassafras randaiense'),
+      ],
+    },
+    {
+      id: 'mikado-pheasant',
+      name: '帝雉（黑長尾雉）',
+      scientificName: 'Syrmaticus mikado',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '二級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1800, max: 3300 },
+      ecology: '雪霸處列為觀霧較特殊或常見的鳥類。機警羞怯，晨昏覓食、在地面築巢；林業署說想在觀霧遇見帝雉，首要條件是起得夠早。',
+      photo: 'sp-mikado',
+      hotspots: HOTSPOTS.mikado,
+      pairedWith: {
+        id: 'swinhoes-pheasant',
+        note: '同為臺灣特有的雉科鳥類，海拔分層明顯：藍腹鷴在 2,300 公尺以下的闊葉林底層，帝雉在 1,800～3,300 公尺的針闊葉混合林下。',
+      },
+      sources: [
+        { url: G, quote: '較特殊或常見的有黑長尾雉' },
+        { url: 'https://npgis.nps.gov.tw/public/Eco-Trip/index.aspx?s=B0152', quote: '機警羞怯，於晨昏覓食' },
+        { url: GF, quote: '首要條件是要起得夠早' },
+        { url: 'https://kgonline-en.forest.gov.tw/caution/index.php?parent_id=234', quote: '海拔1,800-3,300公尺的針闊葉混合林下' },
+        taicol('Syrmaticus mikado'),
+      ],
+    },
+    {
+      id: 'taiwan-yuhina',
+      name: '冠羽畫眉',
+      scientificName: 'Yuhina brunneiceps',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1200, max: 2800 },
+      ecology: '林業署寫觀霧的春天「冠羽畫眉在櫻花樹間流串」。常 3～7 隻成小群，好幾對親鳥共組一群、共用一個巢；叫聲像「吐米酒－」。冬季冷時會往低海拔移動。',
+      photo: 'sp-yuhina',
+      hotspots: HOTSPOTS.yuhina,
+      sources: [
+        { url: GF, quote: '冠羽畫眉在櫻花樹間流串' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/birds/10', quote: '婉轉悅耳似「吐米酒－」圓潤之聲' },
+        { ...TAIEOL(73458), quote: '多對親鳥共同組成一個群體，共用1巢' },
+        { ...TAIEOL(73458), quote: '海拔 1,200 至2,800m' },
+        taicol('Yuhina brunneiceps'),
+      ],
+    },
+    {
+      id: 'formosan-cypress',
+      name: '紅檜',
+      scientificName: 'Chamaecyparis formosensis',
+      kind: '植物',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: 'EN', redListTw: null, note: '植物不適用野生動物保育等級' },
+      elevation: { min: 800, max: 2900, note: '最旺盛的海拔約 1,300～2,100 公尺（林業試驗所）' },
+      ecology: '檜山巨木群步道 2.8K 處有 5 棵千年紅檜，二號神木樹圍約 17.2 公尺最大。林業署把紅檜和觀霧山椒魚並列為觀霧的冰河期留存物種。',
+      photo: 'sp-cypress',
+      hotspots: HOTSPOTS.cypress,
+      sources: [
+        { url: GF, quote: '以二號神木樹圍最大，約17.2公尺' },
+        { url: GF, quote: '冰河期留存物種有觀霧山椒魚、紅檜' },
+        { url: TFRI_CYPRESS, quote: '為800~2900 m，最旺盛帶約為1300~2100 m', note: '林業試驗所' },
+        taicol('Chamaecyparis formosensis'),
+      ],
+    },
+    {
+      id: 'devol-balsam',
+      name: '棣慕華鳳仙花',
+      scientificName: 'Impatiens devolii',
+      kind: '植物',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: null, redListTw: 'NVU', note: '植物不適用野生動物保育等級' },
+      elevation: { min: 2000, max: 2100, note: '《臺灣植物誌》；觀霧的標本採集海拔約 1,800～2,300 公尺' },
+      ecology: '雪霸處指出觀霧的植物以臺灣檫樹、棣慕華鳳仙花最特別。成熟的果實一碰就裂開彈出種子；種小名紀念臺灣大學的棣慕華（Charles E. DeVol）。',
+      photo: 'sp-balsam',
+      hotspots: HOTSPOTS.balsam,
+      sources: [
+        { url: G, quote: '植物又以台灣檫樹、棣慕華鳳仙花最為特別' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/plant-resources/418', quote: '成熟的果實一觸即裂' },
+        { url: 'https://tai2.ntu.edu.tw/species/429%20001%2002%200', quote: 'altitudes of 2,000–2,100 m', note: '臺灣大學植物標本館（臺灣植物誌）' },
+        taicol('Impatiens devolii'),
       ],
     },
   ],
@@ -832,6 +1084,42 @@ const XUEJIAN: Park = {
         taicol('Coelops frithii'),
       ],
     },
+    {
+      id: 'reeves-muntjac',
+      name: '山羌',
+      scientificName: 'Muntiacus reevesi micrurus',
+      kind: '哺乳類',
+      endemic: '特有亞種',
+      status: { taiwan: null, iucn: 'LC', redListTw: null, note: '2019 年 1 月 9 日起為一般類野生動物（雪霸處網頁仍標示舊等級）；IUCN 為物種 Muntiacus reevesi 的等級' },
+      elevation: { min: null, max: 3000, note: 'TaiEOL：從低海拔山麓到海拔 3,000 公尺' },
+      ecology: '臺灣鹿科動物中最小的一種。雪霸處記載北坑溪古道沿線有山羌活動；清晨、黃昏和夜晚出來覓食，叫聲像一連串短促的狗吠。',
+      photo: 'sp-muntjac',
+      hotspots: HOTSPOTS.muntjac,
+      sources: [
+        { url: X, quote: '北坑溪古道沿線以台灣野豬、台灣山羌' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/mammals/538', quote: '鳴聲似狗吠般的一連串短促叫聲' },
+        { ...TAIEOL(75514), quote: '自低海拔山麓至海拔3,000公尺' },
+        taicol('Muntiacus reevesi micrurus'),
+      ],
+    },
+    {
+      id: 'moltrecht-tree-frog',
+      name: '莫氏樹蛙',
+      scientificName: 'Zhangixalus moltrechti',
+      synonyms: ['Rhacophorus moltrechti'],
+      kind: '兩生類',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: 'LC', redListTw: null },
+      elevation: { min: null, max: 2500 },
+      ecology: '雪霸處列出的雪見蛙類之一。喜歡山區的人工蓄水池和溝渠，把卵泡產在植物上、土裡或池壁。',
+      photo: 'sp-treefrog',
+      hotspots: HOTSPOTS.treefrog,
+      sources: [
+        { url: X, quote: '褐樹蛙、莫氏樹蛙及斯文豪氏蛙' },
+        { url: 'https://www.spnp.gov.tw/ch/florafauna/amphibians/455', quote: '廣泛分布在海拔2500公尺以下' },
+        taicol('Zhangixalus moltrechti'),
+      ],
+    },
   ],
   trails: [
     {
@@ -929,4 +1217,13 @@ export function sourceHost(src: Source): string {
   if (host === 'fishdb.sinica.edu.tw') return '中研院臺灣魚類資料庫'
   if (host.endsWith('taicol.tw')) return 'TaiCOL 臺灣物種名錄'
   return host
+}
+
+/** 用 id 找物種與它所在的園區（對照物種用）；找不到回 null */
+export function findSpecies(id: string): { species: Species; park: Park } | null {
+  for (const park of PARKS) {
+    const species = park.species.find((s) => s.id === id)
+    if (species) return { species, park }
+  }
+  return null
 }
