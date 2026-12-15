@@ -266,6 +266,22 @@ export const PHOTOS = {
     tint: '#9b969c',
     credit: { by: 'LiCheng Shih', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}Yuhina_brunneiceps_(25228453046).jpg` },
   },
+  'sp-bush-robin': {
+    id: 'sp-bush-robin',
+    file: 'sp-bush-robin.jpg',
+    width: 1280,
+    height: 854,
+    alt: '站在石頭上的雄栗背林鴝，白色眉紋、上胸橙紅色寬帶',
+    place: null,
+    tint: '#898262',
+    credit: {
+      by: 'Cataloging Nature',
+      source: 'commons',
+      license: 'CC BY 2.0',
+      licenseUrl: BY2,
+      page: `${C}2014-03-28_Tarsiger_johnstoniae_(Collared_Bush_Robin)_male_02.jpg`,
+    },
+  },
   'sp-cypress': {
     id: 'sp-cypress',
     file: 'sp-cypress.jpg',

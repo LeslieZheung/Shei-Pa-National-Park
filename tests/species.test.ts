@@ -65,6 +65,9 @@ test('海拔與保育等級合理（邊界）', () => {
   }
   // 2019 年 1 月 9 日起為一般類的兩種不能再標保育等級
   for (const id of ['formosan-macaque', 'reeves-muntjac']) assert.equal(findSpecies(id)?.species.status.taiwan, null, id)
+  // 栗背林鴝在觀霧、三級（TaiCOL protected III）
+  assert.equal(findSpecies('collared-bush-robin')?.park.id, 'guanwu')
+  assert.equal(findSpecies('collared-bush-robin')?.species.status.taiwan, '三級')
   // 冠羽畫眉是三級，不是一般
   assert.equal(findSpecies('taiwan-yuhina')?.species.status.taiwan, '三級')
 })

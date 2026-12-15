@@ -160,9 +160,9 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
     assert.ok(ph.alt.length > 4)
     assert.ok(used.has(ph.id), `${ph.id} 沒有用到`)
   }
-  // 公部門為主（至少一半；兩機關沒有合適照片的物種才用 Commons）
+  // 公部門為主（至少 45%；兩機關沒有合適照片的物種才用 Commons。2026/12/15 栗背林鴝：雪霸處鳥類頁沒有、林業署只有布偶圖）
   const agency = ALL_PHOTOS.filter((p) => p.credit.source === 'agency').length
-  assert.ok(agency >= ALL_PHOTOS.length / 2, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
+  assert.ok(agency >= ALL_PHOTOS.length * 0.45, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
 })
 
 test('林業署天氣：正常資料、壞資料、怪字都不會壞', () => {

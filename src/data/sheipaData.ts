@@ -499,6 +499,11 @@ const HOTSPOTS = {
       source: { url: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0200004', quote: '有一條黑色弧線由下喙基部' },
     },
   ],
+  bushRobin: [
+    { id: 'brow', x: 52, y: 19, part: '眉紋（雄鳥）', note: '雄鳥頭、後頸和喉黑色，有細長的白色眉紋。', source: { ...TAIEOL(73281), quote: '雄鳥頭部、後頸和喉黑色，眉紋細長白色' } },
+    { id: 'collar', x: 45, y: 35, part: '橙紅寬帶（雄鳥）', note: '從上背經頸側、肩羽到上胸有一道橙紅色寬帶；雌鳥沒有這道帶。', source: { ...TAIEOL(73281), quote: '上背經頸及肩羽至上胸有一橙紅色寬帶' } },
+    { id: 'back', x: 63, y: 42, part: '背部', note: '體背石板黑色，翼暗褐色。', source: { ...TAIEOL(73281), quote: '體背石板黑色' } },
+  ],
   cypress: [
     {
       id: 'bark',
@@ -911,6 +916,24 @@ const GUANWU: Park = {
         { ...TAIEOL(73458), quote: '多對親鳥共同組成一個群體，共用1巢' },
         { ...TAIEOL(73458), quote: '海拔 1,200 至2,800m' },
         taicol('Yuhina brunneiceps'),
+      ],
+    },
+    {
+      id: 'collared-bush-robin',
+      name: '栗背林鴝',
+      scientificName: 'Tarsiger johnstoniae',
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '三級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1650, max: 3550, note: '繁殖季 2,600～3,550 公尺，非繁殖季降到 1,650～2,820 公尺（臺灣鳥類誌）' },
+      ecology: '林業署介紹觀霧國家森林遊樂區的鳥種之一。在林下濃密的矮叢與地面活動，有垂直遷移：繁殖季在高海拔針葉林下，非繁殖季下到中海拔的闊葉林與針闊葉混合林；常把巢築在路旁的土牆或石壁縫隙。',
+      photo: 'sp-bush-robin',
+      hotspots: HOTSPOTS.bushRobin,
+      sources: [
+        { url: 'https://recreation.forest.gov.tw/News/News?id=20260128001', quote: '觀霧國家森林遊樂區的栗背林鴝', note: '林業及自然保育署新竹分署' },
+        { ...TAIEOL(73281), quote: '非繁殖季節出現於海拔1,650至2,820m' },
+        { ...TAIEOL(73281), quote: '築巢於路旁的土牆或石壁縫隙裡' },
+        taicol('Tarsiger johnstoniae'),
       ],
     },
     {
