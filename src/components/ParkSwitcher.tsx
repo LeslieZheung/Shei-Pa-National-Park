@@ -1,32 +1,32 @@
 import { motion } from 'framer-motion'
-import { PARKS, type ParkId } from '../data/sheipaData'
+import { NAV_ITEMS, type ViewId } from '../data/views'
 import { PARK_TRANSITION } from '../motion'
 
-type Props = { activePark: ParkId; onChange: (id: ParkId) => void }
+type Props = { view: ViewId; onChange: (id: ViewId) => void }
 
-/** 三區切換：中文名＋英文微標籤；選中的下面一條 1px 細線（layoutId 平滑滑過去） */
-export function ParkSwitcher({ activePark, onChange }: Props) {
+/** 五個畫面切換：中文名＋英文微標籤；選中的下面一條細線（layoutId 平滑滑過去） */
+export function ParkSwitcher({ view, onChange }: Props) {
   return (
-    <div role="group" aria-label="切換遊憩區" className="flex items-stretch sm:gap-3">
-      {PARKS.map((p) => {
-        const active = p.id === activePark
+    <div role="group" aria-label="切換畫面" className="-mx-1 flex w-full items-stretch sm:mx-0 sm:w-auto">
+      {NAV_ITEMS.map((p) => {
+        const active = p.id === view
         return (
           <button
             key={p.id}
             type="button"
             aria-pressed={active}
             onClick={() => onChange(p.id)}
-            className={`relative flex flex-col items-center px-2.5 pt-1 pb-2.5 sm:px-4 ${
+            className={`relative flex flex-1 flex-col items-center px-1 pt-1 pb-2.5 whitespace-nowrap sm:flex-none sm:px-3.5 ${
               active ? 'text-white' : 'text-white/60 hover:text-white'
             }`}
           >
-            <span className="kicker text-[10px] leading-none">{p.en}</span>
-            <span className="mt-1.5 font-serif text-[15px] font-semibold tracking-heading">{p.name}</span>
+            <span className="kicker hidden text-[10px] leading-none sm:block">{p.en}</span>
+            <span className="font-serif text-[15px] font-semibold tracking-heading sm:mt-1.5">{p.label}</span>
             {active && (
               <motion.span
                 layoutId="park-underline"
                 transition={PARK_TRANSITION}
-                className="absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-accent sm:inset-x-4"
+                className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent sm:inset-x-3.5"
                 aria-hidden="true"
               />
             )}

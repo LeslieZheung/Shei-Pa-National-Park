@@ -600,6 +600,16 @@ export const PHOTOS = {
     tint: '#464842',
     credit: { by: 'lienyuan lee', source: 'commons', license: 'CC BY 3.0', licenseUrl: BY3, page: `${C}溪頭柳杉實驗林_Xitou_Sugi_Experimental_Forest_-_panoramio.jpg` },
   },
+  'wenshui-visitor-center': {
+    id: 'wenshui-visitor-center',
+    file: 'wenshui-visitor-center.jpg',
+    width: 1600,
+    height: 1091,
+    alt: '汶水遊客中心：白牆、紅瓦斜屋頂的建築，背後是雲霧中的淺山',
+    place: '苗栗縣大湖鄉 汶水遊客中心（2015 年）',
+    tint: '#ababa3',
+    credit: { by: 'Jiashiang', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}Exterior_view_of_Wenshui_Visitor_Center.jpg` },
+  },
 } as const satisfies Record<string, Photo>
 
 export type PhotoId = keyof typeof PHOTOS

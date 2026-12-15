@@ -4,7 +4,7 @@
    原則：不搶眼的自然大地色、襯線／無襯線對比、極度克制的動態。
    三境（武陵／觀霧／雪見）共用「暖霧紙白」底色與微透白霧面卡片，
    只換主色（--color-primary）、輔助點綴（--color-accent）與環境光暈（--bg-glow）。
-   切換：<html data-park="wuling | guanwu | xuejian">（預設武陵）。
+   切換：<html data-park="home | wenshui | wuling | guanwu | xuejian">（預設首頁）。
    ========================================================================= */
 
 /* Google Fonts 必須寫在 @import "tailwindcss" 之前（CSS 規定 @import 只能在最前面） */
@@ -169,6 +169,24 @@
   --color-deep: #182b20;
   --glow-a: rgb(106 128 82 / 0.12); /* 淡苔綠 */
   --glow-b: rgb(181 137 76 / 0.1); /* 暖棕 */
+}
+
+/* 首頁（總覽）：雪松岩墨＋測量金線，切到任何一區都不跳色（使用者 2026/12/15 色票） */
+[data-park='home'] {
+  --color-primary: #2b3330;
+  --color-accent: #a68352;
+  --color-deep: #1f2523;
+  --glow-a: rgb(43 51 48 / 0.06);
+  --glow-b: rgb(166 131 82 / 0.09);
+}
+
+/* 汶水（雪霸國家公園管理處）：生態景觀湖的湖水青＋天光水影金（使用者 2026/12/15 選） */
+[data-park='wenshui'] {
+  --color-primary: #2e5560;
+  --color-accent: #c29763;
+  --color-deep: #1f3b43;
+  --glow-a: rgb(46 85 96 / 0.08);
+  --glow-b: rgb(194 151 99 / 0.11);
 }
 
 /* 暮色夜觀：底色轉為深夜森林炭灰 #181C1A，文字與線條降為低對比的暖灰；三園區主題色不變。

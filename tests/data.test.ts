@@ -27,7 +27,7 @@ test('index.html 開頁前那段只認三區、跟 park.ts 用同一個 localSto
   for (const id of PARK_IDS) assert.ok(html.includes(`'${id}'`), id)
   assert.ok(html.includes("'sp-park'"))
   assert.ok(readFileSync(new URL('src/park.ts', root), 'utf8').includes("'sp-park'"))
-  assert.match(html, /data-park="wuling"/)
+  assert.match(html, /data-park="home"/)
 })
 
 test('主題色 Token 跟 index.css 的 [data-park] 一致', () => {
@@ -139,6 +139,7 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
     for (const s of p.species) used.add(s.photo)
   }
   for (const t of TREES) used.add(t.photo)
+  used.add('wenshui-visitor-center')
   for (const ph of ALL_PHOTOS) {
     const file = new URL(`public/photos/${ph.file}`, root)
     assert.ok(existsSync(file), ph.file)
