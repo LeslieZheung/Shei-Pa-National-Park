@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { dayGlow, dayProgress, DAY_FROM, DAY_TO, hhmm } from '../src/daylight.ts'
+import { AMBIENT, ambientWeights, dayProgress, DAY_FROM, DAY_TO, hhmm } from '../src/daylight.ts'
+import { LAYERS, labelBox, ridgeYAt, smoothLine, W } from '../src/layers.ts'
 import { findSpecies, PARK_IDS } from '../src/data/sheipaData.ts'
 import { DEFAULT_VIEW, isViewId, NAV_ITEMS, VIEW_IDS, VIEW_TOKENS } from '../src/data/views.ts'
 import { PARK_SPAN, RESEARCH, WENSHUI, type Fact } from '../src/data/wenshuiData.ts'
@@ -75,11 +76,54 @@ test('研究：每個數字都有出處；連到的物種存在；三區各一�
   assert.deepEqual(RESEARCH.filter((r) => r.where !== 'wenshui').map((r) => r.where).sort(), ['guanwu', 'wuling', 'xuejian'])
 })
 
-test('天光時刻：06:30～18:30、光暈在冷暖之間', () => {
+test('天光時刻：06:30～18:30；三團光交接、總和 1；色值＝使用者給的再加 0.10 透明度', () => {
   assert.equal(hhmm(DAY_FROM), '06:30')
   assert.equal(hhmm(DAY_TO), '18:30')
   assert.equal(dayProgress(DAY_FROM - 60), 0)
   assert.equal(dayProgress(DAY_TO + 60), 1)
-  assert.notEqual(dayGlow(DAY_FROM).a, dayGlow(DAY_TO).a)
-  assert.match(dayGlow(12 * 60).a, /^rgb\(\d+ \d+ \d+ \/ 0\.16\)$/)
+  assert.deepEqual(ambientWeights(DAY_FROM), { morning: 1, noon: 0, dusk: 0 })
+  assert.deepEqual(ambientWeights(12 * 60), { morning: 0, noon: 1, dusk: 0 })
+  assert.deepEqual(ambientWeights(DAY_TO), { morning: 0, noon: 0, dusk: 1 })
+  for (let m = DAY_FROM; m <= DAY_TO; m += 15) {
+    const w = ambientWeights(m)
+    assert.ok(Math.abs(w.morning + w.noon + w.dusk - 1) < 1e-9)
+  }
+  assert.equal(AMBIENT.morning, 'rgba(143, 163, 176, 0.35)')
+  assert.equal(AMBIENT.noon, 'rgba(235, 224, 198, 0.55)')
+  assert.equal(AMBIENT.duskA, 'rgba(200, 109, 81, 0.28)')
+  assert.equal(AMBIENT.duskB, 'rgba(194, 151, 99, 0.32)')
+})
+
+test('山巒：由遠到近 觀霧 → 雪見 → 武陵 → 汶水；越近越低、越深', () => {
+  assert.deepEqual(LAYERS.map((l) => l.id), ['guanwu', 'xuejian', 'wuling', 'wenshui'])
+  for (let i = 1; i < LAYERS.length; i++) {
+    assert.ok(LAYERS[i].anchor[1] > LAYERS[i - 1].anchor[1], '近的波峰要比較低')
+    assert.ok(LAYERS[i].alpha > LAYERS[i - 1].alpha, '近的山色要比較濃')
+  }
+  for (const l of LAYERS) {
+    assert.equal(l.ridge[0][0], 0)
+    assert.equal(l.ridge[l.ridge.length - 1][0], W)
+    assert.match(smoothLine(l.ridge), /^M0 \d+( C[\d. ,-]+)+$/)
+  }
+})
+
+test('山巒標註：沒有任何稜線穿過文字（桌機與手機兩種字寬，含 6 單位留白）', () => {
+  // 字寬、字高換成 SVG 單位：桌機約 1216px 寬（1px≈1.18 單位）、手機 343px（1px≈4.2 單位）
+  const sizes = {
+    desktop: { w: 150, h: 34 },
+    mobile: { w: 125, h: 80 },
+  }
+  const PAD = 6
+  for (const [name, { w, h }] of Object.entries(sizes)) {
+    for (const l of LAYERS) {
+      const b = labelBox(l, w, h)
+      assert.ok(b.x0 >= 0 && b.x1 <= W && b.y0 >= 0, `${name} ${l.id} 標註超出畫面`)
+      for (const other of LAYERS) {
+        for (let x = b.x0 - PAD; x <= b.x1 + PAD; x += 4) {
+          const y = ridgeYAt(other.ridge, x)
+          assert.ok(y > b.y1 || y < b.y0 - PAD, `${name}：${other.id} 的稜線在 x=${x} 穿過 ${l.id} 的字（y=${y.toFixed(0)}）`)
+        }
+      }
+    }
+  }
 })

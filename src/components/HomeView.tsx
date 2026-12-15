@@ -7,7 +7,7 @@ import type { ViewId } from '../data/views'
 import { WENSHUI } from '../data/wenshuiData'
 import type { Lens } from '../lens'
 import { RISE } from '../motion'
-import { DAY_FROM, DAY_PRESETS, DAY_TO, dayGlow, hhmm } from '../daylight'
+import { AMBIENT, ambientWeights, DAY_FROM, DAY_PRESETS, DAY_TO, hhmm } from '../daylight'
 import { HomeHero } from './HomeHero'
 import { Photo } from './Photo'
 import { ResearchStrip } from './ResearchStrip'
@@ -23,16 +23,19 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
   const [minutes, setMinutes] = useState(9 * 60)
   const [hovered, setHovered] = useState<ViewId | null>(null)
 
-  // 背景光暈（<html> 的 --glow-a／--glow-b，已登記成可漸變）：懸停＝該區色調，其他時候跟著天光時刻。
+  // 背景光暈（<html> 的 --glow-a／--glow-b，已登記成可漸變）：懸停＝暫時換成該區色調，移開還原。
   // 夜觀模式不動（夜觀有自己的光暈）；離開首頁時還原。
   useEffect(() => {
-    if (lens === 'night') return
     const root = document.documentElement.style
-    const tokens = hovered === null || hovered === 'home' ? null : hovered === 'wenshui' ? WENSHUI.tokens : PARK_BY_ID[hovered].tokens
-    const glow = dayGlow(minutes)
-    root.setProperty('--glow-a', tokens ? tokens.glowA : glow.a)
-    root.setProperty('--glow-b', tokens ? tokens.glowB : glow.b)
-  }, [hovered, minutes, lens])
+    const tokens = lens === 'night' || hovered === null || hovered === 'home' ? null : hovered === 'wenshui' ? WENSHUI.tokens : PARK_BY_ID[hovered].tokens
+    if (tokens) {
+      root.setProperty('--glow-a', tokens.glowA)
+      root.setProperty('--glow-b', tokens.glowB)
+    } else {
+      root.removeProperty('--glow-a')
+      root.removeProperty('--glow-b')
+    }
+  }, [hovered, lens])
   useEffect(
     () => () => {
       document.documentElement.style.removeProperty('--glow-a')
@@ -40,17 +43,13 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
     },
     [],
   )
-  useEffect(() => {
-    if (lens === 'night') {
-      document.documentElement.style.removeProperty('--glow-a')
-      document.documentElement.style.removeProperty('--glow-b')
-    }
-  }, [lens])
 
   return (
     <>
-      {/* 序章：四線畫布 */}
-      <section aria-labelledby="home-title" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-10 lg:pt-12">
+      {/* 序章：全幅漫射光＋水墨層巒（沒有外框，直接融入底色） */}
+      <section aria-labelledby="home-title" className="relative">
+        <AmbientLight minutes={minutes} lens={lens} />
+        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-10 lg:pt-12">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="kicker text-primary">Shei-Pa National Park · Overview</p>
@@ -58,15 +57,15 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
               一處起點，三座山林
             </h1>
             <p className="mt-4 text-[15px] leading-[1.95] text-ink-soft">
-              從苗栗汶水的雪霸國家公園管理處出發，往上分成武陵、雪見、觀霧三個遊憩區。滑過或點選線條與下方卡片，可以進入各區。
+              從苗栗汶水的雪霸國家公園管理處出發，往上分成武陵、雪見、觀霧三個遊憩區。滑過或點選山巒與下方卡片，可以進入各區。
             </p>
           </div>
           <DayDial minutes={minutes} onChange={setMinutes} />
         </div>
-        <div className="mt-6 overflow-hidden rounded-tile border border-hair bg-surface">
-          <HomeHero minutes={minutes} hovered={hovered} onHover={setHovered} onGo={onGo} />
+        <div className="mt-8 sm:mt-4">
+          <HomeHero hovered={hovered} onHover={setHovered} onGo={onGo} />
         </div>
-        <p className="mt-2 text-[11px] text-ink-soft">線條是示意圖：三條線只依各區遊客中心（代表地點）的官方海拔排高低，不按比例；光影隨所選時刻變化，不是實際日照。</p>
+        </div>
       </section>
 
       {/* 四境卡片 */}
@@ -138,15 +137,15 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
   )
 }
 
-/** 天光時刻微調器：滑桿＋三個時段 */
+/** 天光時刻微調器：1px 髮絲線＋透明微霧；滑桿 1.5px 細線＋小圓點（index.css 的 .sp-range） */
 function DayDial({ minutes, onChange }: { minutes: number; onChange: (m: number) => void }) {
   return (
-    <div className="glass w-full p-4 lg:w-80">
+    <div className="w-full rounded-tile border border-hair bg-base/30 px-4 py-3 backdrop-blur-sm lg:w-72">
       <div className="flex items-baseline justify-between">
-        <label htmlFor="day-dial" className="kicker text-primary">
+        <label htmlFor="day-dial" className="kicker text-ink-soft">
           Daylight · 天光時刻
         </label>
-        <span className="figure text-xl font-medium text-ink" aria-live="polite">
+        <span className="figure text-[17px] text-ink" aria-live="polite">
           {hhmm(minutes)}
         </span>
       </div>
@@ -159,21 +158,55 @@ function DayDial({ minutes, onChange }: { minutes: number; onChange: (m: number)
         value={minutes}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-valuetext={hhmm(minutes)}
-        className="mt-3 w-full accent-[var(--color-primary)]"
+        className="sp-range mt-2 w-full"
+        style={{ ['--p' as string]: `${((minutes - DAY_FROM) / (DAY_TO - DAY_FROM)) * 100}%` }}
       />
-      <div className="mt-2 flex justify-between text-[12px]">
+      <div className="mt-1.5 flex justify-between text-[11px]">
         {DAY_PRESETS.map((p) => (
           <button
             key={p.label}
             type="button"
             onClick={() => onChange(p.minutes)}
             aria-pressed={minutes === p.minutes}
-            className={`rounded-full px-2.5 py-0.5 transition-colors duration-500 ${minutes === p.minutes ? 'bg-primary text-white' : 'text-ink-soft hover:text-primary'}`}
+            className={`transition-colors duration-500 ${minutes === p.minutes ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
           >
             {p.label} <span className="figure">{hhmm(p.minutes)}</span>
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+/**
+ * 全幅漫射光（使用者 2026/12/15）：三團大範圍徑向漸層＋高斯模糊，跟著天光時刻在晨霧、正午、暮色之間流動（1 秒漸變）。
+ * 示意用，不是實際日照；夜觀模式只留很淡的一層。
+ */
+function AmbientLight({ minutes, lens }: { minutes: number; lens: Lens }) {
+  const w = ambientWeights(minutes)
+  const k = lens === 'night' ? 0.3 : 1
+  const blob = 'absolute rounded-full blur-[100px] transition-[opacity,transform] duration-1000 ease-sp'
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-28 -z-10 h-[46rem] overflow-hidden">
+      {/* 晨霧：左側低角度 */}
+      <div
+        className={`${blob} -left-[15%] top-[30%] h-[28rem] w-[60%]`}
+        style={{ background: `radial-gradient(closest-side, ${AMBIENT.morning}, transparent)`, opacity: w.morning * k, transform: `translateX(${(w.morning - 1) * 8}%)` }}
+      />
+      {/* 正午：上方灑落 */}
+      <div
+        className={`${blob} left-[15%] -top-[12%] h-[30rem] w-[70%]`}
+        style={{ background: `radial-gradient(closest-side, ${AMBIENT.noon}, transparent)`, opacity: w.noon * k, transform: `translateY(${(w.noon - 1) * 10}%)` }}
+      />
+      {/* 暮色：右側斜向，琥珀＋晚霞赭石兩層 */}
+      <div
+        className={`${blob} -right-[12%] top-[18%] h-[28rem] w-[55%]`}
+        style={{ background: `radial-gradient(closest-side, ${AMBIENT.duskA}, transparent)`, opacity: w.dusk * k, transform: `translateX(${(1 - w.dusk) * 8}%)` }}
+      />
+      <div
+        className={`${blob} right-[8%] top-[40%] h-[22rem] w-[42%]`}
+        style={{ background: `radial-gradient(closest-side, ${AMBIENT.duskB}, transparent)`, opacity: w.dusk * k, transform: `translateY(${(1 - w.dusk) * 10}%)` }}
+      />
     </div>
   )
 }

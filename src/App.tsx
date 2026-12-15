@@ -1,6 +1,5 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { useCallback } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { Altimeter } from './components/Altimeter'
 import { Hero } from './components/Hero'
 import { LensSwitch } from './components/LensSwitch'
@@ -23,11 +22,6 @@ import { useStationTemps } from './hooks/useStationTemps'
 import { useLens } from './lens'
 import { useView } from './park'
 
-/** 頁首最上方的公部門連結（本站資料主要出處） */
-const AGENCY_LINKS = [
-  { name: '林業及自然保育署', short: '林業署', url: 'https://www.forest.gov.tw/' },
-  { name: '雪霸國家公園管理處', short: '雪霸處', url: 'https://www.spnp.gov.tw/' },
-]
 
 /** 頁面段落（桌機在頁首右邊；手機放在最上面那一列，不然手機沒辦法跳段落） */
 
@@ -93,45 +87,33 @@ export default function App() {
         跳到主要內容
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-deep text-white shadow-[0_1px_0_rgb(0_0_0/0.12)]">
-        <div className="border-b border-white/10">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-1.5 text-[11px] tracking-wide text-white/65 sm:px-6 xl:justify-end lg:px-10">
-          <nav aria-label="頁面段落" className="flex gap-x-3.5 xl:hidden">
-            {SECTIONS.map((x) => (
-              <a key={x.id} href={`#${x.id}`} className="py-1 text-white/80 hover:text-white">
-                {x.short}
-              </a>
-            ))}
-          </nav>
-          <ul aria-label="公部門網站" className="flex items-center gap-x-3 sm:gap-x-4">
-            {AGENCY_LINKS.map((a, i) => (
-              <li key={a.url} className="flex items-center gap-x-3 sm:gap-x-4">
-                {i > 0 && <span aria-hidden="true" className="h-2.5 w-px bg-white/20" />}
-                <a href={a.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-0.5 transition-colors duration-300 hover:text-white">
-                  <span className="sm:hidden">{a.short}</span>
-                  <span className="hidden sm:inline">{a.name}</span>
-                  <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3 opacity-60 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px group-hover:opacity-100" />
-                  <span className="sr-only">（另開新視窗）</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          </div>
-        </div>
+      {/* 頁首：通透霧白玻璃（使用者 2026/12/15：取消整塊深色與最上方細條）；公部門連結移到頁尾 */}
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-base/85 text-ink backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-4 pt-2 sm:flex-nowrap sm:px-6 sm:py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
           <a href="#main" className="flex flex-col py-1">
-            <span className="kicker hidden text-[10px] text-white/80 sm:block">Shei-Pa National Park</span>
-            <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-white sm:mt-1 sm:text-2xl">雪霸三境</span>
+            <span className="kicker hidden text-[10px] text-ink-soft sm:block">Shei-Pa National Park</span>
+            <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-ink sm:mt-1 sm:text-2xl">雪霸三境</span>
           </a>
+          <div className="flex items-center gap-6 sm:order-last lg:justify-self-end">
+            <nav aria-label="頁面段落" className="hidden gap-6 text-[14px] whitespace-nowrap text-ink-soft xl:flex">
+              {SECTIONS.map((x) => (
+                <a key={x.id} href={`#${x.id}`} className="transition-colors duration-300 hover:text-ink">
+                  {x.name}
+                </a>
+              ))}
+            </nav>
+            <LensSwitch lens={lens} onChange={setLens} />
+          </div>
           <ParkSwitcher view={view} onChange={go} />
-          <nav aria-label="頁面段落" className="hidden gap-7 justify-self-end text-[14px] whitespace-nowrap text-white/85 xl:flex">
-            {SECTIONS.map((x) => (
-              <a key={x.id} href={`#${x.id}`} className="hover:text-white">
-                {x.name}
-              </a>
-            ))}
-          </nav>
         </div>
+        {/* 窄螢幕：段落捷徑放在切換鈕下面一列 */}
+        <nav aria-label="頁面段落" className="mx-auto flex max-w-7xl gap-x-4 border-t border-ink/5 px-4 py-1.5 text-[12px] text-ink-soft sm:px-6 lg:px-10 xl:hidden">
+          {SECTIONS.map((x) => (
+            <a key={x.id} href={`#${x.id}`} className="py-0.5 hover:text-ink">
+              {x.short}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
@@ -161,7 +143,6 @@ export default function App() {
       </main>
 
       <SiteFooter />
-      <LensSwitch lens={lens} onChange={setLens} />
       {park && <Altimeter park={park} />}
     </MotionConfig>
   )

@@ -17,7 +17,7 @@ export function ParkSwitcher({ view, onChange }: Props) {
             aria-pressed={active}
             onClick={() => onChange(p.id)}
             className={`relative flex flex-1 flex-col items-center px-1 pt-1 pb-2.5 whitespace-nowrap sm:flex-none sm:px-3.5 ${
-              active ? 'text-white' : 'text-white/60 hover:text-white'
+              active ? 'text-ink' : 'text-ink-soft hover:text-ink'
             }`}
           >
             <span className="kicker hidden text-[10px] leading-none sm:block">{p.en}</span>

@@ -356,3 +356,35 @@
     animation: none;
   }
 }
+
+/* 首頁「天光時刻」滑桿：1.5px 細線軌道（已走過的段落深一點）＋小圓點 */
+.sp-range {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.sp-range::-webkit-slider-runnable-track {
+  height: 1.5px;
+  background: linear-gradient(to right, var(--color-ink) var(--p, 0%), var(--color-hair) var(--p, 0%));
+}
+.sp-range::-moz-range-track {
+  height: 1.5px;
+  background: linear-gradient(to right, var(--color-ink) var(--p, 0%), var(--color-hair) var(--p, 0%));
+}
+.sp-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4.75px;
+  border-radius: 9999px;
+  background: var(--bg-base);
+  border: 1.5px solid var(--color-ink);
+}
+.sp-range::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--bg-base);
+  border: 1.5px solid var(--color-ink);
+}
