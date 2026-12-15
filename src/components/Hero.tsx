@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Mountain } from 'lucide-react'
 import type { ForestWeather } from '../data/forestWeather'
+import { parkStationTemp, type StationTemps } from '../data/stations'
 import { elevationKicker } from '../data/derive'
 import type { Park } from '../data/sheipaData'
 import { EASE, fmtInt } from '../motion'
@@ -20,7 +21,7 @@ type Weather = { items: ForestWeather[]; fetchedAt: number | null; error: string
  * 主視覺（林業署網站的格狀色塊版面）：
  * 左 8 欄大照片、白字標題壓在照片上、右上角直排短句；右 4 欄三個資訊色塊（天氣、海拔、引言）。
  */
-export function Hero({ park, weather }: { park: Park; weather: Weather }) {
+export function Hero({ park, weather, temps }: { park: Park; weather: Weather; temps: StationTemps | null }) {
   const heroId = park.photos.hero
   return (
     <section aria-labelledby="hero-title" className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14">
@@ -71,7 +72,7 @@ export function Hero({ park, weather }: { park: Park; weather: Weather }) {
         <div className="rounded-tile bg-deep p-6 text-white lg:col-span-4">
           <p className="kicker text-white/75">Today · 今日天氣</p>
           <div className="mt-4">
-            <WeatherNote park={park} {...weather} onDark />
+            <WeatherNote park={park} {...weather} station={parkStationTemp(park.id, temps)} onDark />
           </div>
         </div>
 

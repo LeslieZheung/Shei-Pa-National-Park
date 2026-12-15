@@ -7,6 +7,7 @@ import { parseForestWeather, parseTemperature, weatherKind } from '../src/data/f
 import { ALL_PHOTOS, PHOTOS } from '../src/data/photos.ts'
 import { PARK_IDS, PARKS, RIDGE_POINT_COUNT, RIDGE_VIEWBOX, isParkId, lerpRidge, ridgePath } from '../src/data/sheipaData.ts'
 import { TREES } from '../src/data/forestryData.ts'
+import { STATIONS, parkStationTemp, parseStationTemps } from '../src/data/stations.ts'
 
 const root = new URL('../', import.meta.url)
 const css = readFileSync(new URL('src/index.css', root), 'utf8')
@@ -211,4 +212,28 @@ test('不用 text-base（--color-base 是底色，text-base 會把字變成底�
     const src = readFileSync(new URL(f, dir), 'utf8')
     assert.doesNotMatch(src, /\btext-base\b/, f)
   }
+})
+
+test('今日天氣的單一氣溫只用該區自己的測站；缺測、太舊、沒有資料都不顯示數字（不拿別站推算）', () => {
+  const now = Date.parse('2026-12-15T11:20:00+08:00')
+  const temps = parseStationTemps({
+    fetchedAt: '2026-12-15T03:16:35Z',
+    stations: [
+      { id: 'C0E940', tempC: 12.5, obsTime: '2026-12-15T11:00:00+08:00' },
+      { id: 'C0E960', tempC: 17.4, obsTime: '2026-12-15T07:00:00+08:00' },
+    ],
+  })
+  // 雪見有自己的測站資料
+  assert.equal(parkStationTemp('xuejian', temps, now)?.temp?.tempC, 12.5)
+  // 武陵測站缺測：不拿雪見的數字
+  const wl = parkStationTemp('wuling', temps, now)
+  assert.equal(wl?.station.id, 'A0F010')
+  assert.equal(wl?.temp, null)
+  // 觀霧的資料超過 3 小時：不算即時
+  assert.equal(parkStationTemp('guanwu', temps, now)?.temp, null)
+  // 沒有任何資料
+  assert.equal(parkStationTemp('guanwu', null, now)?.temp, null)
+  assert.equal(parkStationTemp('nowhere', temps, now), null)
+  // 每一區都有自己的測站
+  for (const p of PARKS) assert.ok(STATIONS.some((s) => s.park === p.id), p.id)
 })

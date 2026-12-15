@@ -93,7 +93,7 @@ export default function App() {
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
-        <Hero park={park} weather={weather} />
+        <Hero park={park} weather={weather} temps={temps} />
         <RidgeBand park={park} />
         <VerticalTransect park={park} temps={temps} />
         <LandscapeSection park={park} />

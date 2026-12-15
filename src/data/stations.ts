@@ -70,3 +70,18 @@ export function estimateTemp(elevation: number, temps: readonly StationTemp[]): 
   }
   return best && { tempC: Math.round(best.tempC * 10) / 10, from: best.from }
 }
+
+/** 實測超過這麼久就不算「即時」（測站停報時不要一直顯示舊數字） */
+export const STATION_STALE_MS = 3 * 60 * 60 * 1000
+
+/**
+ * 這一區自己測站的即時氣溫（使用者 2026/12/15：「單一氣溫 以該處氣象站為主」）。
+ * 沒有資料、缺測、太舊都回 station＋null，不拿別的測站推算。
+ */
+export function parkStationTemp(park: string, temps: StationTemps | null, now = Date.now()) {
+  const station = STATIONS.find((s) => s.park === park) ?? null
+  if (!station) return null
+  const t = temps?.stations.find((x) => x.id === station.id)
+  const fresh = t && now - Date.parse(t.obsTime) <= STATION_STALE_MS ? t : null
+  return { station, temp: fresh }
+}
