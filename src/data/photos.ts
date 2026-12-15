@@ -457,6 +457,16 @@ export const PHOTOS = {
     tint: '#2d391e',
     credit: spnp('https://www.spnp.gov.tw/ch/florafauna/mammals/531'),
   },
+  'sp-flying-squirrel': {
+    id: 'sp-flying-squirrel',
+    file: 'sp-flying-squirrel.jpg',
+    width: 1400,
+    height: 933,
+    alt: '夜裡在樹葉間吃東西的白面鼯鼠，白臉、赤褐色背',
+    place: null,
+    tint: '#3b381a',
+    credit: spnp('https://www.spnp.gov.tw/ch/florafauna/mammals/526'),
+  },
   'sp-bush-robin': {
     id: 'sp-bush-robin',
     file: 'sp-bush-robin.jpg',

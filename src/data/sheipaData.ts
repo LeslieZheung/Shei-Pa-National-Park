@@ -636,6 +636,11 @@ const HOTSPOTS = {
     { id: 'fur', x: 58, y: 44, part: '長毛', note: '體毛很長，底端黑褐色、末端白色，看起來灰白交雜。', source: { ...spnpPage('mammals/531', '底端黑褐色，末端變為白色') } },
     { id: 'tail', x: 84, y: 47, part: '尾巴', note: '身體和尾巴的毛都長而蓬鬆。', source: { ...TAIEOL(75540), quote: '身體的體毛與尾毛均長而膨鬆' } },
   ],
+  flyingSquirrel: [
+    { id: 'back', x: 70, y: 37, part: '背部', note: '頭與體背面赤褐色；尾巴深褐色、尖端黑色。', source: { ...spnpPage('mammals/526', '頭與體背面赤褐色') } },
+    { id: 'eye', x: 57, y: 51, part: '頭臉', note: '頭大、臉圓、眼睛大，吻部不突出；夜裡眼睛會反射燈光，很容易找到位置。', source: { ...spnpPage('mammals/526', '頭大、臉圓、眼大，吻不突出') } },
+    { id: 'belly', x: 66, y: 70, part: '白色臉腹', note: '臉部和腹部白色，是名字的由來。', source: { ...spnpPage('mammals/526', '臉部及腹部為白色') } },
+  ],
   cypress: [
     {
       id: 'bark',
@@ -1728,6 +1733,26 @@ const XUEJIAN: Park = {
         spnpPage('mammals/531', '棲息在森林近溪流處'),
         { ...TAIEOL(75540), quote: '主要分布於低至中海拔山區' },
         taicol('Urva urva formosana'),
+      ],
+    },
+    {
+      id: 'white-faced-flying-squirrel',
+      name: '白面鼯鼠',
+      scientificName: 'Petaurista lena',
+      synonyms: ['Petaurista alborufus lena'],
+      kind: '哺乳類',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: null, redListTw: null, note: 'TaiCOL 把臺灣族群列為特有種 Petaurista lena（非保育類）；IUCN 只評估 Petaurista alborufus（LC）' },
+      elevation: null,
+      ecology: '臺灣特有種，夜行性，白天在樹洞休息，傍晚才出來覓食，叫聲像尖銳清楚的口哨。雪霸處委託的雪見調查（2019）以自動相機拍到 12 張，報告認為雪見是白面鼯鼠的分布地區、但數量不多；2020～2021 年的監測中，牠是三種飛鼠裡拍到最多的。',
+      photo: 'sp-flying-squirrel',
+      hotspots: HOTSPOTS.flyingSquirrel,
+      sources: [
+        { ...XJ_MAMMALS_2019, quote: '自動相機共記錄12張有效照片，顯示雪見地區為白面鼯鼠分布地區，但數量應不多' },
+        { ...XJ_MAMMALS_2021, quote: '3種飛鼠中以白面鼯鼠有最高的拍攝數及OI值' },
+        spnpPage('mammals/526', '夜行性，白天休憩於樹洞中，傍晚始外出活動覓食'),
+        spnpPage('mammals/526', '其叫聲似口哨尖銳清晰可辨'),
+        taicol('Petaurista lena'),
       ],
     },
     {
