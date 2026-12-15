@@ -467,6 +467,16 @@ export const PHOTOS = {
     tint: '#3b381a',
     credit: spnp('https://www.spnp.gov.tw/ch/florafauna/mammals/526'),
   },
+  'sp-sonani': {
+    id: 'sp-sonani',
+    file: 'sp-sonani.jpg',
+    width: 1400,
+    height: 1050,
+    alt: '在石頭下泥地上捲著身體的楚南氏山椒魚，深褐色背上布滿黃褐色斑',
+    place: '品田山（武陵四秀）',
+    tint: '#856c50',
+    credit: spnp('https://www.spnp.gov.tw/ch/florafauna/amphibians/11'),
+  },
   'sp-bush-robin': {
     id: 'sp-bush-robin',
     file: 'sp-bush-robin.jpg',
