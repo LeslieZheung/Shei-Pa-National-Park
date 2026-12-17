@@ -10,6 +10,7 @@ import { CWA_OPEN_DATA, freshStation, type StationTemps } from '../data/stations
 import type { ViewId } from '../data/views'
 import { EASE, fmtInt, RISE } from '../motion'
 import { CirqueFormationSection } from './CirqueFormationSection'
+import { Expand } from './Expand'
 import { MoreSpecies } from './MoreSpecies'
 import { Photo, PhotoCredit } from './Photo'
 import { SectionTitle } from './SectionTitle'
@@ -444,8 +445,12 @@ function HutSection() {
         山名與標高照雪霸處各登山路線頁；山屋的床位、海拔照國家公園署「臺灣登山申請一站式服務網」。床位是固定的容量，不是即時剩餘名額。
       </SectionTitle>
 
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {ROUTES.map((r) => (
+      <Expand
+        items={ROUTES}
+        show={3}
+        unit="條路線"
+        className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        render={(r) => (
           <motion.li {...RISE} key={r.slug} className="flex flex-col rounded-tile border border-hair bg-surface p-5">
             <p className="mt-2 font-serif text-[1.15rem] font-semibold tracking-heading">{r.name}</p>
             <ul className="mt-3 flex flex-col gap-1.5">
@@ -461,8 +466,8 @@ function HutSection() {
               <Cite source={routeSource(r, r.peaks[0].quote)} className="text-ink-soft" />
             </div>
           </motion.li>
-        ))}
-      </ul>
+        )}
+      />
 
       <div className="mt-12 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
@@ -478,11 +483,7 @@ function HutSection() {
                 <th scope="col" className="pb-2 text-right font-normal">床位</th>
               </tr>
             </thead>
-            <tbody>
-              {huts.map((h) => (
-                <HutRow key={h.name} h={h} />
-              ))}
-            </tbody>
+            <Expand as="tbody" items={huts} show={6} unit="座山屋" render={(h) => <HutRow key={h.name} h={h} />} />
           </table>
           <p className="mt-3 text-[11px] leading-relaxed text-ink-soft">
             出處：
@@ -527,16 +528,20 @@ function CareSection() {
     <section aria-labelledby="care-title" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-10">
       <div className="rounded-tile bg-deep p-6 text-white sm:p-10">
         <SectionTitle kicker="Care · 脆弱的高山" title="上山之前" id="care-title" onDark />
-        <ul className="mt-8 grid gap-6 md:grid-cols-2">
-          {ALPINE_CARE.map((c: AlpineFact) => (
+        <Expand
+          items={ALPINE_CARE}
+          show={2}
+          onDark
+          className="mt-8 grid gap-6 md:grid-cols-2"
+          render={(c: AlpineFact) => (
             <li key={c.text} className="border-t border-white/15 pt-4 text-[14px] leading-[1.9] text-white/90">
               {c.text}
               <div className="mt-1">
                 <Cite source={c.source} className="text-white/65" />
               </div>
             </li>
-          ))}
-        </ul>
+          )}
+        />
       </div>
     </section>
   )

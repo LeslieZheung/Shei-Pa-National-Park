@@ -4,6 +4,7 @@ import type { AlpineFact } from '../data/alpineData'
 import { BLOOM, PEAKS, RESEARCH_TOPICS, SAFETY, SURVEYS, ZONES } from '../data/alpineMore'
 import { sourceLabel, type Source } from '../data/sheipaData'
 import { fmtInt, RISE } from '../motion'
+import { Expand } from './Expand'
 import { SectionTitle } from './SectionTitle'
 
 /* 高海拔區的新分頁（使用者 2026/12/17：照官網內容加深加廣）：山岳、登山安全、植群帶與花期、動物調查、保育研究。
@@ -25,18 +26,23 @@ function Cite({ source, className = 'text-ink-soft' }: { source: Source; classNa
   )
 }
 
-function Facts({ facts, onDark = false }: { facts: readonly AlpineFact[]; onDark?: boolean }) {
+/** show：手機先顯示幾則（其餘按「展開」）；桌機全部顯示 */
+export function Facts({ facts, onDark = false, show = 2 }: { facts: readonly AlpineFact[]; onDark?: boolean; show?: number }) {
   return (
-    <ul className="flex flex-col gap-3">
-      {facts.map((f) => (
+    <Expand
+      items={facts}
+      show={show}
+      onDark={onDark}
+      className="flex flex-col gap-3"
+      render={(f) => (
         <li key={f.text} className={`text-[13px] leading-[1.85] ${onDark ? 'text-white/85' : 'text-ink-soft'}`}>
           {f.text}
           <div className="mt-0.5">
             <Cite source={f.source} className={onDark ? 'text-white/60' : 'text-ink-soft'} />
           </div>
         </li>
-      ))}
-    </ul>
+      )}
+    />
   )
 }
 
@@ -70,8 +76,12 @@ export function PeaksPage() {
         <h2 id="peaks-cards-title" className="mt-6 text-[1.35rem]">
           各山介紹
         </h2>
-        <ul className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {sorted.map((p) => (
+        <Expand
+          items={sorted}
+          show={5}
+          unit="座山"
+          className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3"
+          render={(p) => (
             <motion.li {...RISE} key={p.name} className="flex flex-col rounded-tile border border-hair bg-surface p-5">
               <p className="kicker text-primary">{p.route}</p>
               <p className="mt-2 flex items-baseline justify-between gap-3">
@@ -79,11 +89,11 @@ export function PeaksPage() {
                 <span className="figure text-[1.1rem] text-ink">{fmtInt.format(p.elevation)} m</span>
               </p>
               <div className="mt-3">
-                <Facts facts={p.facts} />
+                <Facts facts={p.facts} show={1} />
               </div>
             </motion.li>
-          ))}
-        </ul>
+          )}
+        />
       </section>
     </>
   )
@@ -135,7 +145,7 @@ export function ZoneSection() {
               <div>
                 {z.plants.length > 0 && <p className="text-[13px] text-ink">{z.plants.join('、')}</p>}
                 <div className="mt-2">
-                  <Facts facts={z.facts} />
+                  <Facts facts={z.facts} show={1} />
                 </div>
               </div>
             </motion.li>
