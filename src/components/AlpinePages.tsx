@@ -1,11 +1,10 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import type { AlpineFact } from '../data/alpineData'
 import { useId, useState } from 'react'
 import { BLOOM, PEAKS, RESEARCH_TOPICS, SAFETY, SURVEYS, ZONES, type Peak } from '../data/alpineMore'
 import { sourceLabel, type Source } from '../data/sheipaData'
 import { EASE, fmtInt, RISE } from '../motion'
-import { smoothLine } from '../layers'
 import { Expand } from './Expand'
 import { Photo, PhotoCredit } from './Photo'
 import { SectionTitle } from './SectionTitle'
@@ -51,149 +50,6 @@ export function Facts({ facts, onDark = false, show = 2 }: { facts: readonly Alp
 
 const wrap = 'mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-10'
 
-/* ---------- 山岳：和雪山比高（使用者 2026/12/17：左邊各山高度，右邊側視圖，以雪山為基準，
-   點一座山＝只畫那座山和雪山兩座，跟首頁一樣的層巒漸層，一目了然） ----------
-   山形是示意（不是實際稜線），高度照標高：2,600 公尺為底。 */
-
-const CP_W = 800
-const CP_H = 440
-const CP_BASE = 2600
-const CP_TOP = 3886
-const CP_GROUND = 400
-const CP_SKY = 96
-
-const cpY = (m: number) => CP_GROUND - ((m - CP_BASE) / (CP_TOP - CP_BASE)) * (CP_GROUND - CP_SKY)
-
-/** 側視山形（像首頁的層巒）：主峰兩側帶肩稜與小起伏，每座山依序號有一點不同，不是對稱的三角形 */
-const RIDGE_X = [-1, -0.78, -0.58, -0.4, -0.24, -0.1, 0, 0.12, 0.28, 0.46, 0.66, 0.84, 1]
-const RIDGE_H = [0, 0.2, 0.42, 0.55, 0.72, 0.9, 1, 0.86, 0.74, 0.62, 0.4, 0.18, 0]
-function ridgeD(cx: number, top: number, half: number, seed = 0) {
-  const g = CP_GROUND + 40
-  const h = g - top
-  const pts = RIDGE_X.map((fx, i) => {
-    const wob = i === 0 || i === 6 || i === 12 ? 0 : Math.sin((i + 1) * 1.7 + seed * 2.3) * 0.06
-    const fh = Math.min(0.97, RIDGE_H[i] + (i === 6 ? 0 : wob))
-    return [Math.round(cx + fx * half), Math.round(g - h * (i === 6 ? 1 : fh))] as [number, number]
-  })
-  return `${smoothLine(pts)} L${cx + half} ${CP_H} L${cx - half} ${CP_H} Z`
-}
-
-function PeakCompare({ peaks }: { peaks: readonly Peak[] }) {
-  const gid = useId().replace(/:/g, '')
-  const reduce = useReducedMotion()
-  const [sel, setSel] = useState(peaks[0].name)
-  const [hover, setHover] = useState<string | null>(null)
-  const show = hover ?? sel
-  const p = peaks.find((x) => x.name === show) ?? peaks[0]
-  const snow = peaks[0]
-  // 全部疊在一起：高的在後、矮的在前，最高的放中間、往兩側錯開一點
-  const order: Peak[] = []
-  peaks.forEach((x, i) => (i % 2 === 0 ? order.push(x) : order.unshift(x)))
-  const span = 460
-  const cxOf = new Map(order.map((x, i) => [x.name, 380 - span / 2 + (i * span) / (order.length - 1)]))
-  const grid = [3000, 3200, 3400, 3600, 3800]
-  const t = { duration: reduce ? 0 : 0.6, ease: EASE }
-  const yP = cpY(p.elevation)
-  const cxP = cxOf.get(p.name) ?? 380
-  const diff = snow.elevation - p.elevation
-  return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:gap-10">
-      <ol className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1" aria-label="選一座山，在右邊的剖面圖標出來">
-        {peaks.map((x) => {
-          const on = x.name === show
-          return (
-            <li key={x.name}>
-              <button
-                type="button"
-                aria-pressed={x.name === sel}
-                onClick={() => setSel(x.name)}
-                onPointerEnter={() => setHover(x.name)}
-                onPointerLeave={() => setHover(null)}
-                onFocus={() => setHover(x.name)}
-                onBlur={() => setHover(null)}
-                className={`flex w-full items-baseline justify-between gap-3 border-b border-hair py-2 text-left text-[13px] transition-colors duration-300 ${on ? 'text-primary' : 'text-ink hover:text-primary'}`}
-              >
-                <span className="flex items-center gap-2 font-serif font-semibold tracking-heading">
-                  <span aria-hidden="true" className={`inline-block size-1.5 rounded-full transition-colors duration-300 ${on ? 'bg-accent' : 'bg-transparent'}`} />
-                  {x.name}
-                </span>
-                <span className="figure text-ink-soft">{fmtInt.format(x.elevation)} m</span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-      <figure className="lg:sticky lg:top-32 lg:col-span-8 lg:self-start">
-        <svg viewBox={`0 0 ${CP_W} ${CP_H}`} className="block h-auto w-full" role="img" aria-label={`${p.name} ${p.elevation} 公尺${diff > 0 ? `，比${snow.name}低 ${diff} 公尺` : '，雪霸國家公園最高峰'}`}>
-          <defs>
-            <linearGradient id={`${gid}-m`} gradientUnits="userSpaceOnUse" x1="0" y1={CP_SKY} x2="0" y2={CP_H}>
-              <stop offset="0" stopColor="#9CB4C2" stopOpacity="0.5" />
-              <stop offset="0.55" stopColor="#6A8A92" stopOpacity="0.16" />
-              <stop offset="1" stopColor="var(--bg-base)" stopOpacity="1" />
-            </linearGradient>
-            <linearGradient id={`${gid}-on`} gradientUnits="userSpaceOnUse" x1="0" y1={CP_SKY} x2="0" y2={CP_H}>
-              <stop offset="0" style={{ stopColor: 'var(--color-accent)' }} stopOpacity="0.85" />
-              <stop offset="0.55" style={{ stopColor: 'var(--color-accent)' }} stopOpacity="0.28" />
-              <stop offset="1" stopColor="var(--bg-base)" stopOpacity="1" />
-            </linearGradient>
-            <filter id={`${gid}-fog`} x="-20%" y="-80%" width="140%" height="260%">
-              <feGaussianBlur stdDeviation="18" />
-            </filter>
-          </defs>
-
-          {/* 海拔橫線（在山的後面：山會蓋過去） */}
-          {grid.map((m) => (
-            <g key={m} aria-hidden="true">
-              <line x1="64" x2={CP_W} y1={cpY(m)} y2={cpY(m)} stroke="var(--color-ink)" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
-              <text x="56" y={cpY(m) + 4} textAnchor="end" className="figure fill-ink-soft" fontSize="12">
-                {fmtInt.format(m)}
-              </text>
-            </g>
-          ))}
-
-          {/* 全部的山：高的在後 */}
-          {peaks.map((x) => {
-            const cx = cxOf.get(x.name) ?? 380
-            const on = x.name === show
-            return (
-              <motion.g
-                key={x.name}
-                initial={false}
-                animate={{ opacity: on ? 0 : 1 }}
-                transition={t}
-                aria-hidden="true"
-              >
-                <path d={ridgeD(cx, cpY(x.elevation), 300, peaks.indexOf(x))} fill={`url(#${gid}-m)`} />
-                <path d={ridgeD(cx, cpY(x.elevation), 300, peaks.indexOf(x))} fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-              </motion.g>
-            )
-          })}
-
-          <ellipse cx="400" cy={CP_GROUND - 6} rx="430" ry="22" fill="var(--bg-base)" opacity="0.6" filter={`url(#${gid}-fog)`} />
-
-          {/* 選的山：浮到最前面、往上浮一點 */}
-          <motion.g key={p.name} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: -6 }} transition={{ duration: reduce ? 0 : 0.7, ease: EASE }}>
-            <path d={ridgeD(cxP, yP, 300, peaks.indexOf(p))} fill={`url(#${gid}-on)`} />
-            <path d={ridgeD(cxP, yP, 300, peaks.indexOf(p))} fill="none" stroke="#ffffff" strokeOpacity="0.95" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-            <line x1="64" x2={cxP} y1={yP} y2={yP} stroke="var(--color-accent)" strokeOpacity="0.8" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-            <circle cx={cxP} cy={yP} r="4" fill="var(--color-accent)" />
-            <text x={cxP + 12} y={yP - 10} className="fill-ink font-serif" fontSize="16" fontWeight="600">
-              {p.name}
-              <tspan className="figure fill-ink-soft" fontSize="13" fontWeight="400" dx="8">
-                {fmtInt.format(p.elevation)} m
-              </tspan>
-            </text>
-          </motion.g>
-        </svg>
-        <figcaption className="mt-2 text-[12px] leading-[1.8] text-ink-soft">
-          {diff > 0 ? `${p.name}比${snow.name}低 ${fmtInt.format(diff)} 公尺。` : `${snow.name}是雪霸國家公園的最高峰。`}
-          山形是示意，高度照標高畫（2,600 公尺為底），左右排列不是實際方位。
-        </figcaption>
-      </figure>
-    </div>
-  )
-}
-
 /** 山的照片：預設收起，點「看照片」才展開（沒有照片的山不顯示按鈕） */
 function PeakPhoto({ p }: { p: Peak }) {
   const [open, setOpen] = useState(false)
@@ -219,14 +75,8 @@ export function PeaksPage() {
   const sorted = [...PEAKS].sort((a, b) => b.elevation - a.elevation)
   return (
     <>
-      <section aria-labelledby="peaks-bars-title" className={wrap}>
-        <SectionTitle kicker="Skyline" title="群峰高度" id="peaks-bars-title">
-          點或滑過左邊的山名，右邊的剖面圖會把那座山浮出來。標高照雪霸處各登山路線頁、地質景觀頁的原文。
-        </SectionTitle>
-        <PeakCompare peaks={sorted} />
-      </section>
       <section aria-labelledby="peaks-cards-title" className={wrap}>
-        <h2 id="peaks-cards-title" className="mt-6 text-[1.35rem]">
+        <h2 id="peaks-cards-title" className="text-[1.35rem]">
           各山介紹
         </h2>
         <Expand
