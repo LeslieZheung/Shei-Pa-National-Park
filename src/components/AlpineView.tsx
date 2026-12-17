@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useIsMobile } from '../useIsMobile'
 import { ALPINE, ALPINE_CARE, ALPINE_STATIONS, CIRQUES, CLIMATE, HUT_SOURCE_URL, HUTS, PENDING_MOSS, ROUTES, routeSource, type AlpineFact, type Hut } from '../data/alpineData'
-import { sourceLabel, type Source, type Species } from '../data/sheipaData'
+import { type Species } from '../data/sheipaData'
 import { ALPINE_AREA, type SpeciesArea } from '../data/speciesIndex'
 import { ALPINE_PLANT_KINDS, ALPINE_SPECIES, alpinePageOf } from '../data/alpineSpecies'
 import { ALPINE_PAGES, type AlpinePage } from '../data/routes'
@@ -13,26 +13,12 @@ import type { ViewId } from '../data/views'
 import { EASE, fmtInt, RISE } from '../motion'
 import { CirqueFormationSection } from './CirqueFormationSection'
 import { Expand } from './Expand'
+import { SourceList } from './SourceList'
 import { MoreSpecies } from './MoreSpecies'
 import { Photo, PhotoCredit } from './Photo'
 import { SectionTitle } from './SectionTitle'
 import { SpeciesSection } from './SpeciesSection'
 
-function Cite({ source, className = '' }: { source: Source; className?: string }) {
-  return (
-    <a
-      href={source.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={source.quote ? `原文：「${source.quote}」` : undefined}
-      className={`inline-flex items-center gap-0.5 text-[11px] underline decoration-current/25 underline-offset-2 hover:decoration-current ${className}`}
-    >
-      {sourceLabel(source)}
-      <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3" />
-      <span className="sr-only">（另開新視窗）</span>
-    </a>
-  )
-}
 
 /**
  * 高海拔區（使用者 2026/12/17：高山切成很多分頁）：網址 #/alpine/<分頁>，分頁清單在 routes.ts。
@@ -225,7 +211,7 @@ function AlpineHero() {
         <div className="rounded-tile bg-deep p-6 text-white xl:col-span-4">
           <p className="kicker text-white/75">Cirque · 臺灣最深的冰斗</p>
           <p className="mt-4 text-[15px] leading-[1.95] text-white/90">{ALPINE.intro.text}</p>
-          <Cite source={ALPINE.intro.source} className="mt-3 text-white/70" />
+          <SourceList sources={[ALPINE.intro.source]} onDark className="mt-3" />
         </div>
         <div className="flex flex-col rounded-tile border border-hair bg-surface p-6 xl:col-span-4">
           <p className="kicker text-primary">Summit · 雪山主峰</p>
@@ -233,9 +219,8 @@ function AlpineHero() {
             <span className="figure text-[2.5rem] font-medium text-ink">{fmtInt.format(ALPINE.summit.value)}</span>
             <span className="ml-1 text-sm text-ink-soft">公尺</span>
           </p>
-          <Cite source={ALPINE.summit.source} className="mt-1 text-ink-soft" />
           <p className="mt-4 text-[14px] leading-[1.95] text-ink-soft">{ALPINE.protect.text}</p>
-          <Cite source={ALPINE.protect.source} className="mt-2 text-ink-soft" />
+          <SourceList sources={[ALPINE.summit.source, ALPINE.protect.source]} className="mt-3" />
         </div>
       </div>
       <PhotoCredit id="alpine-summit-snow" className="mt-3" />
@@ -327,11 +312,11 @@ function WeatherSection({ temps }: { temps: StationTemps | null }) {
               <span className="figure text-[2rem] font-medium text-ink">{c.value}</span>
               <span className="ml-1 text-sm text-ink-soft">{c.unit}</span>
               <p className="mt-2 text-[13px] leading-[1.85] text-ink-soft">{c.fact.text}</p>
-              <Cite source={c.fact.source} className="mt-2 text-ink-soft" />
             </dd>
           </motion.div>
         ))}
       </dl>
+      <SourceList sources={CLIMATE.map((c) => c.fact.source)} className="mt-3" />
     </section>
   )
 }
@@ -353,7 +338,7 @@ function CirqueCards() {
               <p className="mt-2 font-serif text-[1.2rem] font-semibold tracking-heading">{c.name}</p>
               <p className="mt-2 text-[13px] leading-[1.85] text-ink-soft">{c.text}</p>
               <div className="mt-auto pt-3">
-                <Cite source={c.source} className="text-ink-soft" />
+                <SourceList sources={[c.source]} />
               </div>
               {c.photo && <PhotoCredit id={c.photo} className="mt-2" />}
             </div>
@@ -397,8 +382,7 @@ function HutCard({ h, onClose, style, sheet }: { h: Hut; onClose: () => void; st
         {h.built && <p className="mt-2 text-[12px] leading-[1.8] text-ink-soft">{h.built.text}</p>}
         {h.notice && <p className="mt-2 text-[12px] leading-[1.8] text-ink-soft">{h.notice}</p>}
         <div className="mt-3 flex flex-col gap-1">
-          <Cite source={{ url: HUT_SOURCE_URL, quote: h.quote }} className="text-ink-soft" />
-          {h.built && <Cite source={h.built.source} className="text-ink-soft" />}
+          <SourceList sources={[{ url: HUT_SOURCE_URL, quote: h.quote }, ...(h.built ? [h.built.source] : [])]} />
           {h.photo && <PhotoCredit id={h.photo} />}
         </div>
       </div>
@@ -573,7 +557,7 @@ function HutSection() {
             </ul>
             {r.huts.length > 0 && <p className="mt-3 text-[12px] leading-[1.8] text-ink-soft">沿線山屋（依位置推定）：{r.huts.join('、')}</p>}
             <div className="mt-auto pt-3">
-              <Cite source={routeSource(r, r.peaks[0].quote)} className="text-ink-soft" />
+              <SourceList sources={[routeSource(r, r.peaks[0].quote)]} />
             </div>
           </motion.li>
         )}
@@ -646,12 +630,10 @@ function CareSection() {
           render={(c: AlpineFact) => (
             <li key={c.text} className="border-t border-white/15 pt-4 text-[14px] leading-[1.9] text-white/90">
               {c.text}
-              <div className="mt-1">
-                <Cite source={c.source} className="text-white/65" />
-              </div>
             </li>
           )}
         />
+        <SourceList sources={ALPINE_CARE.map((c) => c.source)} onDark className="mt-4" />
       </div>
     </section>
   )

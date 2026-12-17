@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { topicsOf, type TopicPage } from '../data/parkPages'
-import { PARK_BY_ID, sourceLabel, type ParkId, type Source } from '../data/sheipaData'
+import { PARK_BY_ID, type ParkId } from '../data/sheipaData'
 import { fmtInt, RISE } from '../motion'
 import { Facts } from './AlpinePages'
 import { Photo, PhotoCredit } from './Photo'
@@ -12,21 +12,6 @@ import { SectionTitle } from './SectionTitle'
 
 const wrap = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-10'
 
-function Cite({ source }: { source: Source }) {
-  return (
-    <a
-      href={source.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={source.quote ? `原文：「${source.quote}」` : undefined}
-      className="inline-flex items-center gap-0.5 text-[11px] text-ink-soft underline decoration-current/25 underline-offset-2 hover:decoration-current"
-    >
-      {sourceLabel(source)}
-      <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3" />
-      <span className="sr-only">（另開新視窗）</span>
-    </a>
-  )
-}
 
 /** 純數字加千分位；年份（單位「年」）不加 */
 function bigNumber(v: string, unit: string) {
@@ -63,9 +48,6 @@ export function TopicView({ view, page, onPage }: { view: ParkId; page: string; 
                 </p>
                 <p className="mt-2 text-[13px] leading-[1.7] text-ink">{s.label}</p>
                 {s.year && <p className="mt-0.5 text-[11px] text-ink-soft">{s.year}</p>}
-                <div className="mt-auto pt-3">
-                  <Cite source={s.source} />
-                </div>
               </motion.li>
             ))}
           </ul>
@@ -89,7 +71,7 @@ export function TopicView({ view, page, onPage }: { view: ParkId; page: string; 
               {t.name}的故事
             </h2>
             <div className="mt-5">
-              <Facts facts={t.facts} show={6} />
+              <Facts facts={t.facts} show={6} more={t.stats.map((s) => s.source)} />
             </div>
           </div>
         </div>

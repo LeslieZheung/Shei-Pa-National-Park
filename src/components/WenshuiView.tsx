@@ -1,9 +1,8 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { sourceLabel } from '../data/sheipaData'
 import type { ViewId } from '../data/views'
-import { RESEARCH, researchJump, WENSHUI, WHERE_NAME, type Fact } from '../data/wenshuiData'
+import { RESEARCH, researchJump, WENSHUI, WHERE_NAME } from '../data/wenshuiData'
 import { EASE, RISE } from '../motion'
 import { Photo, PhotoCredit } from './Photo'
 import { NavLinks } from './NavLinks'
@@ -11,23 +10,9 @@ import { SectionTitle } from './SectionTitle'
 import { SpeciesSection } from './SpeciesSection'
 import { WENSHUI_AREA } from '../data/speciesIndex'
 import { MoreSpecies } from './MoreSpecies'
+import { SourceList } from './SourceList'
 
 /** 出處小連結：滑過看原文 */
-function Cite({ fact, className = '' }: { fact: Fact; className?: string }) {
-  return (
-    <a
-      href={fact.source.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`原文：「${fact.source.quote}」`}
-      className={`inline-flex items-center gap-0.5 text-[11px] underline decoration-current/25 underline-offset-2 hover:decoration-current ${className}`}
-    >
-      {sourceLabel(fact.source)}
-      <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3" />
-      <span className="sr-only">（另開新視窗）</span>
-    </a>
-  )
-}
 
 /**
  * 汶水（雪霸國家公園管理處）：主視覺 → 園區數字 → 保育研究光桌 → 原生植物園區 → 園區物種。
@@ -97,13 +82,12 @@ function WenshuiHero() {
         <div className="rounded-tile bg-deep p-6 text-white xl:col-span-4">
           <p className="kicker text-white/75">Gateway · 旅程起點</p>
           <p className="mt-4 text-[15px] leading-[1.95] text-white/90">{WENSHUI.outside.text}</p>
-          <Cite fact={WENSHUI.outside} className="mt-3 text-white/70" />
+          <SourceList sources={[WENSHUI.outside.source]} onDark className="mt-3" />
         </div>
         <div className="flex flex-col rounded-tile border border-hair bg-surface p-6 xl:col-span-4">
           <p className="kicker text-primary">Place · 位置</p>
           <p className="mt-3 font-serif text-[1.2rem] font-semibold tracking-heading">{WENSHUI.place}</p>
           <p className="mt-3 text-[14px] leading-[1.95] text-ink-soft">{WENSHUI.intro.text}</p>
-          <Cite fact={WENSHUI.intro} className="mt-3 text-ink-soft" />
           <div className="mt-4">
             <NavLinks view="wenshui" />
           </div>
@@ -112,9 +96,9 @@ function WenshuiHero() {
               <p>
                 海拔：汶水遊客中心標高約 <span className="figure">{WENSHUI.elevation.value}</span> 公尺
               </p>
-              <Cite fact={{ text: '', source: WENSHUI.elevation.source }} className="mt-1 text-ink-soft" />
             </div>
           )}
+          <SourceList sources={[WENSHUI.intro.source, ...(WENSHUI.elevation ? [WENSHUI.elevation.source] : [])]} className="mt-3" />
         </div>
       </div>
       <PhotoCredit id="wenshui-visitor-center" className="mt-3" />
@@ -135,11 +119,11 @@ function FactStrip() {
               <span className="figure text-[2rem] font-medium text-ink">{f.value}</span>
               {f.unit && <span className="ml-1 text-sm text-ink-soft">{f.unit}</span>}
               <p className="mt-2 text-[13px] leading-[1.85] text-ink-soft">{f.fact.text}</p>
-              <Cite fact={f.fact} className="mt-2 text-ink-soft" />
             </dd>
           </motion.div>
         ))}
       </dl>
+      <SourceList sources={WENSHUI.facts.map((f) => f.fact.source)} className="mt-3" />
     </section>
   )
 }
@@ -205,15 +189,12 @@ function ResearchTable({ onGo, onSpecies }: { onGo: (id: ViewId) => void; onSpec
                   <div key={m.label}>
                     <dt className="text-[12px] text-ink-soft">{m.label}</dt>
                     <dd className="figure mt-1 text-[1.6rem] leading-tight font-medium text-ink">{m.value}</dd>
-                    <dd className="mt-1">
-                      <Cite fact={m.fact} className="text-ink-soft" />
-                    </dd>
                   </div>
                 ))}
               </dl>
 
               <p className="mt-6 max-w-2xl text-[14px] leading-[1.95] text-ink-soft">{r.summary.text}</p>
-              <Cite fact={r.summary} className="mt-2 text-ink-soft" />
+              <SourceList sources={[r.summary.source, ...r.metrics.map((m) => m.fact.source)]} className="mt-3" />
 
               {jump && r.where !== 'wenshui' && (
                 <button
@@ -241,7 +222,6 @@ function GardenSection() {
     <section id="garden" aria-labelledby="ws-garden-title" className="mx-auto max-w-7xl scroll-mt-32 px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
       <SectionTitle kicker="Wenshui · Native Garden · 02" title="原生植物園區" id="ws-garden-title">
         {g.lead.text}
-        <Cite fact={g.lead} className="ml-2 align-baseline text-ink-soft" />
       </SectionTitle>
       <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:gap-10">
         <motion.div {...RISE} className="lg:col-span-7">
@@ -258,10 +238,12 @@ function GardenSection() {
                 <p className="kicker text-ink-soft">{st.when}</p>
                 <h3 className="mt-1 text-[1.1rem]">{st.title}</h3>
                 <p className="mt-2 text-[14px] leading-[1.9] text-ink-soft">{st.fact.text}</p>
-                <Cite fact={st.fact} className="mt-1.5 text-ink-soft" />
               </div>
             </motion.li>
           ))}
+          <li className="list-none pt-3">
+            <SourceList sources={[g.lead.source, ...g.steps.map((st) => st.fact.source)]} />
+          </li>
         </ol>
       </div>
     </section>

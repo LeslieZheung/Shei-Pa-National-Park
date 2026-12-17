@@ -1,50 +1,36 @@
 import { motion } from 'framer-motion'
-import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { AlpineFact } from '../data/alpineData'
+import type { Source } from '../data/sheipaData'
 import { useId, useState } from 'react'
 import { BLOOM, GEOLOGY, PEAKS, SAFETY, SURVEYS, WATER, ZONES, type FactGroup, type Peak } from '../data/alpineMore'
-import { sourceLabel, type Source } from '../data/sheipaData'
 import { EASE, fmtInt, RISE } from '../motion'
 import { Expand } from './Expand'
+import { SourceList } from './SourceList'
 import { Photo, PhotoCredit } from './Photo'
 import { SectionTitle } from './SectionTitle'
 
 /* 高海拔區的新分頁（使用者 2026/12/17：照官網內容加深加廣）：山岳、登山安全、植群帶與花期、動物調查、保育研究。
    資料在 alpineMore.ts，每一句都有官方出處與原文。 */
 
-function Cite({ source, className = 'text-ink-soft' }: { source: Source; className?: string }) {
-  return (
-    <a
-      href={source.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={source.quote ? `原文：「${source.quote}」` : undefined}
-      className={`inline-flex items-center gap-0.5 text-[11px] underline decoration-current/25 underline-offset-2 hover:decoration-current ${className}`}
-    >
-      {sourceLabel(source)}
-      <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3" />
-      <span className="sr-only">（另開新視窗）</span>
-    </a>
-  )
-}
 
 /** show：手機先顯示幾則（其餘按「展開」）；桌機全部顯示 */
-export function Facts({ facts, onDark = false, show = 2 }: { facts: readonly AlpineFact[]; onDark?: boolean; show?: number }) {
+export function Facts({ facts, onDark = false, show = 2, more = [] }: { facts: readonly AlpineFact[]; onDark?: boolean; show?: number; more?: readonly Source[] }) {
   return (
-    <Expand
-      items={facts}
-      show={show}
-      onDark={onDark}
-      className="flex flex-col gap-3"
-      render={(f) => (
-        <li key={f.text} className={`text-[13px] leading-[1.85] ${onDark ? 'text-white/85' : 'text-ink-soft'}`}>
-          {f.text}
-          <div className="mt-0.5">
-            <Cite source={f.source} className={onDark ? 'text-white/60' : 'text-ink-soft'} />
-          </div>
-        </li>
-      )}
-    />
+    <>
+      <Expand
+        items={facts}
+        show={show}
+        onDark={onDark}
+        className="flex flex-col gap-3"
+        render={(f) => (
+          <li key={f.text} className={`text-[13px] leading-[1.85] ${onDark ? 'text-white/85' : 'text-ink-soft'}`}>
+            {f.text}
+          </li>
+        )}
+      />
+      <SourceList sources={[...facts.map((f) => f.source), ...more]} onDark={onDark} className="mt-3" />
+    </>
   )
 }
 
@@ -188,9 +174,6 @@ export function ZoneSection() {
                     <th scope="row" className="py-2 pr-2 text-left font-serif font-semibold tracking-heading">
                       {b.name}
                       <div className="font-sans text-[11px] font-normal tracking-normal text-ink-soft">{b.label}</div>
-                      <div className="font-sans font-normal">
-                        <Cite source={b.source} />
-                      </div>
                     </th>
                     {MONTHS.map((m, i) => (
                       <td key={m} className="px-0.5 py-2">
@@ -203,6 +186,7 @@ export function ZoneSection() {
               </tbody>
             </table>
           </div>
+          <SourceList sources={BLOOM.map((b) => b.source)} className="mt-3" />
         </section>
       )}
     </>

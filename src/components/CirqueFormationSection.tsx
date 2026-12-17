@@ -1,9 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
 import { useId, useState } from 'react'
-import { CIRQUE_DEBATE, CIRQUE_STAGES, type AlpineFact } from '../data/alpineData'
+import { CIRQUE_DEBATE, CIRQUE_STAGES } from '../data/alpineData'
 import { CQ_FONT, CQ_H, CQ_LABELS, CQ_LEADER, CQ_W, FAR, FOG, labelBox, layerPath, MEDIUM, ROCK, type Stage3 } from '../data/cirqueShapes'
-import { sourceLabel } from '../data/sheipaData'
+import { SourceList } from './SourceList'
 import { EASE } from '../motion'
 import { SectionTitle } from './SectionTitle'
 
@@ -32,21 +31,6 @@ const SUMMARY = [
   '有些圈谷的岩盆積水成冰斗湖（如雪山西側的翠池）；谷底長出玉山杜鵑、玉山圓柏灌叢與草本植物。',
 ] as const
 
-function Cite({ fact, onDark = false }: { fact: AlpineFact; onDark?: boolean }) {
-  return (
-    <a
-      href={fact.source.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`原文：「${fact.source.quote}」`}
-      className={`inline-flex items-center gap-0.5 text-[11px] underline decoration-current/25 underline-offset-2 hover:decoration-current ${onDark ? 'text-white/65' : 'text-ink-soft'}`}
-    >
-      {sourceLabel(fact.source)}
-      <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3" />
-      <span className="sr-only">（另開新視窗）</span>
-    </a>
-  )
-}
 
 /** 一層剪影：漸層填色＋頂緣微光細線（白色 1px 微光＋同色低透明 0.75px，使用者 2026/12/17：線條太硬要淡化） */
 function Layer({ id, shapes, i, top, bottom, topOpacity, stroke, t }: { id: string; shapes: Stage3; i: number; top: string; bottom: string; topOpacity: number; stroke: number; t: object }) {
@@ -176,12 +160,10 @@ export function CirqueFormationSection() {
                   {stage.points.map((p) => (
                     <li key={p.text} className="text-[13px] leading-[1.85] text-ink-soft">
                       {p.text}
-                      <div className="mt-0.5">
-                        <Cite fact={p} />
-                      </div>
                     </li>
                   ))}
                 </ol>
+                <SourceList sources={stage.points.map((p) => p.source)} className="mt-3" />
               </details>
             </motion.div>
           </AnimatePresence>
@@ -194,9 +176,7 @@ export function CirqueFormationSection() {
         {CIRQUE_DEBATE.map((f) => (
           <div key={f.text} className="text-[13px] leading-[1.85] text-ink-soft">
             {f.text}
-            <div className="mt-0.5">
-              <Cite fact={f} />
-            </div>
+            <SourceList sources={[f.source]} className="mt-0.5" />
           </div>
         ))}
       </div>
