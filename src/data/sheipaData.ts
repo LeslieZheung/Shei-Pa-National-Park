@@ -92,7 +92,7 @@ export type Species = {
   scientificName: string
   /** 同義名、官網寫法不同時列在這裡 */
   synonyms?: readonly string[]
-  kind: '魚類' | '鳥類' | '兩生類' | '爬行類' | '昆蟲' | '植物' | '哺乳類'
+  kind: '魚類' | '鳥類' | '兩生類' | '爬行類' | '昆蟲' | '植物' | '哺乳類' | '地衣'
   status: ConservationStatus
   /** 棲息海拔（公尺）；官方沒有就留 null */
   elevation: { min: number | null; max: number | null; note?: string } | null
@@ -188,6 +188,12 @@ const GRADING =
 const GUANWU_LEAFLET =
   'https://recreation.forest.gov.tw/Files/Forest/RA/DM/0200004/觀霧_解說摺頁_1216 定稿-1.pdf'
 const GF = 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0200004'
+const SPNP_NEWS = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/'
+/** 雪霸生態專欄〈觀霧地區鳥類巢箱監測概況〉 */
+const GW_NESTBOX = 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1719'
+/** 雪霸處新聞〈齊心守護 淺談觀霧-外來種植物的衝擊與對策〉（2021） */
+const GW_ALIEN = `${SPNP_NEWS}2512`
+const GW_ILEX = 'https://www.spnp.gov.tw/ch/florafauna/plant-resources/412'
 /** 觀霧國家森林遊樂區官方臉書粉專（林業及自然保育署新竹分署經營）〈觀霧賞鳥〉，2025/12/08 */
 export const GUANWU_FB_BIRDS = 'https://www.facebook.com/story.php?story_fbid=1155788530065679&id=100069036270782'
 /** 雪霸國家公園官方臉書粉專〈臺灣第二大的貓頭鷹－褐林鴞〉，2023/08/04（使用者 2026/12/15 提供） */
@@ -1432,6 +1438,208 @@ const GUANWU: Park = {
         { url: 'https://www.spnp.gov.tw/ch/florafauna/plant-resources/418', quote: '成熟的果實一觸即裂' },
         { url: 'https://tai2.ntu.edu.tw/species/429%20001%2002%200', quote: 'altitudes of 2,000–2,100 m', note: '臺灣大學植物標本館（臺灣植物誌）' },
         taicol('Impatiens devolii'),
+      ],
+    },
+    /* ---- 2026/12/17 使用者給的觀霧名單補進來（在觀霧出現都要有雪霸處或林業署的原文） ---- */
+    {
+      id: 'eurasian-nuthatch',
+      name: '茶腹鳾',
+      scientificName: 'Sitta europaea',
+      kind: '鳥類',
+      status: { taiwan: null, iucn: 'LC', redListTw: 'NNT' },
+      elevation: { min: 1500, max: null, note: '全島海拔 1,500 公尺以上的中高海拔山區森林（TaiEOL）' },
+      ecology: '林業署描寫觀霧的清晨：茶腹鳾倒吊的身影螺旋繞行樹幹間覓食。牠能在樹幹上垂直往上、往下走，沿著樹幹螺旋由下往上找蟲，到樹頂再飛到下一棵；偏好多大樹的老熟天然林。',
+      photo: 'sp-nuthatch',
+      hotspots: [
+        { id: 'eyeline', x: 36, y: 44, part: '過眼線', note: '頭部有黑色過眼線，一路延伸到頸側。', source: { ...TAIEOL(75216), quote: '頭部有黑色過眼線，延伸至頸側' } },
+        { id: 'bill', x: 30, y: 46, part: '喙', note: '喙尖細、黑色，下喙基部黃白色。', source: { ...TAIEOL(75216), quote: '喙尖細、黑色，下喙基部黃白色' } },
+        { id: 'belly', x: 45, y: 50, part: '腹面', note: '腹面淡黃褐色，脇部和尾下覆羽栗褐色。', source: { ...TAIEOL(75216), quote: '腹面淡黃褐色，脇及尾下覆羽栗褐色' } },
+      ],
+      sources: [
+        { url: GF, quote: '茶腹鳾倒吊的身影螺旋繞行樹幹間覓食' },
+        { ...TAIEOL(75216), quote: '具有垂直向上及向下行走的能力' },
+        { ...TAIEOL(75216), quote: '喜愛多大樹的老熟天然林' },
+        { ...TAIEOL(75216), quote: '台灣分布於全島海拔 1,500m 以上的中高海拔山區森林' },
+        taicol('Sitta europaea'),
+      ],
+    },
+    {
+      id: 'yellow-tit-guanwu',
+      name: '黃山雀',
+      scientificName: 'Machlolophus holsti',
+      synonyms: ['Parus holsti'],
+      kind: '鳥類',
+      endemic: '特有種',
+      status: { taiwan: '二級', iucn: 'LC', redListTw: null },
+      elevation: { min: 1000, max: 2500, note: '主要在 1,000～2,500 公尺，最低記錄 700 公尺（TaiEOL）' },
+      ecology: '雪霸處把黃山雀列為觀霧較特殊或常見的鳥類之一。臺灣特有種，在大樹的樹洞裡築巢繁殖。',
+      photo: 'sp-yellow-tit',
+      hotspots: HOTSPOTS.yellowTit,
+      pairedWith: { id: 'yellow-tit', note: '雪見也有黃山雀：雪霸處的鳥類鳴聲調查記載雪見全區都有。' },
+      sources: [
+        { url: G, quote: '黃山雀、青背山雀、煤山雀' },
+        { ...TAIEOL(73287), quote: '主要在海拔高度 1,000 至 2,500m 的範圍內' },
+        { ...TAIEOL(73287), quote: '在大樹的洞中築巢繁殖' },
+        taicol('Machlolophus holsti'),
+      ],
+    },
+    {
+      id: 'usnea',
+      name: '松蘿',
+      scientificName: 'Usnea spp.',
+      kind: '地衣',
+      status: { taiwan: null, iucn: null, redListTw: null, note: '松蘿是一群地衣（松蘿屬），原文沒有寫到種；不適用保育等級' },
+      elevation: null,
+      ecology: '雪霸處在觀霧掛鳥類巢箱做監測時發現，青背山雀主要用松蘿這種地衣當巢材，再用棉絮類的東西鋪在裡面；同樣住巢箱的棕面鶯則用樹葉、竹葉。',
+      photo: 'sp-usnea',
+      hotspots: [
+        { id: 'hanging', x: 52, y: 56, part: '垂掛的松蘿', note: '松蘿是地衣，絲狀的植物體一叢叢垂掛在枝條上；青背山雀拿它來築巢。', source: { url: GW_NESTBOX, quote: '青背山雀主要以松蘿這種地衣做為主要巢材' } },
+      ],
+      sources: [
+        { url: GW_NESTBOX, quote: '青背山雀主要以松蘿這種地衣做為主要巢材', note: '雪霸生態專欄〈觀霧地區鳥類巢箱監測概況〉' },
+        { url: GW_NESTBOX, quote: '並以棉絮類物質做為內襯' },
+        taicol('Usnea'),
+      ],
+    },
+    {
+      id: 'plagiogyria-euphlebia',
+      name: '華中瘤足蕨',
+      scientificName: 'Plagiogyria euphlebia',
+      kind: '植物',
+      status: { taiwan: null, iucn: null, redListTw: 'NLC', note: '植物不適用野生動物保育等級' },
+      elevation: { min: null, max: null, note: '臺灣見於中海拔地區（TaiEOL）' },
+      ecology: '雪霸處寫觀霧是典型的雲霧森林，終年濕潤、霧氣豐沛，除了檜木林也有豐富的蕨類，舉的例子就是臺灣瘤足蕨、華中瘤足蕨和稀子蕨。華中瘤足蕨的葉背和葉面同色，可以和葉背白色的臺灣瘤足蕨分開。',
+      photo: 'sp-plagiogyria',
+      hotspots: [
+        { id: 'frond', x: 50, y: 56, part: '羽片', note: '羽片有小葉柄，葉背和葉面同一個顏色（臺灣瘤足蕨的葉背是白色）。', source: { ...TAIEOL(36518), quote: '具小葉柄，葉背和葉面同色' } },
+      ],
+      sources: [
+        { url: G, quote: '臺灣瘤足蕨、華中瘤足蕨與稀子蕨等' },
+        { url: G, quote: '典型的雲霧森林' },
+        { ...TAIEOL(36518), quote: '頂羽片基部有1~2對裂片' },
+        { ...TAIEOL(36520), quote: '葉背白色' },
+        taicol('Plagiogyria euphlebia'),
+      ],
+    },
+    {
+      id: 'amauropelta-beddomei',
+      name: '縮羽金星蕨',
+      scientificName: 'Amauropelta beddomei',
+      synonyms: ['Parathelypteris beddomei', 'Thelypteris beddomei'],
+      kind: '植物',
+      status: { taiwan: null, iucn: null, redListTw: 'NLC', note: 'TaiCOL 現用名「縮羽泛美金星蕨」；植物不適用野生動物保育等級' },
+      elevation: null,
+      ecology: '雪霸處 2020 年端午走讀檜山巨木步道的活動新聞，附了一張樂山林道的縮羽金星蕨照片（就是這張）。辨識重點：有長走莖和短直立莖，羽片往下逐漸縮短成耳狀，「縮羽」就是這個意思。',
+      photo: 'sp-thelypteris',
+      hotspots: [
+        { id: 'frond', x: 52, y: 42, part: '羽片', note: '羽片往葉片基部方向逐漸縮短成耳狀。', source: { ...TAIEOL(36832), quote: '羽片向下逐漸短縮耳狀' } },
+      ],
+      sources: [
+        { url: `${SPNP_NEWS}2527`, quote: '樂山林道-縮羽金星蕨', note: '雪霸處新聞〈端午走讀觀霧步道趣〉的照片說明' },
+        { ...TAIEOL(36832), quote: '有長走莖及短直立莖' },
+        taicol('Amauropelta beddomei'),
+      ],
+    },
+    {
+      id: 'gentiana-arisanensis',
+      name: '阿里山龍膽',
+      scientificName: 'Gentiana arisanensis',
+      kind: '植物',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: null, redListTw: 'NLC', note: '植物不適用野生動物保育等級' },
+      elevation: { min: null, max: null, note: '臺灣特產，中高海拔以上向陽處（TaiEOL）' },
+      ecology: '雪霸處介紹觀霧值得欣賞的原生植物時，說阿里山龍膽「花精緻小巧」。植株只有 3～5 公分高，開花時才長到 13 公分，花單生在枝頂，喜歡向陽的地方。',
+      photo: 'sp-gentian',
+      hotspots: [
+        { id: 'flower', x: 40, y: 47, part: '花', note: '花單獨一朵開在枝條頂端。', source: { ...TAIEOL(42352), quote: '花單生枝頂' } },
+        { id: 'leaf', x: 68, y: 82, part: '葉', note: '葉片向內摺、卵形，密生在莖上，先端漸尖像芒刺。', source: { ...TAIEOL(42352), quote: '葉內摺，卵形，密生莖上，芒刺狀漸尖頭' } },
+      ],
+      sources: [
+        { url: GW_ALIEN, quote: '花精緻小巧的阿里山龍膽' },
+        { ...TAIEOL(42352), quote: '高3-5 cm，花時高至13 cm' },
+        { ...TAIEOL(42352), quote: '特產中高海拔以上向陽處' },
+        taicol('Gentiana arisanensis'),
+      ],
+    },
+    {
+      id: 'dianthus-longicalyx',
+      name: '長萼瞿麥',
+      scientificName: 'Dianthus longicalyx',
+      synonyms: ['Dianthus superbus var. longicalycinus'],
+      kind: '植物',
+      status: { taiwan: null, iucn: null, redListTw: 'NLC', note: '植物不適用野生動物保育等級' },
+      elevation: { min: null, max: null, note: '全省中海拔河床地及裸露岩石區（TaiEOL）' },
+      ecology: '雪霸處介紹觀霧值得欣賞的原生植物時，說長萼瞿麥「花色艷麗」。名字裡的「長萼」指萼片很長，有 3～4 公分；常長在中海拔的河床地和裸露的岩石區。（照片是臺北花博的栽培植株。）',
+      photo: 'sp-dianthus',
+      hotspots: [
+        { id: 'petal', x: 37, y: 45, part: '花瓣', note: '花瓣先端裂成長長的緣毛狀，白色到粉紅色。', source: { ...TAIEOL(48080), quote: '先端長緣毛狀，白色至粉紅色' } },
+        { id: 'leaf', x: 15, y: 28, part: '葉', note: '葉片線形到線狀披針形，沒有毛。', source: { ...TAIEOL(48080), quote: '葉線形至線狀披針形' } },
+      ],
+      sources: [
+        { url: GW_ALIEN, quote: '花色艷麗的長萼瞿麥' },
+        { ...TAIEOL(48080), quote: '萼片長3-4 cm' },
+        { ...TAIEOL(48080), quote: '全省中海拔河床地及裸露岩石區' },
+        taicol('Dianthus longicalyx'),
+      ],
+    },
+    {
+      id: 'viburnum-plicatum-formosanum',
+      name: '臺灣蝴蝶戲珠花',
+      scientificName: 'Viburnum plicatum var. formosanum',
+      kind: '植物',
+      endemic: '特有種',
+      status: { taiwan: null, iucn: null, redListTw: 'NNT', note: 'TaiCOL 中文名「台灣蝴蝶花」；植物不適用野生動物保育等級' },
+      elevation: { min: null, max: null, note: '中部及東部中海拔山區（TaiEOL）' },
+      ecology: '雪霸處說臺灣蝴蝶戲珠花「瓣狀萼片鮮明」，是觀霧值得欣賞的原生植物；初夏在觀霧山椒魚生態中心就看得到盛開（這張照片就是雪霸處在那裡拍的）。花序外圍一圈白色的大花像停著的蝴蝶，中間是一粒粒小花苞。',
+      photo: 'sp-butterfly-viburnum',
+      hotspots: [
+        { id: 'sterile', x: 51, y: 46, part: '外圍的白花', note: '花序外圍一圈白色的大花，雪霸處形容是「瓣狀萼片鮮明」。', source: { url: GW_ALIEN, quote: '瓣狀萼片鮮明的臺灣蝴蝶戲珠花' } },
+        { id: 'leaf', x: 32, y: 59, part: '葉', note: '葉卵狀圓形到橢圓形，邊緣齒狀鋸齒，兩面有短毛。', source: { ...TAIEOL(48164), quote: '齒狀鋸齒緣，兩面被短毛' } },
+      ],
+      sources: [
+        { url: `${SPNP_NEWS}2857`, quote: '山椒魚生態中心盛開的台灣蝴蝶戲珠花' },
+        { url: GW_ALIEN, quote: '瓣狀萼片鮮明的臺灣蝴蝶戲珠花' },
+        { ...TAIEOL(48164), quote: '分布於中部及東部中海拔山區' },
+        taicol('Viburnum plicatum var. formosanum'),
+      ],
+    },
+    {
+      id: 'viburnum-sympodiale',
+      name: '假繡球',
+      scientificName: 'Viburnum sympodiale',
+      kind: '植物',
+      status: { taiwan: null, iucn: null, redListTw: 'NNT', note: '植物不適用野生動物保育等級' },
+      elevation: { min: null, max: null, note: '全島中高海拔山區森林（TaiEOL）' },
+      ecology: '雪霸處把假繡球和臺灣蝴蝶戲珠花並列，說兩者都「瓣狀萼片鮮明」，是觀霧值得欣賞的原生植物。花序四周有大型的白色不孕花，花後結紅色果實（照片是結果的樣子）。',
+      photo: 'sp-viburnum-sympodiale',
+      hotspots: [
+        { id: 'fruit', x: 52, y: 55, part: '果實', note: '果實紅色。', source: { ...TAIEOL(41144), quote: '果紅色' } },
+        { id: 'leaf', x: 44, y: 75, part: '葉', note: '葉闊卵形，先端銳尖、基部心形，邊緣鋸齒。', source: { ...TAIEOL(41144), quote: '先端銳尖，基部心形，鋸齒緣' } },
+      ],
+      sources: [
+        { url: GW_ALIEN, quote: '瓣狀萼片鮮明的臺灣蝴蝶戲珠花、假繡球等' },
+        { ...TAIEOL(41144), quote: '花序四周具大型白色之不孕性花' },
+        { ...TAIEOL(41144), quote: '全島中高海拔山區森林中' },
+        taicol('Viburnum sympodiale'),
+      ],
+    },
+    {
+      id: 'ilex-pedunculosa',
+      name: '刻脈冬青',
+      scientificName: 'Ilex pedunculosa',
+      kind: '植物',
+      status: { taiwan: null, iucn: 'LC', redListTw: 'NLC', note: '植物不適用野生動物保育等級' },
+      elevation: null,
+      ecology: '雪霸處的植物資源頁寫刻脈冬青在觀霧遊憩區榛山步道的稜線上。常綠，葉薄革質而有光澤，紅果點綴在綠葉間，替中海拔的山林添了喜氣；葉背的小脈非常明顯。（照片攝於日本。）',
+      photo: 'sp-ilex',
+      hotspots: [
+        { id: 'fruit', x: 36, y: 49, part: '紅果', note: '球形的紅色果實，點綴在綠葉間。', source: { url: GW_ILEX, quote: '其紅果點綴在綠叢間' } },
+        { id: 'leaf', x: 40, y: 33, part: '葉', note: '葉薄革質而有光澤，全緣或只有前端有不明顯的鋸齒。', source: { url: GW_ILEX, quote: '葉薄革質而有光澤' } },
+      ],
+      sources: [
+        { url: GW_ILEX, quote: '觀霧遊憩區榛山步道稜線上' },
+        { ...TAIEOL(41045), quote: '下表面小脈極明顯' },
+        taicol('Ilex pedunculosa'),
       ],
     },
   ],

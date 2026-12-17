@@ -9,6 +9,7 @@ import { RidgeBand } from './components/RidgeBand'
 import { SiteFooter } from './components/SiteFooter'
 import { ForestrySection } from './components/ForestrySection'
 import { SpeciesSection } from './components/SpeciesSection'
+import { MoreSpecies } from './components/MoreSpecies'
 import { showSpecies } from './events'
 import { TrailSection } from './components/TrailSection'
 import { VerticalTransect } from './components/VerticalTransect'
@@ -135,6 +136,7 @@ export default function App() {
                 <VerticalTransect park={park} temps={temps} />
                 <LandscapeSection park={park} />
                 <SpeciesSection park={park} onPark={go} />
+                <MoreSpecies area={park.id} />
                 <ForestrySection park={park} onSpecies={showSpecies} />
                 <TrailSection park={park} />
               </>

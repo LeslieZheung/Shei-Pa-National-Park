@@ -677,6 +677,61 @@ export const PHOTOS = {
     place: null, tint: '#374746',
     credit: spnp('https://www.spnp.gov.tw/ch/florafauna/reptiles/464'),
   },
+  /* ---- 2026/12/17 觀霧補充物種（使用者給的名單；Commons 只用 CC BY／CC BY-SA） ---- */
+  'sp-plagiogyria': {
+    id: 'sp-plagiogyria', file: 'sp-plagiogyria.jpg', width: 1024, height: 768,
+    alt: '林下坡地上的華中瘤足蕨，一回羽狀的綠色葉片',
+    place: null, tint: '#566a39',
+    credit: { by: 'Keisotyo', source: 'commons', license: 'CC BY 4.0', licenseUrl: BY4, page: `${C}Plagiogyria_euphlebia_ookijinoo02.jpg` },
+  },
+  'sp-thelypteris': {
+    id: 'sp-thelypteris', file: 'sp-thelypteris.jpg', width: 1400, height: 1050,
+    alt: '樂山林道傾斜樹幹上成叢的縮羽金星蕨',
+    place: '觀霧 樂山林道', tint: '#5f5e3f',
+    credit: spnp('https://www.spnp.gov.tw/ch/specialreport/latest-news/2527'),
+  },
+  'sp-usnea': {
+    id: 'sp-usnea', file: 'sp-usnea.jpg', width: 1400, height: 933,
+    alt: '雲霧森林的枝條上垂掛著大片黃綠色的松蘿',
+    place: '南湖大山一帶', tint: '#707740',
+    credit: { by: 'Gen Chang HSU', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Wearing_a_long_beard_(Usnea_sp._at_Nanhu_Mountain_area)_Gen-Chang_HSU_017.jpg` },
+  },
+  'sp-nuthatch': {
+    id: 'sp-nuthatch', file: 'sp-nuthatch.jpg', width: 1042, height: 1400,
+    alt: '頭朝下攀在長滿地衣的樹幹上的茶腹鳾，藍灰色背、黑色過眼線、淡黃褐色腹部',
+    place: '臺灣', tint: '#50513d',
+    credit: { by: 'Cataloging Nature', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}2014-03-29_Sitta_europaea_formosana_(Eurasian_Nuthatch).jpg` },
+  },
+  'sp-gentian': {
+    id: 'sp-gentian', file: 'sp-gentian.jpg', width: 1400, height: 1118,
+    alt: '岩隙間開著藍紫色花的阿里山龍膽，葉片細小密生',
+    place: null, tint: '#817a6a',
+    credit: { by: "Yel D'ohan", source: 'commons', license: 'CC BY-SA 3.0', licenseUrl: BYSA3, page: `${C}Gentiana_arisanensis.jpg` },
+  },
+  'sp-dianthus': {
+    id: 'sp-dianthus', file: 'sp-dianthus.jpg', width: 1400, height: 1048,
+    alt: '粉紫色花瓣先端細裂成流蘇狀的長萼瞿麥',
+    place: '臺北花博（栽培）', tint: '#5f624d',
+    credit: { by: '阿橋 HQ', source: 'commons', license: 'CC BY-SA 2.0', licenseUrl: BYSA2, page: `${C}長萼瞿麥_Dianthus_superbus_v_longicalycinus_-台北花博_Taipei_Flora_Expo-_(9190650013).jpg` },
+  },
+  'sp-butterfly-viburnum': {
+    id: 'sp-butterfly-viburnum', file: 'sp-butterfly-viburnum.jpg', width: 1400, height: 930,
+    alt: '觀霧山椒魚生態中心盛開的臺灣蝴蝶戲珠花，花序外圍一圈白色大花',
+    place: '觀霧山椒魚生態中心', tint: '#4e552a',
+    credit: spnp('https://www.spnp.gov.tw/ch/specialreport/latest-news/2857'),
+  },
+  'sp-viburnum-sympodiale': {
+    id: 'sp-viburnum-sympodiale', file: 'sp-viburnum-sympodiale.jpg', width: 1400, height: 933,
+    alt: '結紅色果實的假繡球，葉片寬卵形、基部心形',
+    place: '中國江西 三清山', tint: '#5c6952',
+    credit: { by: 'Zhangzhugang', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Viburnum_sympodiale_in_Mount_Sanqing_20120708-03.jpg` },
+  },
+  'sp-ilex': {
+    id: 'sp-ilex', file: 'sp-ilex.jpg', width: 1400, height: 887,
+    alt: '掛滿長梗紅色小果的刻脈冬青枝條',
+    place: null, tint: '#838d6d',
+    credit: { by: 'Alpsdake', source: 'commons', license: 'CC BY-SA 3.0', licenseUrl: BYSA3, page: `${C}Ilex_pedunculosa_fruit.jpg` },
+  },
 } as const satisfies Record<string, Photo>
 
 export type PhotoId = keyof typeof PHOTOS

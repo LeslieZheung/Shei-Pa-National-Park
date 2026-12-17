@@ -52,7 +52,7 @@ test('設計規範：8px 圓角（林業署風格折衷）、不用陰影、0.8 
 test('每區至少 5 種代表物種（觀霧 2026/12/15 起照官方賞鳥貼文加到 20 多種）、2～3 條步道，id 不重複', () => {
   const ids = new Set<string>()
   for (const p of PARKS) {
-    assert.ok(p.species.length >= 5 && p.species.length <= 30, `${p.id} ${p.species.length}`)
+    assert.ok(p.species.length >= 5 && p.species.length <= 40, `${p.id} ${p.species.length}`)
     assert.ok(p.trails.length >= 2 && p.trails.length <= 3, p.id)
     for (const x of [...p.species, ...p.trails]) {
       assert.ok(!ids.has(x.id), `重複 id ${x.id}`)

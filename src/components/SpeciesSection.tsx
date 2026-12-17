@@ -24,6 +24,7 @@ const KIND_LABEL: Record<Species['kind'], string> = {
   爬行類: '爬行類',
   昆蟲: '昆蟲類',
   植物: '代表植物',
+  地衣: '地衣',
 }
 const KIND_ORDER = Object.keys(KIND_LABEL) as Species['kind'][]
 /** 名錄超過這個數量就改成可捲動的清單，右邊的照片不會被推到很下面 */
