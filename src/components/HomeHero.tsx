@@ -9,8 +9,14 @@ import { EASE, fmtInt } from '../motion'
 /*
  * 首頁序章：四層水墨層巒（由遠到近：觀霧 → 雪見 → 武陵 → 汶水），沒有外框，直接融入頁面底色。
  * 每層山體由上往下漸淡成底色，稜線頂緣只留 1px 微光；懸停卡片或山體＝那一層浮現主題色。
- * 層次的遠近依各區遊客中心的官方海拔排（不按比例）；汶水沒有官方海拔，只標名稱。
+ * 層次的遠近依各區代表地點的官方標高排（遊客中心；觀霧為山椒魚生態中心，不按比例）。
  */
+
+/** 園區代表地點（去掉區名）：武陵遊客中心 → 遊客中心、觀霧山椒魚生態中心 → 山椒魚生態中心 */
+function landmarkOf(id: ParkId) {
+  const p = PARK_BY_ID[id]
+  return { place: p.elevation.landmark.name.replace(p.name, ''), meters: p.elevation.landmark.elevation as number | null }
+}
 
 function themeOf(id: Layer['id']) {
   return id === 'wenshui' ? WENSHUI.tokens : PARK_BY_ID[id as ParkId].tokens
@@ -38,7 +44,7 @@ export function HomeHero({ hovered, onHover, onGo }: Props) {
       }}
     >
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" role="img" aria-labelledby={`${gid}-t`}>
-        <title id={`${gid}-t`}>四層山巒由遠到近：觀霧、雪見、武陵、汶水（依遊客中心官方海拔排遠近，不按比例）</title>
+        <title id={`${gid}-t`}>四層山巒由遠到近：觀霧、雪見、武陵、汶水（依各區遊客中心標高排遠近，觀霧為山椒魚生態中心；不按比例）</title>
         <defs>
           {LAYERS.map((l) => {
             const on = hovered === l.id
@@ -117,16 +123,21 @@ export function HomeHero({ hovered, onHover, onGo }: Props) {
           const [x, y] = l.anchor
           const on = hovered === l.id
           const name = l.id === 'wenshui' ? WENSHUI.short : PARK_BY_ID[l.id as ParkId].name
-          const meters = l.id === 'wenshui' ? null : PARK_BY_ID[l.id as ParkId].elevation.landmark.elevation
+          // 第二行：代表地點與官方標高（汶水＝遊客中心 241 m）；手機只放名稱
+          const mark = l.id === 'wenshui' ? { place: '遊客中心', meters: WENSHUI.elevation?.value ?? null } : landmarkOf(l.id as ParkId)
           const pos = l.side === 'left' ? { right: `${(1 - (x - LEADER) / W) * 100}%` } : { left: `${((x + LEADER) / W) * 100}%` }
           return (
             <li
               key={l.id}
-              className={`absolute flex items-baseline gap-2 pb-1 whitespace-nowrap ${l.side === 'left' ? 'flex-row-reverse' : ''}`}
+              className={`absolute flex flex-col pb-1 whitespace-nowrap ${l.side === 'left' ? 'items-end text-right' : 'items-start'}`}
               style={{ ...pos, bottom: `${(1 - y / H) * 100}%`, opacity: hovered === null || on ? 1 : 0.5, transition: 'opacity 0.8s var(--ease-sp)' }}
             >
-              <span className="font-serif text-[12px] font-semibold tracking-heading text-ink sm:text-[15px]">{name}</span>
-              <span className="figure hidden text-[11px] text-ink-soft sm:inline">{meters === null ? '管理處' : `${fmtInt.format(meters)} m`}</span>
+              {mark.meters !== null && (
+                <span className="hidden text-[11px] leading-[1.4] text-ink-soft sm:block">
+                  {mark.place} <span className="figure">{fmtInt.format(mark.meters)} m</span>
+                </span>
+              )}
+              <span className="font-serif text-[12px] leading-[1.3] font-semibold tracking-heading text-ink sm:text-[15px]">{name}</span>
             </li>
           )
         })}

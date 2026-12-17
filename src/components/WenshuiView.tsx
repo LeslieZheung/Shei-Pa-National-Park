@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { sourceLabel } from '../data/sheipaData'
 import type { ViewId } from '../data/views'
-import { RESEARCH, WENSHUI, WHERE_NAME, type Fact } from '../data/wenshuiData'
+import { RESEARCH, researchJump, WENSHUI, WHERE_NAME, type Fact } from '../data/wenshuiData'
 import { EASE, RISE, fmtKm } from '../motion'
 import { Photo, PhotoCredit } from './Photo'
 import { SectionTitle } from './SectionTitle'
@@ -96,7 +96,14 @@ function WenshuiHero() {
           <p className="mt-3 font-serif text-[1.2rem] font-semibold tracking-heading">{WENSHUI.place}</p>
           <p className="mt-3 text-[14px] leading-[1.95] text-ink-soft">{WENSHUI.intro.text}</p>
           <Cite fact={WENSHUI.intro} className="mt-3 text-ink-soft" />
-          <p className="mt-auto pt-4 text-[12px] text-ink-soft">海拔：雪霸處沒有公布汶水的海拔，這裡不標示。</p>
+          {WENSHUI.elevation && (
+            <div className="mt-auto pt-4 text-[12px] text-ink-soft">
+              <p>
+                海拔：汶水遊客中心標高約 <span className="figure">{WENSHUI.elevation.value}</span> 公尺
+              </p>
+              <Cite fact={{ text: '', source: WENSHUI.elevation.source }} className="mt-1 text-ink-soft" />
+            </div>
+          )}
         </div>
       </div>
       <PhotoCredit id="wenshui-visitor-center" className="mt-3" />
@@ -131,11 +138,12 @@ function FactStrip() {
 function ResearchTable({ onGo, onSpecies }: { onGo: (id: ViewId) => void; onSpecies: (id: string) => void }) {
   const [sel, setSel] = useState(RESEARCH[0].id)
   const r = RESEARCH.find((x) => x.id === sel) ?? RESEARCH[0]
+  const jump = researchJump(r)
 
   return (
     <section id="research" aria-labelledby="lt-title" className="mx-auto max-w-7xl scroll-mt-32 px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
       <SectionTitle kicker="Wenshui · Research · 01" title="保育研究光桌" id="lt-title">
-        管理處在汶水，也在三個遊憩區做調查與監測。點左邊的片子，在光桌上看研究的數字；數字都連到雪霸處的原文。
+        管理處在汶水，也在國家公園各區做調查與監測。點左邊的片子，在光桌上看研究的數字；數字都連到雪霸處的原文。
       </SectionTitle>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[18rem_1fr]">
@@ -196,13 +204,13 @@ function ResearchTable({ onGo, onSpecies }: { onGo: (id: ViewId) => void; onSpec
               <p className="mt-6 max-w-2xl text-[14px] leading-[1.95] text-ink-soft">{r.summary.text}</p>
               <Cite fact={r.summary} className="mt-2 text-ink-soft" />
 
-              {r.where !== 'wenshui' && (
+              {jump && r.where !== 'wenshui' && (
                 <button
                   type="button"
-                  onClick={() => (r.speciesId ? onSpecies(r.speciesId) : onGo(r.where))}
+                  onClick={() => ('species' in jump ? onSpecies(jump.species) : onGo(jump.view))}
                   className="group mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] text-white"
                 >
-                  {r.speciesId ? `到${WHERE_NAME[r.where]}看這個物種` : `前往${WHERE_NAME[r.where]}`}
+                  {jump.label}
                   <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />
                 </button>
               )}
@@ -222,7 +230,7 @@ function TrailAndWildlife() {
     <section id="trails" aria-labelledby="ws-trail-title" className="mx-auto max-w-7xl scroll-mt-32 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
-          <SectionTitle kicker="Wenshui · Trail · 02" title="環湖散步" id="ws-trail-title" />
+          <SectionTitle kicker="Wenshui · Trail · 02" title="園區無障礙步道" id="ws-trail-title" />
           <motion.div {...RISE} className="mt-8 rounded-tile border border-hair bg-surface p-6">
             <p className="kicker text-primary">Accessible · 無障礙</p>
             <h3 className="mt-2 text-[1.35rem]">{t.name}</h3>

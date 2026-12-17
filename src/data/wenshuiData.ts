@@ -1,8 +1,9 @@
 /* 汶水：雪霸國家公園管理處／汶水遊客中心（苗栗縣大湖鄉）
    規則同 sheipaData：每一個事實都要有官方出處＋原文摘句，查不到的留 null，不推算。
    2026/12/15 查證：使用者貼的範本裡「海拔 250m」「均溫 16～26°C」「800m 環線」與三個 CORE-LAB 研究計畫，
-   雪霸處、林業署網站都查不到，沒有放進來；研究改用雪霸處公布的真實計畫。 */
-import type { Source, ThemeTokens } from './sheipaData'
+   雪霸處、林業署網站都查不到，沒有放進來；研究改用雪霸處公布的真實計畫。
+   2026/12/17 獨立審查：汶水遊客中心頁其實有寫「標高約241公尺」（12/15 漏看），改成顯示 241 公尺。 */
+import { findSpecies, type Source, type ThemeTokens } from './sheipaData.ts'
 import { VIEW_TOKENS } from './views.ts'
 
 export type Fact = { text: string; source: Source & { quote: string } }
@@ -25,7 +26,7 @@ export type Wenshui = {
   name: string
   short: string
   place: string
-  /** 官方沒有公布海拔＝null（不拿地圖推算） */
+  /** 汶水遊客中心的標高（官方原文；查不到才留 null，不拿地圖推算） */
   elevation: { value: number; source: Source & { quote: string } } | null
   tokens: ThemeTokens
   intro: Fact
@@ -41,11 +42,11 @@ export const WENSHUI: Wenshui = {
   name: '雪霸國家公園管理處',
   short: '汶水',
   place: '苗栗縣大湖鄉・汶水遊客中心',
-  elevation: null,
+  elevation: { value: 241, source: { url: VISITOR, quote: '汶水遊客中心標高約241公尺' } },
   tokens: VIEW_TOKENS.wenshui,
   intro: {
-    text: '管理處設在苗栗縣大湖鄉的汶水，有遊客中心、開闊的大草坪與生態景觀湖，四周是淺山丘陵。',
-    source: { url: BIRD_REPORT, note: BIRD_NOTE, quote: '國家公園管理處位於苗栗縣大湖鄉的汶水，此區設有遊客服務中心' },
+    text: '管理處設在苗栗縣大湖鄉的汶水；汶水園區有寬闊的開放式草坪，還有生態景觀湖等自然生態區。',
+    source: { url: NEWS_DYE, quote: '區域內有寬闊的開放式草坪，還有生態景觀湖等自然生態區' },
   },
   outside: {
     text: '汶水還不在國家公園範圍內，但遊客中心有完整的國家公園資訊，適合當認識雪霸的起點。',
@@ -58,7 +59,7 @@ export const WENSHUI: Wenshui = {
       unit: '公頃',
       fact: {
         text: '汶水園區約 9 公頃，有遊客中心、生態池、步道、休憩平台等設施（另一則新聞寫 10 公頃）。',
-        source: { url: NEWS_ACCESS, quote: '汶水園區約9公頃植被密布生態豐富' },
+        source: { url: NEWS_ACCESS, quote: '汶水園區約9公頃植被密布生態豐富，除了設有遊客中心外，還有生態池、步道、休憩平台' },
       },
     },
     {
@@ -84,7 +85,7 @@ export const WENSHUI: Wenshui = {
     name: '汶水園區無障礙步道',
     km: 0.96,
     fact: {
-      text: '內圈是葫蘆形的環湖步道，外圈是聯外道路，各出入口都有步道相連；全程無障礙。',
+      text: '這條 960 公尺的無障礙步道串連園區各景點：內圈是葫蘆形的環湖步道，外圈是聯外道路，各出入口都有步道相連。',
       source: { url: EVENT_ACCESS, quote: '內圈為葫蘆形的環湖步道、外圈則為聯外道路，各出入口皆有步道連接' },
     },
   },
@@ -127,7 +128,8 @@ export const PARK_SPAN: Fact & { min: number; max: number } = {
 /** 研究：雪霸處公布的真實研究與監測（一個數字一個出處） */
 export type Research = {
   id: string
-  where: 'wenshui' | 'wuling' | 'xuejian' | 'guanwu'
+  /** 研究在哪裡做；park＝整個國家公園（不是某一個遊憩區） */
+  where: 'wenshui' | 'wuling' | 'xuejian' | 'guanwu' | 'park'
   title: string
   by: string
   period: string
@@ -137,7 +139,17 @@ export type Research = {
   speciesId: string | null
 }
 
-export const WHERE_NAME: Readonly<Record<Research['where'], string>> = { wenshui: '汶水', wuling: '武陵', xuejian: '雪見', guanwu: '觀霧' }
+export const WHERE_NAME: Readonly<Record<Research['where'], string>> = { wenshui: '汶水', wuling: '武陵', xuejian: '雪見', guanwu: '觀霧', park: '全園區' }
+
+/** 研究卡片下面那顆按鈕：有物種＝看那個物種的筆記；在某一區＝前往那一區；全園區又沒有物種＝不放 */
+export function researchJump(r: Research): { label: string; species: string } | { label: string; view: Exclude<Research['where'], 'park'> } | null {
+  if (r.speciesId) {
+    const hit = findSpecies(r.speciesId)
+    return { label: `看${hit ? hit.species.name : '這個物種'}`, species: r.speciesId }
+  }
+  if (r.where === 'park') return null
+  return { label: `前往${WHERE_NAME[r.where]}`, view: r.where }
+}
 
 export const RESEARCH: readonly Research[] = [
   {
@@ -178,8 +190,8 @@ export const RESEARCH: readonly Research[] = [
     speciesId: 'formosan-landlocked-salmon',
   },
   {
-    id: 'xuejian-bear',
-    where: 'xuejian',
+    id: 'park-bear',
+    where: 'park',
     title: '紅外線自動相機與臺灣黑熊',
     by: '雪霸處保育研究科',
     period: '長期監測',
@@ -191,11 +203,11 @@ export const RESEARCH: readonly Research[] = [
       text: '近年臺灣黑熊目擊紀錄增加、活動範圍擴大；雪霸處用自動相機監測，並宣導登山的友善山林守則。',
       source: { url: NEWS_BEAR, quote: '近年臺灣黑熊野外目擊紀錄逐漸增加，活動範圍亦有擴大趨勢' },
     },
-    speciesId: null,
+    speciesId: 'formosan-black-bear',
   },
   {
-    id: 'guanwu-hynobius',
-    where: 'guanwu',
+    id: 'park-hynobius',
+    where: 'park',
     title: '山椒魚的族群調查與跨域研究',
     by: '雪霸處與玉山、太魯閣管理處',
     period: '109 年起',

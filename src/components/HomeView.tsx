@@ -57,7 +57,7 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
               一處起點，三座山林
             </h1>
             <p className="mt-4 text-[15px] leading-[1.95] text-ink-soft">
-              從苗栗汶水的雪霸國家公園管理處出發，往上分成武陵、雪見、觀霧三個遊憩區。滑過或點選山巒與下方卡片，可以進入各區。
+              雪霸國家公園管理處設在苗栗汶水（不在國家公園範圍內），是認識雪霸的起點；園區裡有武陵、雪見、觀霧三個遊憩區。滑過或點選山巒與下方卡片，可以進入各區。
             </p>
           </div>
           <DayDial minutes={minutes} onChange={setMinutes} />
@@ -71,7 +71,7 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
       {/* 四境卡片 */}
       <section aria-labelledby="realms-title" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
         <SectionTitle kicker="Four realms · 01" title="四境" id="realms-title">
-          管理處在山腳，三個遊憩區分布在不同的海拔與流域。
+          管理處在園區外的汶水；三個遊憩區分布在不同的海拔與流域。卡片上是整個遊憩區的海拔範圍，上方山巒標的是各區遊客中心（觀霧為山椒魚生態中心）的標高。
         </SectionTitle>
         <div className="mt-8 grid gap-3 lg:grid-cols-12 lg:gap-4" onPointerLeave={() => setHovered(null)}>
           <motion.button

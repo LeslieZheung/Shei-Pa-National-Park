@@ -6,7 +6,7 @@ import { AMBIENT, ambientWeights, dayProgress, DAY_FROM, DAY_TO, hhmm } from '..
 import { LAYERS, labelBox, ridgeYAt, smoothLine, W } from '../src/layers.ts'
 import { findSpecies, PARK_IDS } from '../src/data/sheipaData.ts'
 import { DEFAULT_VIEW, isViewId, NAV_ITEMS, VIEW_IDS, VIEW_TOKENS } from '../src/data/views.ts'
-import { PARK_SPAN, RESEARCH, WENSHUI, type Fact } from '../src/data/wenshuiData.ts'
+import { PARK_SPAN, RESEARCH, researchJump, WENSHUI, type Fact } from '../src/data/wenshuiData.ts'
 
 const root = new URL('../', import.meta.url)
 const css = readFileSync(new URL('src/index.css', root), 'utf8')
@@ -41,8 +41,9 @@ function checkFact(f: Fact, where: string) {
   assert.ok(host.endsWith('spnp.gov.tw') || host.endsWith('nps.gov.tw'), `${where} 出處不是雪霸處／國家公園署：${host}`)
 }
 
-test('汶水：每一個事實都有雪霸處出處與原文；查不到的海拔留空', () => {
-  assert.equal(WENSHUI.elevation, null)
+test('汶水：每一個事實都有雪霸處出處與原文；海拔＝遊客中心頁的 241 公尺', () => {
+  assert.equal(WENSHUI.elevation?.value, 241)
+  assert.match(WENSHUI.elevation!.source.quote, /241公尺/)
   checkFact(WENSHUI.intro, 'intro')
   checkFact(WENSHUI.outside, 'outside')
   checkFact(WENSHUI.trail.fact, 'trail')
@@ -62,6 +63,15 @@ test('汶水：範本裡查不到或與官方不符的說法沒有出現', () =>
   }
 })
 
+test('獨立審查（2026/12/17）：首頁與汶水頁不再有兜不起來的說法', () => {
+  const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
+  const text = JSON.stringify({ WENSHUI, RESEARCH }) + read('components/HomeView.tsx') + read('components/WenshuiView.tsx') + read('components/ResearchStrip.tsx')
+  // 汶水在園區外：沒有「往上分成」三區；原文沒有「淺山丘陵」；960 公尺是整條無障礙步道，不是環湖一圈
+  for (const bad of ['往上分成', '淺山丘陵', '沒有公布汶水的海拔', '環湖散步', '全程無障礙', '管理處在山腳', '在三個遊憩區做']) {
+    assert.ok(!text.includes(bad), `不該出現「${bad}」`)
+  }
+})
+
 test('研究：每個數字都有出處；連到的物種存在；三區各一項', () => {
   for (const r of RESEARCH) {
     assert.ok(r.metrics.length >= 2, r.id)
@@ -70,10 +80,12 @@ test('研究：每個數字都有出處；連到的物種存在；三區各一�
     if (r.speciesId) {
       const hit = findSpecies(r.speciesId)
       assert.ok(hit, `${r.id} 物種 ${r.speciesId} 不存在`)
-      assert.equal(hit.park.id, r.where, `${r.id} 物種不在 ${r.where}`)
+      if (r.where !== 'park') assert.equal(hit.park.id, r.where, `${r.id} 物種不在 ${r.where}`)
     }
   }
-  assert.deepEqual(RESEARCH.filter((r) => r.where !== 'wenshui').map((r) => r.where).sort(), ['guanwu', 'wuling', 'xuejian'])
+  // 2026/12/17 獨立審查：黑熊（武陵、觀霧、雪見都有紀錄）、山椒魚（全園區調查、跨三個國家公園）不掛在單一遊憩區
+  assert.deepEqual(RESEARCH.filter((r) => r.where !== 'wenshui').map((r) => r.where), ['wuling', 'park', 'park'])
+  assert.equal(researchJump(RESEARCH.find((r) => r.id === 'park-bear')!)?.label, '看臺灣黑熊')
 })
 
 test('天光時刻：06:30～18:30；三團光交接、總和 1；色值＝使用者給的再加 0.10 透明度', () => {
@@ -110,7 +122,7 @@ test('山巒：由遠到近 觀霧 → 雪見 → 武陵 → 汶水；越近越�
 test('山巒標註：沒有任何稜線穿過文字（桌機與手機兩種字寬，含 6 單位留白）', () => {
   // 字寬、字高換成 SVG 單位：桌機約 1216px 寬（1px≈1.18 單位）、手機 343px（1px≈4.2 單位）
   const sizes = {
-    desktop: { w: 150, h: 34 },
+    desktop: { w: 175, h: 46 },
     mobile: { w: 125, h: 80 },
   }
   const PAD = 6
