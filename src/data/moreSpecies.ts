@@ -32,7 +32,24 @@ const GUANWU_MORE: readonly MoreItem[] = [
   },
 ]
 
+const X = 'https://www.spnp.gov.tw/ch/mountaininfo/xuejian-recreation-area'
+
+const XUEJIAN_MORE: readonly MoreItem[] = [
+  {
+    name: '臺灣山茶',
+    scientificName: 'Camellia formosensis',
+    kind: '植物',
+    text: '雪霸處把臺灣山茶列在雪見的稀有植物裡。臺灣特有種，常綠灌木到小喬木，葉子長橢圓形、先端拉長略呈尾狀；偏好冬季雲霧到得了的稜線或坡地森林，曾是臺茶 18 號的親本。',
+    sources: [
+      { url: X, quote: '愛玉子、台灣山茶、紅珠水木' },
+      { ...TAIEOL(49008), quote: '偏好生長於稜線或坡地森林，多為冬季雲霧可及之區域' },
+      { ...TAIEOL(49008), quote: '曾引種作為茶葉育種之種源，為臺茶18號品系之親本' },
+    ],
+  },
+]
+
 export const MORE_SPECIES: Partial<Record<SpeciesArea['id'], readonly MoreItem[]>> = {
   wenshui: WENSHUI_MORE,
   guanwu: GUANWU_MORE,
+  xuejian: XUEJIAN_MORE,
 }
