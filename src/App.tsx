@@ -25,7 +25,7 @@ import { useLens } from './lens'
 import { useView } from './park'
 
 
-/** 頁面段落（桌機在頁首右邊；手機放在最上面那一列，不然手機沒辦法跳段落） */
+/** 頁面段落（放在園區切換鈕下面一列） */
 
 const PARK_SECTIONS = [
   { id: 'species', name: '代表物種', short: '物種' },
@@ -97,22 +97,16 @@ export default function App() {
             <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-ink sm:mt-1 sm:text-2xl">雪霸三境</span>
           </a>
           <div className="flex items-center gap-6 sm:order-last lg:justify-self-end">
-            <nav aria-label="頁面段落" className="hidden gap-6 text-[14px] whitespace-nowrap text-ink-soft xl:flex">
-              {SECTIONS.map((x) => (
-                <a key={x.id} href={`#${x.id}`} className="transition-colors duration-300 hover:text-ink">
-                  {x.name}
-                </a>
-              ))}
-            </nav>
             <LensSwitch lens={lens} onChange={setLens} />
           </div>
           <ParkSwitcher view={view} onChange={go} />
         </div>
-        {/* 窄螢幕：段落捷徑放在切換鈕下面一列 */}
-        <nav aria-label="頁面段落" className="mx-auto flex max-w-7xl gap-x-4 border-t border-ink/5 px-4 py-1.5 text-[12px] text-ink-soft sm:px-6 lg:px-10 xl:hidden">
+        {/* 段落捷徑：一律放在園區切換鈕下面一列（使用者 2026/12/17：不要放在園區選項旁邊）；桌機置中對齊切換鈕，手機用短名稱 */}
+        <nav aria-label="頁面段落" className="mx-auto flex max-w-7xl gap-x-4 border-t border-ink/5 px-4 py-1.5 text-[12px] whitespace-nowrap text-ink-soft sm:gap-x-6 sm:px-6 sm:text-[13px] lg:justify-center lg:gap-x-8 lg:px-10">
           {SECTIONS.map((x) => (
-            <a key={x.id} href={`#${x.id}`} className="py-0.5 hover:text-ink">
-              {x.short}
+            <a key={x.id} href={`#${x.id}`} className="py-0.5 transition-colors duration-300 hover:text-ink">
+              <span className="sm:hidden">{x.short}</span>
+              <span className="hidden sm:inline">{x.name}</span>
             </a>
           ))}
         </nav>
