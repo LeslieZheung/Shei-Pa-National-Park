@@ -7,7 +7,7 @@ import { sourceLabel, type Source, type Species } from '../data/sheipaData'
 import { ALPINE_AREA, type SpeciesArea } from '../data/speciesIndex'
 import { ALPINE_PLANT_KINDS, ALPINE_SPECIES, alpinePageOf } from '../data/alpineSpecies'
 import { ALPINE_PAGES, type AlpinePage } from '../data/routes'
-import { PeaksPage, ResearchSection, SafetySection, SurveySection, ZoneSection } from './AlpinePages'
+import { GeologyPage, PeaksPage, SafetySection, SurveySection, ZoneSection } from './AlpinePages'
 import { CWA_OPEN_DATA, freshStation, type StationTemps } from '../data/stations'
 import type { ViewId } from '../data/views'
 import { EASE, fmtInt, RISE } from '../motion'
@@ -60,6 +60,7 @@ export function AlpineView({ page, onPage, temps, onGo }: { page: AlpinePage; on
         <>
           <HutSection />
           <SafetySection />
+          <CareSection />
         </>
       )}
       {page === 'plants' && (
@@ -77,12 +78,7 @@ export function AlpineView({ page, onPage, temps, onGo }: { page: AlpinePage; on
           <SurveySection />
         </>
       )}
-      {page === 'care' && (
-        <>
-          <ResearchSection />
-          <CareSection />
-        </>
-      )}
+      {page === 'geology' && <GeologyPage />}
       <Pager page={page} onPage={onPage} />
     </>
   )
@@ -183,7 +179,7 @@ const PAGE_BLURB: Record<AlpinePage, string> = {
   huts: '主要登山路線、山屋床位與入園、登山安全須知。',
   plants: '從冷杉林到高山草原，依海拔分帶的高山植物。',
   animals: '在三千公尺上下生活的哺乳類、鳥類與兩棲類，以及調查成果。',
-  care: '氣候變遷、遊客衝擊與雪霸處在高山的長期監測。',
+  geology: '雪山山脈的岩層與褶皺、大霸尖山怎麼來，以及翠池與從雪霸流出的四條大河。',
 }
 
 /* ---------- 主視覺：雪山主峰＋白色細線稜線與海拔刻度 ---------- */

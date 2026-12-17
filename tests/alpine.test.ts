@@ -221,7 +221,7 @@ test('新分頁資料（山岳、安全、植群、花期、調查、研究）�
   }
   // 桃山：路線頁資訊框寫 3133 是誤植，採介紹文的 3,325
   assert.equal(M.PEAKS.find((p) => p.name === '桃山')?.elevation, 3325)
-  for (const g of [...M.SAFETY, ...M.RESEARCH_TOPICS]) for (const f of g.facts) check(f, g.topic)
+  for (const g of [...M.SAFETY, ...M.GEOLOGY, ...M.WATER]) for (const f of g.facts) check(f, g.topic)
   for (const g of M.SURVEYS) for (const f of g.facts) check(f, g.group)
   for (const z of M.ZONES) for (const f of z.facts) check(f, z.name)
   for (const b of M.BLOOM) {

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import type { AlpineFact } from '../data/alpineData'
 import { useId, useState } from 'react'
-import { BLOOM, PEAKS, RESEARCH_TOPICS, SAFETY, SURVEYS, ZONES, type Peak } from '../data/alpineMore'
+import { BLOOM, GEOLOGY, PEAKS, SAFETY, SURVEYS, WATER, ZONES, type FactGroup, type Peak } from '../data/alpineMore'
 import { sourceLabel, type Source } from '../data/sheipaData'
 import { EASE, fmtInt, RISE } from '../motion'
 import { Expand } from './Expand'
@@ -234,22 +234,56 @@ export function SurveySection() {
 
 /* ---------- 保育與研究 ---------- */
 
-export function ResearchSection() {
+function GroupCards({ groups, one = false }: { groups: readonly FactGroup[]; one?: boolean }) {
   return (
-    <section aria-labelledby="research-al-title" className={wrap}>
-      <SectionTitle kicker="Research" title="高山正在改變" id="research-al-title">
-        雪霸處在雪山的長期觀測與研究。
-      </SectionTitle>
-      <div className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {RESEARCH_TOPICS.map((g) => (
-          <motion.div {...RISE} key={g.topic} className="rounded-tile border border-hair bg-surface p-5">
-            <p className="font-serif text-[1.1rem] font-semibold tracking-heading">{g.topic}</p>
-            <div className="mt-3">
-              <Facts facts={g.facts} />
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
+    <div className={`grid gap-3 ${one ? '' : 'mt-8 md:grid-cols-2'}`}>
+      {groups.map((g) => (
+        <motion.div {...RISE} key={g.topic} className="rounded-tile border border-hair bg-surface p-5 sm:p-6">
+          <p className="font-serif text-[1.15rem] font-semibold tracking-heading">{g.topic}</p>
+          <div className="mt-3">
+            <Facts facts={g.facts} show={3} />
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  )
+}
+
+/** 高山地質與水（使用者 2026/12/17：取代保育與研究） */
+export function GeologyPage() {
+  return (
+    <>
+      <section aria-labelledby="geo-title" className={wrap}>
+        <SectionTitle kicker="Geology" title="岩層、褶皺與碎石坡" id="geo-title">
+          雪山山脈是幾千萬年前的海底沉積，被板塊推擠抬升，又被冰凍與融雪一點一點雕成今天的樣子。
+        </SectionTitle>
+        <div className="mt-8 grid gap-3 md:grid-cols-2">
+          <figure className="overflow-hidden rounded-tile">
+            <Photo id="geology-dongba-strata" className="aspect-[16/10]" />
+            <PhotoCredit id="geology-dongba-strata" className="mt-2" />
+          </figure>
+          <figure className="overflow-hidden rounded-tile">
+            <Photo id="geology-xueshan-cirque" className="aspect-[16/10]" />
+            <PhotoCredit id="geology-xueshan-cirque" className="mt-2" />
+          </figure>
+        </div>
+        <GroupCards groups={GEOLOGY} />
+      </section>
+      <section aria-labelledby="water-title" className={wrap}>
+        <SectionTitle kicker="Water" title="高山湖泊與水源" id="water-title">
+          冰河留下的冰斗湖、會乾涸的高山水池，以及從雪霸流出的四條大河。
+        </SectionTitle>
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
+          <figure className="overflow-hidden rounded-tile lg:col-span-5">
+            <Photo id="lakes-alpine-pool" className="aspect-[4/3]" />
+            <PhotoCredit id="lakes-alpine-pool" className="mt-2" />
+          </figure>
+          <div className="lg:col-span-7">
+            <GroupCards groups={WATER.slice(0, 1)} one />
+          </div>
+        </div>
+        <GroupCards groups={WATER.slice(1)} />
+      </section>
+    </>
   )
 }

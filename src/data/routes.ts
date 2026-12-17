@@ -11,7 +11,7 @@ export const ALPINE_PAGES = [
   { id: 'huts', name: '登山與山屋', en: 'Routes & huts' },
   { id: 'plants', name: '高山植物', en: 'Alpine plants' },
   { id: 'animals', name: '高山動物', en: 'Alpine animals' },
-  { id: 'care', name: '保育與研究', en: 'Conservation' },
+  { id: 'geology', name: '地質與水', en: 'Geology & water' },
 ] as const
 
 export type AlpinePage = (typeof ALPINE_PAGES)[number]['id']

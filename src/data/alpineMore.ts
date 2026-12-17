@@ -358,57 +358,77 @@ export const SURVEYS: readonly { group: string; facts: readonly AlpineFact[] }[]
   },
 ]
 
-export const RESEARCH_TOPICS: readonly FactGroup[] = [
+/* 高山地質與水（使用者 2026/12/17：保育與研究內容太少，改做這兩個主題；雪霸處地質資源、水文與氣象、傳統地名頁原文） */
+export const GEOLOGY: readonly FactGroup[] = [
   {
-    topic: '氣候暖化與動物上移',
+    topic: '岩層與年代',
     facts: [
-      { text: '研究者擔心暖化下，愈高海拔的哺乳動物族群受到的影響愈大。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1641', quote: '當氣候溫暖化變化或其他人為干擾時，愈高海拔的哺乳動物族群受到影響將愈大' } },
-      { text: '鳥類往高處移動，除暖化外，也可能和植被變化、開發程度有關。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1748', quote: '除了全球暖化所造成的影響之外，和植被環境變化、開發程度的影響，也可能有關係' } },
+      { text: "雪山山脈的岩層多為始新世晚期至漸新世，約4,000萬到2,300萬年前。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/167', quote: "始新世晚期至漸新世的地層（距今約四千萬年至二千三百萬年）" } },
+      { text: "約500萬年前板塊碰撞造山，把這些岩層推擠抬升。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/167', quote: "在上新更新世（距今約五百萬年）的造山運動和板塊碰撞時期" } },
+      { text: "園區岩石以變質砂岩、硬頁岩及板岩為主。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/367', quote: "公園區內的岩類主要以變質砂岩、硬頁岩及板岩為主" } },
+      { text: "雪山地壘3,000公尺以上高山有51座，其中19座名列百岳。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/367', quote: "3,000公尺以上的高山就有51座，名列臺灣百岳者共有19座" } },
     ],
   },
   {
-    topic: '高山氣象站',
+    topic: '雪霸箱型褶皺',
     facts: [
-      { text: '2009 年 9 月 24 日在雪山主峰線設了圈谷、黑森林、三六九、哭坡頂四處氣象站。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1664', quote: '分別是圈谷氣象站、黑森林氣象站、三六九氣象站及枯坡頂氣象站' } },
-      { text: '設站後兩個雪季共遇到 71 場降雪。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1664', quote: '共遭逢71場降雪事件(以日統計值作為判斷依據)' } },
+      { text: "雪霸箱型褶皺的形狀像注音符號「ㄇ」。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/167', quote: "褶皺的形態很像中文注音符號的〝ㄇ〞" } },
+      { text: "褶皺軸向南傾，傾角約16度。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/167', quote: "向南傾（plunge），其傾角約16度" } },
+      { text: "褶皺的成因可比喻成推動客廳地毯時擠出的皺摺。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/167', quote: "就如同客廳地板上面的地毯" } },
+      { text: "從雪山東峰可清楚看到品田山岩層急轉彎的盒狀褶皺。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/367', quote: "可清楚地看到品田山的岩層有急遽轉彎的盒狀褶皺" } },
     ],
   },
   {
-    topic: '物候監測',
+    topic: '大霸尖山',
     facts: [
-      { text: '觀察開花等物候資訊，可以了解環境變遷與暖化對物種的影響。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1747', quote: '觀察物候資訊，亦可瞭解環境變遷乃至於暖化對物種造成的影響' } },
-      { text: '一年中盛花的種數會隨溫度升高而增加。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1747', quote: '一年之間植物盛花期種數總隨著溫度升高而增加' } },
+      { text: "大霸尖山頂是厚層變質砂岩，屬白冷層頂部青山段。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/163', quote: "山頂則以厚層變質砂岩為主，此層即白冷層頂部的青山段砂岩" } },
+      { text: "大霸岩層近乎水平，因為剛好位在雪霸背斜的軸部。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/163', quote: "主要是因此岩層恰位於雪霸背斜的軸部位置" } },
+      { text: "節理加上結冰楔裂，長時間後形成大霸上窄下寬的疊狀山形。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/163', quote: "經過長時間後，遂形成上狹下寬的疊狀地形" } },
+      { text: "大霸尖山高3,492公尺，舊誌稱「熬酒桶山」。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/367', quote: "臺灣舊誌稱為「熬酒桶山」" } },
     ],
   },
   {
-    topic: 'GLORIA 高山植物監測',
+    topic: '冰凍風化與碎石坡',
     facts: [
-      { text: '民國 97～99 年依 GLORIA 標準在臺灣高山選 5 個區域、每區 3 座山峰建立長期監測資料（頁面未列出是否含雪山）。', source: { url: 'https://www.forest.gov.tw/report/0003376', quote: '在台灣本島高海拔山區選擇5個符合GLORIA標準的目標區域以及各區域內適合調查所需的3座山峰', note: '林業保育署 研究報告摘要' } },
+      { text: "雪山2號圈谷最低處約3,630公尺，是臺灣最高的高山圈谷。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/166', quote: "圈谷最低處海拔高度約3,630公尺，是台灣高度最高的高山圈谷" } },
+      { text: "圈谷兩側布滿碎石，是冰緣區冰風化作用的產物。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/166', quote: "全都布滿了碎石，這是冰緣區冰風化作用的產物" } },
+      { text: "翠池旁的碎石坡，是冰河離開後寒凍風化崩裂而成。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/165', quote: "碎石坡是冰河離開雪山後寒凍風化作用所崩裂的碎石堆" } },
+      { text: "主峰往翠池的碎石坡上發現過陽隧足化石。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1748', quote: "主峰往翠池碎石坡上的陽隧足化石" } },
+      { text: "泰雅語稱雪山Hagay，意思是礫石，來自山體崩落的碎石。", source: { url: 'https://www.spnp.gov.tw/ch/florafauna/traditional-place-names/573', quote: "Hagay族語解為「礫石」" } },
+    ],
+  },
+]
+
+export const WATER: readonly FactGroup[] = [
+  {
+    topic: '翠池',
+    facts: [
+      { text: "翠池海拔3,520公尺，是臺灣海拔最高的高山湖泊。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/165', quote: "海拔3,520公尺，是台灣海拔最高的高山湖泊" } },
+      { text: "雪霸處另一頁寫翠池標高 3,530 公尺，兩頁差 10 公尺。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/368', quote: "全島最高水池——翠池(標高3,530公尺)" } },
+      { text: "翠池是冰斗湖，最早由學者鹿野忠雄於1934年判定。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/165', quote: "第一個發現翠池是冰斗湖的學者是鹿野忠雄" } },
+      { text: "翠池很小，長寬都不到30公尺。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/165', quote: "翠池長寬不到30公尺" } },
+      { text: "中臺灣大河大安溪的源頭就在翠池。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/165', quote: "中台灣的大河－大安溪源頭正在這裏" } },
+      { text: "翠池周圍是臺灣最大的玉山圓柏喬木純林。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/geological-resources/165', quote: "翠池周圍是台灣最大的玉山圓柏喬木純林" } },
     ],
   },
   {
-    topic: '外來植物',
+    topic: '其他水池與登山水源',
     facts: [
-      { text: '雪東線步道記錄到外來植物 7 科 13 屬 16 種。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1673', quote: '外來植物於本地區共記錄7科13屬16種' } },
-      { text: '薺、貓兒菊、大扁雀麥已從登山口擴展到約 3,100 公尺的三六九山莊。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1673', quote: '已從登山口附近擴展至海拔約3,100 m的三六九山莊' } },
-      { text: '外來植物擴散主因是人為擾動，種子隨山友被帶往高處，需要長期監測。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1673', quote: '隨著山友之造訪，植物種子也因此被帶往較高海拔之區域' } },
+      { text: "園區還有下翠池、志佳陽大山東南坡的瓢簞池（乳羊池）、武陵四秀的新達池等。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/368', quote: "位於志佳陽大山東南坡的瓢簞池(又名乳羊池)" } },
+      { text: "翠池、新達池、瓢簞池是高山縱走時重要的水源。", source: { url: 'https://www.spnp.gov.tw/ch/startplan/research-reports/538', quote: "被當作高山縱走或登山健行的重要水源，例如：翠池、新達池、瓢簞池等" } },
+      { text: "調查的高山水域中，只有翠池終年有水，其他都會完全乾枯。", source: { url: 'https://www.spnp.gov.tw/ch/startplan/research-reports/538', quote: "除翠池終年有水外，其他都是會完全乾枯的" } },
+      { text: "泰雅語新達池＝bsilung Sqsya，意思是水潭、水源處。", source: { url: 'https://www.spnp.gov.tw/ch/florafauna/traditional-place-names/679', quote: "bsilung水潭及集水的地方、Sqsya水源處" } },
+      { text: "弓水池泰雅語ulay，意思是地下湧泉水。", source: { url: 'https://www.spnp.gov.tw/ch/florafauna/traditional-place-names/685', quote: "ulay地下湧泉水之意" } },
+      { text: "雪山溪北側的水源來自大霸尖山底下。", source: { url: 'https://www.spnp.gov.tw/ch/florafauna/traditional-place-names/657', quote: "雪溪北側水源於大霸尖山底" } },
     ],
   },
   {
-    topic: '遊客衝擊',
+    topic: '四大流域與雨量',
     facts: [
-      { text: '山莊附近多樣性指數最低，可能和人為活動頻繁有關。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1713', quote: '此或顯示人為活動頻度高造成動物物種減少' } },
-      { text: '山羌、長鬃山羊、獼猴的活動模式在假日與非假日沒有差別。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1713', quote: '其活動模式於假日跟非假日沒有分別' } },
-      { text: '369 山莊的廚餘堆讓部分酒紅朱雀冬天不下山，影響正常遷移。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1711', quote: '這樣傾倒廚餘的行為，也影響到酒紅朱雀的正常遷移行為' } },
-      { text: '國家公園內禁止在非指定地點丟棄廚餘等垃圾，違者可處罰鍰 1,500 元。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1711', quote: '違者可處罰鍰1500元' } },
-      { text: '高山植物承受不了人為踩踏與攀摘。', source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1747', quote: '卻承受不了人為的踩踏攀摘' } },
-    ],
-  },
-  {
-    topic: '水鹿與林木',
-    facts: [
-      { text: '林務局研究指出高海拔水鹿吃樹皮、樹葉比例不高，對喬木影響很小（非雪山專題研究）。', source: { url: 'https://www.forest.gov.tw/report/0000146', quote: '由高海拔及中高海拔地區台灣水鹿食用樹皮及樹葉的比例不高', note: '林業保育署 研究報告摘要' } },
-      { text: '水鹿對林木的破壞主要來自公鹿磨角，可能讓幼樹環狀剝皮而死。', source: { url: 'https://www.forest.gov.tw/report/0000146', quote: '常使得幼樹因遭到環狀剝皮而死亡', note: '林業保育署 研究報告摘要' } },
+      { text: "山脈把河流分成四個流域：淡水河、大甲溪、大安溪，以及西北隅的頭前溪上游。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/368', quote: "東北方為淡水河本源的集水區，東南側為大甲溪流域，西部為大安溪流域" } },
+      { text: "大安溪流域幾乎占了雪霸園區一半面積。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/368', quote: "大安溪流域幾乎佔了雪霸園區一半的面積" } },
+      { text: "園區年雨量約1,500到3,000毫米。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/368', quote: "年雨量平均約為1,500毫米到3,000毫米不等" } },
+      { text: "高山地區即使最熱的七月，也記錄過零下3.2℃。", source: { url: 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/368', quote: "在最熱的七月亦有零下3.2℃的記錄" } },
     ],
   },
 ]

@@ -151,7 +151,7 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
   for (const c of CIRQUES) if (c.photo) used.add(c.photo)
   for (const x of PEAKS) if (x.photo) used.add(x.photo)
   for (const h of HUTS) if (h.photo) used.add(h.photo)
-  for (const id of ['alpine-summit-snow', 'alpine-daba', 'alpine-taoshan-hut']) used.add(id)
+  for (const id of ['alpine-summit-snow', 'alpine-daba', 'alpine-taoshan-hut', 'geology-dongba-strata', 'geology-xueshan-cirque', 'lakes-alpine-pool']) used.add(id)
   for (const ph of ALL_PHOTOS) {
     const file = new URL(`public/photos/${ph.file}`, root)
     assert.ok(existsSync(file), ph.file)
