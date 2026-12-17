@@ -50,9 +50,9 @@ export function Facts({ facts, onDark = false, show = 2 }: { facts: readonly Alp
 
 const wrap = 'mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-10'
 
-/** 山的照片：預設收起，點「看照片」才展開（沒有照片的山不顯示按鈕） */
+/** 山的照片：預設打開（使用者 2026/12/17），要收起自己按（沒有照片的山不顯示按鈕） */
 function PeakPhoto({ p }: { p: Peak }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const id = useId()
   if (!p.photo) return null
   return (
