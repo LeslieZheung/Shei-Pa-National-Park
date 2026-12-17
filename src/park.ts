@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { DEFAULT_ALPINE_PAGE, formatHash, parseHash, type AlpinePage, type Route } from './data/routes'
+import { formatHash, parseHash, type Route } from './data/routes'
 import { DEFAULT_VIEW, isViewId, type ViewId } from './data/views'
 
 /** localStorage 的鍵；index.html 開頁前那段小程式也用同一個字 */
@@ -16,7 +16,7 @@ function readStoredView(): ViewId {
 }
 
 function readRoute(): Route {
-  return parseHash(window.location.hash) ?? { view: readStoredView(), page: DEFAULT_ALPINE_PAGE }
+  return parseHash(window.location.hash) ?? { view: readStoredView(), page: 'overview' }
 }
 
 /**
@@ -57,8 +57,8 @@ export function useView() {
     setRoute(next)
   }, [])
 
-  const setView = useCallback((view: ViewId) => go({ view, page: DEFAULT_ALPINE_PAGE }), [go])
-  const setPage = useCallback((page: AlpinePage) => go({ view: 'alpine', page }), [go])
+  const setView = useCallback((view: ViewId) => go({ view, page: 'overview' }), [go])
+  const setPage = useCallback((view: ViewId, page: string) => go({ view, page }), [go])
 
   return { view: route.view, page: route.page, setView, setPage }
 }

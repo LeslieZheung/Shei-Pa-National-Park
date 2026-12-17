@@ -230,3 +230,29 @@ test('新分頁資料（山岳、安全、植群、花期、調查、研究）�
   }
   assert.ok(M.SAFETY.some((g) => g.facts.some((f) => f.text.includes('高山症'))))
 })
+
+test('遊憩區主題分頁：網址、出處都是官方網站、照片存在', async () => {
+  const R = await import('../src/data/routes.ts')
+  const P = await import('../src/data/parkPages.ts')
+  const { PHOTOS } = await import('../src/data/photos.ts')
+  assert.deepEqual(R.parseHash('#/xuejian/bats'), { view: 'xuejian', page: 'bats' })
+  assert.deepEqual(R.parseHash('#/xuejian/nope'), { view: 'xuejian', page: 'overview' })
+  assert.deepEqual(R.parseHash('#/xuejian'), { view: 'xuejian', page: 'overview' })
+  assert.equal(R.formatHash({ view: 'xuejian', page: 'bats' }), '#/xuejian/bats')
+  assert.equal(R.formatHash({ view: 'xuejian', page: 'overview' }), '#/xuejian')
+  assert.equal(R.formatHash({ view: 'home', page: 'overview' }), '#/')
+  const ok = /^https:\/\/([a-z0-9-]+\.)*(gov\.tw|nmns\.edu\.tw|tesri\.gov\.tw)\//
+  for (const [park, ts] of Object.entries(P.PARK_TOPICS)) {
+    const ids = new Set<string>()
+    for (const t of ts ?? []) {
+      assert.ok(/^[a-z]+$/.test(t.id) && t.id !== 'overview' && !ids.has(t.id), `${park} ${t.id}`)
+      ids.add(t.id)
+      assert.ok(t.facts.length >= 5, `${park}/${t.id} 內容太少`)
+      for (const f of [...t.facts, ...t.stats]) {
+        assert.match(f.source.url, ok, `${park}/${t.id} ${f.source.url}`)
+        assert.ok((f.source.quote ?? '').length >= 4, `${park}/${t.id} 沒有原文`)
+      }
+      for (const id of t.photos) assert.ok(id in PHOTOS, id)
+    }
+  }
+})

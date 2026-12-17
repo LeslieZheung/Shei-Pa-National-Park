@@ -11,6 +11,7 @@ import { WENSHUI_SPECIES } from '../src/data/wenshuiSpecies.ts'
 import { ALPINE_SPECIES } from '../src/data/alpineSpecies.ts'
 import { CIRQUES, HUTS } from '../src/data/alpineData.ts'
 import { PEAKS } from '../src/data/alpineMore.ts'
+import { PARK_TOPICS } from '../src/data/parkPages.ts'
 import { WENSHUI } from '../src/data/wenshuiData.ts'
 import { STATIONS, parkStationTemp, parseStationTemps } from '../src/data/stations.ts'
 
@@ -150,6 +151,7 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
   for (const sp of ALPINE_SPECIES) used.add(sp.photo)
   for (const c of CIRQUES) if (c.photo) used.add(c.photo)
   for (const x of PEAKS) if (x.photo) used.add(x.photo)
+  for (const ts of Object.values(PARK_TOPICS)) for (const t of ts ?? []) for (const id of t.photos) used.add(id)
   for (const h of HUTS) if (h.photo) used.add(h.photo)
   for (const id of ['alpine-summit-snow', 'alpine-daba', 'alpine-taoshan-hut', 'geology-dongba-strata', 'geology-xueshan-cirque', 'lakes-alpine-pool']) used.add(id)
   for (const ph of ALL_PHOTOS) {

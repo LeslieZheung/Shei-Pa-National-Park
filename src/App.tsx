@@ -25,7 +25,8 @@ import { useForestWeather } from './hooks/useForestWeather'
 import { useStationTemps } from './hooks/useStationTemps'
 import { useLens } from './lens'
 import { useView } from './park'
-import { ALPINE_PAGES, type AlpinePage } from './data/routes'
+import { pagesOf, type AlpinePage } from './data/routes'
+import { TopicCards, TopicView } from './components/TopicView'
 import { alpinePageOf } from './data/alpineSpecies'
 
 
@@ -61,6 +62,7 @@ export default function App() {
   const park = isParkId(view) ? PARK_BY_ID[view] : null
   const weather = useForestWeather()
   const temps = useStationTemps()
+  const pages = pagesOf(view)
   const SECTIONS = view === 'home' ? HOME_SECTIONS : view === 'wenshui' ? WENSHUI_SECTIONS : PARK_SECTIONS
 
   /** 換畫面：從頁面中段切過去時回到最上面 */
@@ -73,18 +75,18 @@ export default function App() {
   )
   /** 高海拔區換分頁：回到最上面 */
   const goPage = useCallback(
-    (p: AlpinePage) => {
-      setPage(p)
+    (p: string) => {
+      setPage(view, p)
       window.scrollTo({ top: 0, behavior: window.scrollY > 200 ? 'smooth' : 'auto' })
     },
-    [setPage],
+    [setPage, view],
   )
   /** 從首頁、汶水跳到某一區的物種卡：先切到那一區，等代表物種掛上去再叫它打開 */
   const goSpecies = useCallback(
     (id: string) => {
       const hit = findAnySpecies(id)
       if (!hit) return
-      if (hit.park.id === 'alpine') setPage(alpinePageOf(hit.species))
+      if (hit.park.id === 'alpine') setPage('alpine', alpinePageOf(hit.species))
       else setView(hit.park.id)
       // 換畫面有 0.4 秒淡出淡入：等代表物種區塊出現（最多 2 秒）
       const t0 = performance.now()
@@ -116,12 +118,12 @@ export default function App() {
           <ParkSwitcher view={view} onChange={go} />
         </div>
         {/* 段落捷徑：一律放在園區切換鈕下面一列（使用者 2026/12/17：不要放在園區選項旁邊）；桌機置中對齊切換鈕，手機用短名稱 */}
-        {view === 'alpine' ? (
-          <nav aria-label="高海拔區分頁" className="mx-auto flex max-w-7xl gap-x-4 overflow-x-auto border-t border-ink/5 px-4 py-1.5 text-[12px] whitespace-nowrap text-ink-soft [scrollbar-width:none] sm:gap-x-6 sm:px-6 sm:text-[13px] lg:justify-center lg:gap-x-7 lg:px-10">
-            {ALPINE_PAGES.map((x) => (
+        {pages ? (
+          <nav aria-label="分頁" className="mx-auto flex max-w-7xl gap-x-4 overflow-x-auto border-t border-ink/5 px-4 py-1.5 text-[12px] whitespace-nowrap text-ink-soft [scrollbar-width:none] sm:gap-x-6 sm:px-6 sm:text-[13px] lg:justify-center lg:gap-x-7 lg:px-10">
+            {pages.map((x) => (
               <a
                 key={x.id}
-                href={x.id === 'overview' ? '#/alpine' : `#/alpine/${x.id}`}
+                href={x.id === 'overview' ? `#/${view}` : `#/${view}/${x.id}`}
                 aria-current={page === x.id ? 'page' : undefined}
                 onClick={(e) => {
                   e.preventDefault()
@@ -159,7 +161,7 @@ export default function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={park ? 'park' : view === 'alpine' ? `alpine-${page}` : view}
+            key={pages ? `${view}-${page}` : view}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -167,11 +169,13 @@ export default function App() {
           >
             {view === 'home' && <HomeView lens={lens} onGo={go} onSpecies={goSpecies} />}
             {view === 'wenshui' && <WenshuiView onGo={go} onSpecies={goSpecies} />}
-            {view === 'alpine' && <AlpineView page={page} onPage={goPage} temps={temps} onGo={go} />}
-            {park && (
+            {view === 'alpine' && <AlpineView page={page as AlpinePage} onPage={goPage} temps={temps} onGo={go} />}
+            {park && page !== 'overview' && <TopicView view={park.id} page={page} onPage={goPage} />}
+            {park && page === 'overview' && (
               <>
                 <Hero park={park} weather={weather} temps={temps} />
                 <RidgeBand park={park} />
+                <TopicCards view={park.id} onPage={goPage} />
                 <VerticalTransect park={park} temps={temps} />
                 <LandscapeSection park={park} />
                 <SpeciesSection park={park} onPark={go} />

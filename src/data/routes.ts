@@ -2,6 +2,7 @@
    用 hash 網址（#/alpine/weather）：GitHub Pages 沒有伺服器端路由，hash 重新整理不會 404，也能直接分享某一頁。
    其他畫面也寫成 #/wuling 這種形式；不是 #/ 開頭的 hash（頁內錨點、舊連結）一律不理。 */
 import { isViewId, type ViewId } from './views.ts'
+import { topicsOf } from './parkPages.ts'
 
 export const ALPINE_PAGES = [
   { id: 'overview', name: '總覽', en: 'Overview' },
@@ -21,7 +22,15 @@ export function isAlpinePage(v: unknown): v is AlpinePage {
   return typeof v === 'string' && ALPINE_PAGES.some((p) => p.id === v)
 }
 
-export type Route = { view: ViewId; page: AlpinePage }
+/** 有子分頁的畫面：高海拔區＋有主題頁的遊憩區（總覽＝原本整頁） */
+export type PageDef = { id: string; name: string; en: string }
+export function pagesOf(view: ViewId): readonly PageDef[] | null {
+  if (view === 'alpine') return ALPINE_PAGES
+  const t = topicsOf(view)
+  return t && t.length ? [{ id: 'overview', name: '總覽', en: 'Overview' }, ...t.map((x) => ({ id: x.id, name: x.name, en: x.id }))] : null
+}
+
+export type Route = { view: ViewId; page: string }
 
 /** '#/alpine/weather' → { view: 'alpine', page: 'weather' }；看不懂（含頁內錨點 #species）回 null */
 export function parseHash(hash: string): Route | null {
@@ -29,11 +38,12 @@ export function parseHash(hash: string): Route | null {
   if (!m) return null
   const view = m[1] ?? 'home'
   if (!isViewId(view)) return null
-  const page = view === 'alpine' && isAlpinePage(m[2]) ? m[2] : DEFAULT_ALPINE_PAGE
+  const pages = pagesOf(view)
+  const page = pages && pages.some((p) => p.id === m[2]) ? (m[2] as string) : 'overview'
   return { view, page }
 }
 
 export function formatHash(r: Route): string {
-  if (r.view === 'alpine') return r.page === DEFAULT_ALPINE_PAGE ? '#/alpine' : `#/alpine/${r.page}`
-  return r.view === 'home' ? '#/' : `#/${r.view}`
+  if (r.view === 'home') return '#/'
+  return pagesOf(r.view) && r.page !== 'overview' ? `#/${r.view}/${r.page}` : `#/${r.view}`
 }
