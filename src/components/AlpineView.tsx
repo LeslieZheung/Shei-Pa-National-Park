@@ -440,8 +440,7 @@ function HutCard({ h, onClose, style, sheet }: { h: Hut; onClose: () => void; st
   )
 }
 
-function HutMap() {
-  const [sel, setSel] = useState<string | null>(null)
+function HutMap({ sel, setSel }: { sel: string | null; setSel: (n: string | null) => void }) {
   const mobile = useIsMobile()
   const hut = HUTS.find((h) => h.name === sel) ?? null
   useEffect(() => {
@@ -449,7 +448,7 @@ function HutMap() {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSel(null)
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [sel])
+  }, [sel, setSel])
   let cardStyle: CSSProperties | undefined
   if (hut) {
     const [x, y] = px(hut.lon, hut.lat)
@@ -528,11 +527,21 @@ function HutMap() {
   )
 }
 
-function HutRow({ h }: { h: Hut }) {
+function HutRow({ h, on, onPick }: { h: Hut; on: boolean; onPick: () => void }) {
   return (
     <tr className="border-t border-hair align-top">
       <th scope="row" className="py-2.5 pr-3 text-left font-serif font-semibold tracking-heading">
-        {h.name}
+        <button
+          type="button"
+          aria-pressed={on}
+          onClick={(e) => {
+            e.stopPropagation()
+            onPick()
+          }}
+          className={`inline-flex items-center gap-1.5 text-left underline decoration-current/20 underline-offset-4 transition-colors duration-300 hover:text-primary hover:decoration-current ${on ? 'text-accent' : ''}`}
+        >
+          {h.name}
+        </button>
         {h.notice && <p className="mt-0.5 font-sans text-[11px] font-normal tracking-normal text-ink-soft">{h.notice}</p>}
       </th>
       <td className="figure py-2.5 pr-3 text-right">{fmtInt.format(h.elevation)}</td>
@@ -543,6 +552,7 @@ function HutRow({ h }: { h: Hut }) {
 
 function HutSection() {
   const huts = [...HUTS].sort((a, b) => b.elevation - a.elevation)
+  const [sel, setSel] = useState<string | null>(null)
   return (
     <section aria-labelledby="huts-title" id="huts" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-10 sm:px-6 lg:px-10">
       <SectionTitle kicker="Routes & huts" title="路線與山屋床位" id="huts-title">
@@ -575,11 +585,11 @@ function HutSection() {
 
       <div className="mt-12 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <HutMap />
+          <HutMap sel={sel} setSel={setSel} />
         </div>
         <div className="lg:col-span-5">
           <table className="w-full text-[13px]">
-            <caption className="mb-2 text-left text-[12px] text-ink-soft">依海拔由高到低</caption>
+            <caption className="mb-2 text-left text-[12px] text-ink-soft">依海拔由高到低；點山屋名稱看照片與資料</caption>
             <thead>
               <tr className="text-[11px] text-ink-soft">
                 <th scope="col" className="pb-2 text-left font-normal">山屋</th>
@@ -587,7 +597,7 @@ function HutSection() {
                 <th scope="col" className="pb-2 text-right font-normal">床位</th>
               </tr>
             </thead>
-            <Expand as="tbody" items={huts} show={6} unit="座山屋" render={(h) => <HutRow key={h.name} h={h} />} />
+            <Expand as="tbody" items={huts} show={6} unit="座山屋" render={(h) => <HutRow key={h.name} h={h} on={sel === h.name} onPick={() => setSel(sel === h.name ? null : h.name)} />} />
           </table>
           <p className="mt-3 text-[11px] leading-relaxed text-ink-soft">
             出處：
