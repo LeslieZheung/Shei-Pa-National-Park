@@ -40,7 +40,7 @@ const HOME_SECTIONS = [
 ]
 const WENSHUI_SECTIONS = [
   { id: 'research', name: '研究光桌', short: '研究' },
-  { id: 'trails', name: '環湖步道', short: '步道' },
+  { id: 'garden', name: '原生植物園區', short: '植物' },
   { id: 'species', name: '園區生物', short: '生物' },
   { id: 'sources', name: '資料來源', short: '來源' },
 ]

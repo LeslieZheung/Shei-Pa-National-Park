@@ -16,6 +16,7 @@ const NEWS_ACCESS = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/2842'
 const EVENT_ACCESS = 'https://www.spnp.gov.tw/ch/titlelist/events-calendar/1603'
 const NEWS_BEAR = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/3834'
 const NEWS_HYNOBIUS = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/2851'
+const NEWS_GARDEN = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/3689'
 const SALMON_HABITAT = 'https://www.spnp.gov.tw/ch/titlelist/habitat-ecology/127'
 
 export type Wenshui = {
@@ -29,7 +30,8 @@ export type Wenshui = {
   /** 汶水不在國家公園範圍內（官方原文） */
   outside: Fact
   facts: readonly { label: string; value: string; unit?: string; fact: Fact }[]
-  trail: { name: string; km: number; fact: Fact }
+  /** 原生植物園區：照片＋從外來植栽換成原生植物的經過（雪霸處新聞 3689） */
+  garden: { photo: 'wenshui-lake'; lead: Fact; steps: readonly { when: string; title: string; fact: Fact }[] }
 }
 
 export const WENSHUI: Wenshui = {
@@ -75,13 +77,40 @@ export const WENSHUI: Wenshui = {
       },
     },
   ],
-  trail: {
-    name: '汶水園區無障礙步道',
-    km: 0.96,
-    fact: {
-      text: '這條 960 公尺的無障礙步道串連園區各景點：內圈是葫蘆形的環湖步道，外圈是聯外道路，各出入口都有步道相連。',
-      source: { url: EVENT_ACCESS, quote: '內圈為葫蘆形的環湖步道、外圈則為聯外道路，各出入口皆有步道連接' },
+  garden: {
+    photo: 'wenshui-lake',
+    lead: {
+      text: '雪霸處計畫把汶水園區打造成「原生植物園區」，讓生態教育直接延伸到戶外教室，給學校教學與遊客認識原生植物。',
+      source: { url: NEWS_GARDEN, quote: '雪霸處計畫將汶水園區打造為「原生植物園區」' },
     },
+    steps: [
+      {
+        when: '民國 89 年',
+        title: '管理處搬到汶水',
+        fact: { text: '雪霸處從民國 89 年搬到苗栗汶水園區，到現在已經超過 25 年。', source: { url: NEWS_GARDEN, quote: '自民國89年雪霸處搬遷至苗栗汶水園區已逾25載' } },
+      },
+      {
+        when: '早期到近年',
+        title: '外來植栽與褐根病',
+        fact: {
+          text: '早期為了景觀多種外來的歸化植物，近年受到褐根病侵襲，出現枯死的危機。',
+          source: { url: NEWS_GARDEN, quote: '早期因環境景觀需求多採用外來歸化種植栽，近年因褐根病侵襲引發枯死危機' },
+        },
+      },
+      {
+        when: '111 年起',
+        title: '適地適木的生態修復',
+        fact: {
+          text: '委託中興大學森林系邱清安教授規劃，照「適地適木」的原則，逐步移除生病的植株，改種適合臺灣中北部的原生植物。',
+          source: { url: NEWS_GARDEN, quote: '逐步汰除罹病植株，改植臺灣中北部合適的原生植物' },
+        },
+      },
+      {
+        when: '現在',
+        title: '近 200 種原生植物',
+        fact: { text: '園區目前已經有將近 200 種原生植物。', source: { url: NEWS_GARDEN, quote: '截至目前，園區已有近200種原生植物' } },
+      },
+    ],
   },
 
 }

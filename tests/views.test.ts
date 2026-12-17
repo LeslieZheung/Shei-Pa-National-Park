@@ -46,12 +46,12 @@ test('汶水：每一個事實都有雪霸處出處與原文；海拔＝遊客�
   assert.match(WENSHUI.elevation!.source.quote, /241公尺/)
   checkFact(WENSHUI.intro, 'intro')
   checkFact(WENSHUI.outside, 'outside')
-  checkFact(WENSHUI.trail.fact, 'trail')
+  checkFact(WENSHUI.garden.lead, 'garden')
+  for (const s of WENSHUI.garden.steps) checkFact(s.fact, s.title)
   checkFact(PARK_SPAN, 'PARK_SPAN')
   for (const f of WENSHUI.facts) checkFact(f.fact, f.label)
   // 數字跟原文對得上
-  assert.ok(WENSHUI.trail.fact.source.quote.includes('葫蘆形'))
-  assert.equal(WENSHUI.trail.km, 0.96)
+  assert.ok(WENSHUI.garden.steps.some((s) => s.fact.source.quote.includes('近200種原生植物')))
   assert.ok(WENSHUI.facts.find((f) => f.label === '無障礙步道')?.fact.source.quote.includes('960公尺'))
 })
 

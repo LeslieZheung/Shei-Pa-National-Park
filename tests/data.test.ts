@@ -8,6 +8,7 @@ import { ALL_PHOTOS, PHOTOS } from '../src/data/photos.ts'
 import { PARK_IDS, PARKS, RIDGE_POINT_COUNT, RIDGE_VIEWBOX, isParkId, lerpRidge, ridgePath } from '../src/data/sheipaData.ts'
 import { TREES } from '../src/data/forestryData.ts'
 import { WENSHUI_SPECIES } from '../src/data/wenshuiSpecies.ts'
+import { WENSHUI } from '../src/data/wenshuiData.ts'
 import { STATIONS, parkStationTemp, parseStationTemps } from '../src/data/stations.ts'
 
 const root = new URL('../', import.meta.url)
@@ -136,11 +137,12 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
   const used = new Set<string>()
   for (const p of PARKS) {
     used.add(p.photos.hero)
-    if (p.photos.second) used.add(p.photos.second)
+    used.add(p.landscape.photo)
     for (const s of p.species) used.add(s.photo)
   }
   for (const t of TREES) used.add(t.photo)
   used.add('wenshui-visitor-center')
+  used.add(WENSHUI.garden.photo)
   for (const sp of WENSHUI_SPECIES) used.add(sp.photo)
   for (const ph of ALL_PHOTOS) {
     const file = new URL(`public/photos/${ph.file}`, root)
@@ -254,4 +256,18 @@ test('今日天氣的單一氣溫只用該區自己的測站；缺測、太舊�
   assert.equal(parseStationTemps({ fetchedAt: '2026-12-15T03:16:35Z', stations: [], forecasts: [{ id: 'X999', name: 'x', points: [['2026-12-15T11:00:00+08:00', 1]] }] }), null)
   // 每一區都有自己的測站
   for (const p of PARKS) assert.ok(STATIONS.some((s) => s.park === p.id), p.id)
+})
+
+test('風景區塊：三區都有照片與官方原文；照片跟主視覺不同；不再有主色、點綴色對照（使用者 2026/12/17）', () => {
+  for (const p of PARKS) {
+    const l = p.landscape
+    assert.ok(PHOTOS[l.photo], `${p.id} 風景照不存在`)
+    assert.notEqual(l.photo, p.photos.hero, p.id)
+    assert.ok(l.title.trim() && l.text.trim(), p.id)
+    assert.ok(l.source.quote.trim().length >= 10, p.id)
+    assert.ok(new URL(l.source.url).hostname.endsWith('spnp.gov.tw'), p.id)
+    assert.ok(!('colorNames' in p), p.id)
+  }
+  // 觀霧原本那張有遊樂區浮水印，換掉了
+  assert.ok(!('guanwu-holy-ridge' in PHOTOS))
 })

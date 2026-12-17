@@ -150,11 +150,11 @@ export type Park = {
   fullName: string
   en: string
   keywords: readonly string[]
-  /** 主色、強調色的中文名稱（對照表） */
-  colorNames: { primary: string; accent: string }
   tokens: ThemeTokens
-  /** 主視覺與第二張風景照（photos.ts） */
-  photos: { hero: PhotoId; second: PhotoId | null }
+  /** 主視覺照片（photos.ts） */
+  photos: { hero: PhotoId }
+  /** 風景：一張代表性的風景或溪谷照片＋一段官方原文改寫的說明 */
+  landscape: { photo: PhotoId; title: string; text: string; source: Source & { quote: string } }
   /** 直排短句（主視覺角落） */
   verse: string
   /** 園區引言（依官方介紹改寫） */
@@ -692,9 +692,14 @@ const WULING: Park = {
   fullName: '武陵遊憩區',
   en: 'Wuling',
   keywords: ['七家灣溪', '櫻花鉤吻鮭', '秋楓'],
-  colorNames: { primary: '深溪谷青綠', accent: '鮭魚紅／楓葉橘' },
   tokens: { primary: '#264e46', accent: '#c86d51', glowA: 'rgb(38 78 70 / 0.1)', glowB: 'rgb(200 109 81 / 0.09)' },
-  photos: { hero: 'wuling-stream', second: 'wuling-autumn' },
+  photos: { hero: 'wuling-stream' },
+  landscape: {
+    photo: 'wuling-autumn',
+    title: '七家灣溪谷的秋色',
+    text: '七家灣溪兩岸有臺灣赤楊、臺灣紅榨槭、楓香、青楓等紅葉植物；到了秋天，溪谷被染成紅黃繽紛的顏色。',
+    source: { url: W, quote: '在秋季時，各種植物會渲染出紅黃繽紛的色彩，十分美麗' },
+  },
   verse: '溪水冷冽　鮭影浮沉',
   intro: {
     text: '武陵地區海拔 1,750 公尺以上，七家灣溪終年冷冽清澈，是冰河時期遺留的臺灣櫻花鉤吻鮭最主要的家；北側的品田、池有、桃山與喀拉業四座高山，並稱「武陵四秀」。',
@@ -957,9 +962,14 @@ const GUANWU: Park = {
   fullName: '觀霧遊憩區',
   en: 'Guanwu',
   keywords: ['雲霧檜木林', '聖稜線', '山椒魚'],
-  colorNames: { primary: '雲霧冷杉藍灰', accent: '薄霧銀藍' },
   tokens: { primary: '#3b4d59', accent: '#8fa3b0', glowA: 'rgb(59 77 89 / 0.1)', glowB: 'rgb(255 255 255 / 0.9)' },
-  photos: { hero: 'guanwu-sea-of-clouds', second: 'guanwu-holy-ridge' },
+  photos: { hero: 'guanwu-sea-of-clouds' },
+  landscape: {
+    photo: 'guanwu-zhenshan',
+    title: '觀霧最高峰：榛山',
+    text: '榛山海拔 2,489 公尺，是觀霧的最高峰；山頂視野開闊，可以眺望整個雪霸國家公園和雪山山脈的聖稜線。',
+    source: { url: `${SPNP_NEWS}3613`, quote: '榛山海拔2,489公尺，山頂視野開闊，可眺望整個雪霸國家公園園區及壯觀的雪山山脈聖稜線' },
+  },
   verse: '雲起霧落　林深無聲',
   intro: {
     text: '觀霧海拔 2,000～2,500 公尺，是眺望聖稜線與大、小霸尖山的起點。原始森林是觀霧山椒魚在臺灣分布的最北界，也孕育國寶級的寬尾鳳蝶與牠唯一的食草臺灣檫樹。',
@@ -1708,9 +1718,14 @@ const XUEJIAN: Park = {
   fullName: '雪見遊憩區',
   en: 'Xuejian',
   keywords: ['闊葉森林', '大安溪谷', '泰雅文化'],
-  colorNames: { primary: '原始深林墨綠', accent: '樹皮暖赭石' },
   tokens: { primary: '#233d2c', accent: '#b5894c', glowA: 'rgb(106 128 82 / 0.12)', glowB: 'rgb(181 137 76 / 0.1)' },
-  photos: { hero: 'xuejian-daan-valley', second: null },
+  photos: { hero: 'xuejian-daan-valley' },
+  landscape: {
+    photo: 'xuejian-holy-ridge',
+    title: '聖稜線、大雪線與大安溪谷',
+    text: '在雪見可以看到雄偉的聖稜線、大雪線兩條稜線，以及大安溪溪谷沿岸的風光；冬天有機會遠眺聖稜線的雪景。',
+    source: { url: `${SPNP_NEWS}3559`, quote: '區內可見到雄偉峻峭的「聖稜線」、「大雪線」兩條壯麗稜線以及大安溪溪谷沿岸風光' },
+  },
   verse: '溪谷深處　林語低迴',
   intro: {
     text: '雪見海拔介於 800 公尺至 2,100 多公尺，俯瞰大安溪谷。這裡已發現 25 種食蟲蝙蝠；北坑溪古道沿線春、夏兩季也有臺灣黑熊活動。東洗水山是雪見地區的最高山。',
