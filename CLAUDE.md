@@ -1,4 +1,4 @@
-# 雪霸三境（武陵・觀霧・雪見）互動式生態導覽 — 開發規矩
+# 雪霸山林誌（汶水・武陵・觀霧・雪見・高海拔）互動式生態導覽 — 開發規矩
 
 使用者 2026/12/14 提供的專案規格（下面第 1～3 節照原文整理），改程式前先讀。
 repo：GitHub `LeslieZheung/Shei-Pa-National-Park`，推上 `main` 由 `.github/workflows/deploy.yml` 部署到 GitHub Pages。
@@ -98,3 +98,13 @@ repo：GitHub `LeslieZheung/Shei-Pa-National-Park`，推上 `main` 由 `.github/
 - 臺灣黃杉、臺灣胡桃找不到夠大的臺灣官方或 Commons 照片，用國外植物園栽培株（place 照實寫「栽培」）。林業署《台灣樹木解說》頁的照片只有 490 px。
 - 林業署 subjectweb 是 Big5 頁，「～」解碼成 U+223C，摘句避開這個字。
 - 沒放（找不到武陵出處）：苗栗山黑扁豆、臺灣金線蓮、臺灣粗榧、南洋紅豆杉、虹彩叩頭蟲、赤腹山雀、火冠戴菊鳥、小木通；棣慕華鳳仙花雪霸處寫特產於觀霧。
+
+## 高海拔區＋首頁園區位置＋改名（2026/12/17）
+
+- 網站改名「雪霸山林誌」（使用者選）；測試擋 index.html、App、頁尾出現舊名「雪霸三境」。
+- 高海拔區 `view='alpine'`（`AlpineView.tsx`）：主視覺 → 高山天氣（`#weather`，氣象署雪山圈谷 C0F0A0、桃山 C0F9Y0、雪山東峰 C0F9Z0 即時；圈谷氣象站氣候紀錄）→ 冰斗圈谷三部曲（`#landform`）→ 代表圈谷 → 高山與山屋（`#huts`，床位是固定容量、**不做即時**）→ 物種 → 雪霸棉苔「待查證」→ 保育提醒。資料 `alpineData.ts`、`alpineSpecies.ts`，每句有官方出處。
+  - 測站 6 碼 id 是 5 碼＋0 的推論（A0F01→A0F010 已證實）；部署後看 weather-data 的 stations.json 有沒有這三站，沒有就改 id。
+  - 水鹿、黃喉貂、楚南氏山椒魚沿用既有照片與標註點（不要再加重複照片）。
+- `CirqueFormationSection.tsx`（使用者規格）：四層半透明漸層剪影（遠稜 → 基岩 → 介質 → 前景霧），viewBox 1200×380，形狀在 `cirqueShapes.ts`：每層 9 點、`layerPath` 固定 M＋8C＋L＋L＋Z，三段只改 y（測試比指令結構）。標註＝小圓點＋水平短引線，測試保證稜線不穿過文字；手機不畫圖內字、改列在圖下。頂緣線要淡（使用者：線條太硬）。不寫冰期年份、冰厚數字（測試擋）。
+- 首頁 `ParkMap.tsx`＋`parkMap.ts`：五點照觀光資訊資料庫（data.gov.tw 7777）與氣象署測站清單的經緯度，點了切區；武陵那一筆是武陵農場。
+- 高海拔區沒有導航（`NavView` 排除 alpine）。

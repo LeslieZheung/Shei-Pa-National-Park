@@ -6,7 +6,8 @@ import { join } from 'node:path'
 
 const KEY = process.env.CWA_API_KEY
 const OUT = process.argv[2] ?? 'out'
-const IDS = ['A0F010', 'C0E940', 'C0E960']
+// 前三個＝三個遊憩區；後三個＝高海拔區（雪山圈谷、桃山、雪山東峰，2026/12/17）
+const IDS = ['A0F010', 'C0E940', 'C0E960', 'C0F0A0', 'C0F9Y0', 'C0F9Z0']
 // 自動氣象站、局屬氣象站分在兩個資料集，兩個都問
 const DATASETS = ['O-A0001-001', 'O-A0003-001']
 
@@ -30,7 +31,18 @@ function pick(json) {
     const obsTime = s.ObsTime?.DateTime ?? s.time?.obsTime
     // 中央氣象署用 -99 之類的值表示缺測
     if (!Number.isFinite(tempC) || tempC < -30 || tempC > 40 || typeof obsTime !== 'string') continue
-    out.push({ id, tempC: Math.round(tempC * 10) / 10, obsTime: obsTime.replace(' ', 'T') })
+    const row = { id, tempC: Math.round(tempC * 10) / 10, obsTime: obsTime.replace(' ', 'T') }
+    // 高山天氣多帶幾項（新版格式才有；-99 之類的缺測值不放）
+    const we = s.WeatherElement
+    const num = (v, lo, hi) => {
+      const n = Number(v)
+      return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 10) / 10 : undefined
+    }
+    if (we && typeof we === 'object') {
+      const extra = { rh: num(we.RelativeHumidity, 0, 100), windMs: num(we.WindSpeed, 0, 80), gustMs: num(we.GustInfo?.PeakGustSpeed, 0, 100), rainMm: num(we.Now?.Precipitation, 0, 500) }
+      for (const [k, v] of Object.entries(extra)) if (v !== undefined) row[k] = v
+    }
+    out.push(row)
   }
   return out
 }

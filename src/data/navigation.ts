@@ -7,7 +7,10 @@ export type NavTarget = { place: string; address: string; source: { url: string;
 
 const SP = 'https://www.spnp.gov.tw/ch/mountaininfo/'
 
-export const NAV: Readonly<Record<Exclude<ViewId, 'home'>, NavTarget>> = {
+/** 高海拔區沒有開車到得了的遊客中心，不做導航 */
+export type NavView = Exclude<ViewId, 'home' | 'alpine'>
+
+export const NAV: Readonly<Record<NavView, NavTarget>> = {
   wenshui: { place: '汶水遊客中心', address: '36443苗栗縣大湖鄉富興村水尾坪98號', source: { url: `${SP}wenshui-visitor-center`, quote: '36443苗栗縣大湖鄉富興村水尾坪98號' } },
   wuling: { place: '武陵遊客中心', address: '42495台中市和平區武陵路4號', source: { url: `${SP}wuling-recreation-area`, quote: '42495台中市和平區武陵路4號' } },
   xuejian: { place: '雪見遊客中心', address: '苗栗縣泰安鄉梅園村7鄰雪見10號', source: { url: `${SP}xuejian-recreation-area`, quote: '苗栗縣泰安鄉梅園村7鄰雪見10號' } },

@@ -11,7 +11,7 @@ export function ResearchStrip({ onGo, onSpecies }: { onGo: (id: ViewId) => void;
   const items = RESEARCH.filter((r) => r.where !== 'wenshui')
   return (
     <section aria-labelledby="research-title" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-      <SectionTitle kicker="Research · 02" title="保育研究" id="research-title">
+      <SectionTitle kicker="Research · 03" title="保育研究" id="research-title">
         管理處在國家公園裡做的調查與監測。每個數字都連到雪霸處原文；汶水生態池的研究在汶水頁。
       </SectionTitle>
       <ol className="mt-8 grid border-t border-hair md:grid-cols-3">

@@ -60,7 +60,7 @@ export function SiteFooter() {
           </ul>
         </details>
 
-        <p className="kicker mt-8 text-[10px] text-white/60">Shei-Pa · Wenshui · Wuling · Xuejian · Guanwu — 雪霸三境</p>
+        <p className="kicker mt-8 text-[10px] text-white/60">Shei-Pa · Wenshui · Wuling · Xuejian · Guanwu · Alpine — 雪霸山林誌</p>
       </div>
     </footer>
   )

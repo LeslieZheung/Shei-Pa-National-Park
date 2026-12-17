@@ -27,7 +27,12 @@ export const STATIONS: readonly { id: StationId; name: string; park: 'wuling' | 
   { id: 'C0E960', name: '觀霧分站', park: 'guanwu', elevation: 2094 },
 ]
 
-export type StationTemp = { id: StationId; tempC: number; obsTime: string }
+/** 高海拔區的三個自動氣象站（alpineData.ts 的 ALPINE_STATIONS） */
+export const ALPINE_STATION_IDS = ['C0F0A0', 'C0F9Y0', 'C0F9Z0'] as const
+export type AlpineStationId = (typeof ALPINE_STATION_IDS)[number]
+
+/** rh＝相對濕度（%）、windMs＝平均風速、gustMs＝最大陣風（公尺／秒）、rainMm＝當日累積雨量；測站沒報就沒有 */
+export type StationTemp = { id: StationId | AlpineStationId; tempC: number; obsTime: string; rh?: number; windMs?: number; gustMs?: number; rainMm?: number }
 /** 氣象署育樂天氣預報（農場）的逐時溫度：測站缺測時的備援 */
 export type FarmForecast = { id: FarmId; name: string; points: [string, number][] }
 export type StationTemps = { fetchedAt: string; stations: StationTemp[]; forecasts: FarmForecast[] }
@@ -38,7 +43,7 @@ export type FarmId = (typeof PARK_FORECAST)[keyof typeof PARK_FORECAST]['id']
 const FARM_IDS = new Set<string>(Object.values(PARK_FORECAST).map((f) => f.id))
 export const CWA_FARM_FORECAST = 'https://www.cwa.gov.tw/V8/C/L/Farm/Farm.html?PID=E033'
 
-const IDS = new Set<string>(STATIONS.map((s) => s.id))
+const IDS = new Set<string>([...STATIONS.map((s) => s.id), ...ALPINE_STATION_IDS])
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/
 
 /** 驗證 weather-data 分支的 stations.json；不合格的那一筆略過，整份不像樣回 null */
@@ -47,13 +52,23 @@ export function parseStationTemps(json: unknown): StationTemps | null {
   const rec = json as Record<string, unknown>
   if (typeof rec.fetchedAt !== 'string' || !ISO_RE.test(rec.fetchedAt) || !Array.isArray(rec.stations)) return null
   const stations: StationTemp[] = []
-  for (const s of rec.stations.slice(0, 10)) {
+  for (const s of rec.stations.slice(0, 12)) {
     if (!s || typeof s !== 'object') continue
     const r = s as Record<string, unknown>
     if (typeof r.id !== 'string' || !IDS.has(r.id)) continue
     if (typeof r.tempC !== 'number' || !Number.isFinite(r.tempC) || r.tempC < -30 || r.tempC > 40) continue
     if (typeof r.obsTime !== 'string' || !ISO_RE.test(r.obsTime)) continue
-    stations.push({ id: r.id as StationId, tempC: Math.round(r.tempC * 10) / 10, obsTime: r.obsTime })
+    const row: StationTemp = { id: r.id as StationTemp['id'], tempC: Math.round(r.tempC * 10) / 10, obsTime: r.obsTime }
+    const opt = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : undefined)
+    const rh = opt(r.rh, 0, 100)
+    const windMs = opt(r.windMs, 0, 80)
+    const gustMs = opt(r.gustMs, 0, 100)
+    const rainMm = opt(r.rainMm, 0, 500)
+    if (rh !== undefined) row.rh = rh
+    if (windMs !== undefined) row.windMs = windMs
+    if (gustMs !== undefined) row.gustMs = gustMs
+    if (rainMm !== undefined) row.rainMm = rainMm
+    stations.push(row)
   }
   const forecasts: FarmForecast[] = []
   for (const f of Array.isArray(rec.forecasts) ? rec.forecasts.slice(0, 5) : []) {
@@ -91,6 +106,12 @@ export function estimateTemp(elevation: number, temps: readonly StationTemp[]): 
 
 /** 實測超過這麼久就不算「即時」（測站停報時不要一直顯示舊數字） */
 export const STATION_STALE_MS = 3 * 60 * 60 * 1000
+
+/** 某一個測站的即時觀測（缺測、太舊＝null）；高海拔區三個測站用 */
+export function freshStation(id: string, temps: StationTemps | null, now = Date.now()): StationTemp | null {
+  const t = temps?.stations.find((x) => x.id === id)
+  return t && now - Date.parse(t.obsTime) <= STATION_STALE_MS ? t : null
+}
 
 /**
  * 這一區自己測站的即時氣溫（使用者 2026/12/15：「單一氣溫 以該處氣象站為主」）。

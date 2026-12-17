@@ -42,6 +42,7 @@ export function WenshuiView({ onGo, onSpecies }: { onGo: (id: ViewId) => void; o
       <GardenSection />
       <SpeciesSection park={WENSHUI_AREA} onPark={onGo} />
       <MoreSpecies area="wenshui" />
+      <AlpineLink onGo={onGo} />
     </>
   )
 }
@@ -267,3 +268,29 @@ function GardenSection() {
   )
 }
 
+
+/* ---------- 往高海拔區（使用者 2026/12/17：高海拔獨立一區，從汶水也連得過去） ---------- */
+
+function AlpineLink({ onGo }: { onGo: (id: ViewId) => void }) {
+  return (
+    <section aria-label="前往高海拔區" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-10 lg:pb-28">
+      <motion.button
+        {...RISE}
+        type="button"
+        onClick={() => onGo('alpine')}
+        className="group grid w-full overflow-hidden rounded-tile border border-hair bg-surface text-left transition-colors duration-700 ease-sp hover:border-accent sm:grid-cols-[16rem_1fr]"
+      >
+        <Photo id="alpine-cirque" zoomOnHover className="min-h-40" />
+        <span className="flex flex-col p-6">
+          <span className="kicker text-primary">Alpine · 3,000 m+</span>
+          <span className="mt-2 font-serif text-[1.35rem] font-semibold tracking-heading text-ink">高海拔區：雪山・圈谷・翠池</span>
+          <span className="mt-2 text-[13px] leading-[1.85] text-ink-soft">冰河留下的圈谷、高山天氣、山屋床位與高山物種，另成一區。</span>
+          <span className="mt-auto inline-flex items-center gap-2 pt-4 text-[13px] text-primary">
+            前往高海拔區
+            <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />
+          </span>
+        </span>
+      </motion.button>
+    </section>
+  )
+}

@@ -12,10 +12,10 @@ const root = new URL('../', import.meta.url)
 const css = readFileSync(new URL('src/index.css', root), 'utf8')
 const html = readFileSync(new URL('index.html', root), 'utf8')
 
-test('導覽：首頁 → 汶水 → 武陵 → 雪見 → 觀霧，預設首頁', () => {
-  assert.deepEqual(NAV_ITEMS.map((x) => x.id), ['home', 'wenshui', 'wuling', 'xuejian', 'guanwu'])
+test('導覽：首頁 → 汶水 → 武陵 → 雪見 → 觀霧 → 高山，預設首頁', () => {
+  assert.deepEqual(NAV_ITEMS.map((x) => x.id), ['home', 'wenshui', 'wuling', 'xuejian', 'guanwu', 'alpine'])
   assert.equal(DEFAULT_VIEW, 'home')
-  assert.deepEqual([...VIEW_IDS].sort(), ['home', 'wenshui', ...PARK_IDS].sort())
+  assert.deepEqual([...VIEW_IDS].sort(), ['home', 'wenshui', ...PARK_IDS, 'alpine'].sort())
   for (const bad of ['', 'Home', 'toString', '__proto__', null, 1]) assert.equal(isViewId(bad), false)
   for (const id of VIEW_IDS) assert.ok(html.includes(`'${id}'`), `index.html 開頁前沒有 ${id}`)
 })
@@ -32,6 +32,7 @@ test('首頁、汶水主題色跟 index.css 一致；汶水＝湖水青（使用
   assert.equal(VIEW_TOKENS.wenshui.primary, '#2e5560')
   // 首頁、汶水要寫在夜觀前面（夜觀的光暈才蓋得掉）
   assert.ok(css.indexOf("[data-park='wenshui']") < css.indexOf("[data-lens='night'] {"))
+  assert.ok(css.indexOf("[data-park='alpine']") < css.indexOf("[data-lens='night'] {"))
 })
 
 function checkFact(f: Fact, where: string) {

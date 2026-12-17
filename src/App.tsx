@@ -18,6 +18,7 @@ import { findAnySpecies } from './data/speciesIndex'
 import type { ViewId } from './data/views'
 import { HomeView } from './components/HomeView'
 import { WenshuiView } from './components/WenshuiView'
+import { AlpineView } from './components/AlpineView'
 import { EASE } from './motion'
 import { useForestWeather } from './hooks/useForestWeather'
 import { useStationTemps } from './hooks/useStationTemps'
@@ -34,8 +35,16 @@ const PARK_SECTIONS = [
   { id: 'sources', name: '資料來源', short: '來源' },
 ]
 const HOME_SECTIONS = [
-  { id: 'realms-title', name: '四境', short: '四境' },
+  { id: 'map-title', name: '園區位置', short: '位置' },
+  { id: 'realms-title', name: '五區', short: '五區' },
   { id: 'research-title', name: '保育研究', short: '研究' },
+  { id: 'sources', name: '資料來源', short: '來源' },
+]
+const ALPINE_SECTIONS = [
+  { id: 'weather', name: '高山天氣', short: '天氣' },
+  { id: 'landform', name: '冰河地形', short: '地形' },
+  { id: 'huts', name: '高山與山屋', short: '山屋' },
+  { id: 'species', name: '代表物種', short: '物種' },
   { id: 'sources', name: '資料來源', short: '來源' },
 ]
 const WENSHUI_SECTIONS = [
@@ -46,7 +55,7 @@ const WENSHUI_SECTIONS = [
 ]
 
 /**
- * 全站一頁：首頁、汶水、三區，切換只改 view（React state），不換網址、不用 BrowserRouter。
+ * 全站一頁：首頁、汶水、三區、高海拔區，切換只改 view（React state），不換網址、不用 BrowserRouter。
  * 主題色、背景光暈的 0.8 秒漸變由 <html data-park> 的 CSS 變數負責（index.css）；
  * 照片、文字、稜線形變用 Framer Motion，時間與曲線一致。
  */
@@ -56,7 +65,7 @@ export default function App() {
   const park = isParkId(view) ? PARK_BY_ID[view] : null
   const weather = useForestWeather()
   const temps = useStationTemps()
-  const SECTIONS = view === 'home' ? HOME_SECTIONS : view === 'wenshui' ? WENSHUI_SECTIONS : PARK_SECTIONS
+  const SECTIONS = view === 'home' ? HOME_SECTIONS : view === 'wenshui' ? WENSHUI_SECTIONS : view === 'alpine' ? ALPINE_SECTIONS : PARK_SECTIONS
 
   /** 換畫面：從頁面中段切過去時回到最上面 */
   const go = useCallback(
@@ -94,7 +103,7 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-4 pt-2 sm:flex-nowrap sm:px-6 sm:py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
           <a href="#main" className="flex flex-col py-1">
             <span className="kicker hidden text-[10px] text-ink-soft sm:block">Shei-Pa National Park</span>
-            <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-ink sm:mt-1 sm:text-2xl">雪霸三境</span>
+            <span className="font-serif whitespace-nowrap text-xl font-semibold tracking-heading text-ink sm:mt-1 sm:text-2xl">雪霸山林誌</span>
           </a>
           <div className="flex items-center gap-6 sm:order-last lg:justify-self-end">
             <LensSwitch lens={lens} onChange={setLens} />
@@ -123,6 +132,7 @@ export default function App() {
           >
             {view === 'home' && <HomeView lens={lens} onGo={go} onSpecies={goSpecies} />}
             {view === 'wenshui' && <WenshuiView onGo={go} onSpecies={goSpecies} />}
+            {view === 'alpine' && <AlpineView temps={temps} onGo={go} />}
             {park && (
               <>
                 <Hero park={park} weather={weather} temps={temps} />

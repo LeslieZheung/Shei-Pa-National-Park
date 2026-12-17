@@ -66,7 +66,7 @@ const TICKS = [1500, 2000, 2500, 3000, 3500].filter((m) => m >= LO && m <= HI)
 
 type Props = { park: Park; temps: StationTemps | null }
 
-/** 雪霸三境垂直海拔橫切面：滑過山坡看該海拔的推估氣溫、林相與代表物種 */
+/** 雪霸垂直海拔橫切面：滑過山坡看該海拔的推估氣溫、林相與代表物種 */
 export function VerticalTransect({ park, temps }: Props) {
   const reduce = useReducedMotion()
   const sliderId = useId()
@@ -105,7 +105,7 @@ export function VerticalTransect({ park, temps }: Props) {
               viewBox={`0 0 ${W} ${H}`}
               className="block h-auto w-full touch-none select-none"
               role="img"
-              aria-label="雪霸三境垂直海拔示意圖：武陵、雪見、觀霧與雪山東峰、主峰的海拔位置，以及各海拔的植群帶"
+              aria-label="雪霸垂直海拔示意圖：武陵、雪見、觀霧與雪山東峰、主峰的海拔位置，以及各海拔的植群帶"
               onPointerMove={onMove}
               onPointerDown={onMove}
             >

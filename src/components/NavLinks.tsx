@@ -1,9 +1,8 @@
 import { ArrowUpRight, Navigation } from 'lucide-react'
-import { mapsDirUrl, NAV, ROAD_STATUS_URL } from '../data/navigation'
-import type { ViewId } from '../data/views'
+import { mapsDirUrl, NAV, ROAD_STATUS_URL, type NavView } from '../data/navigation'
 
 /** Google 地圖導航按鈕＋「出發前看交通及步道開放狀況」（深色或淺色底都能用） */
-export function NavLinks({ view, onDark = false }: { view: Exclude<ViewId, 'home'>; onDark?: boolean }) {
+export function NavLinks({ view, onDark = false }: { view: NavView; onDark?: boolean }) {
   const t = NAV[view]
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

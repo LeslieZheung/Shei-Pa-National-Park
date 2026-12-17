@@ -3,12 +3,13 @@ import { ArrowRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { elevationKicker } from '../data/derive'
 import { PARK_BY_ID, type ParkId } from '../data/sheipaData'
-import type { ViewId } from '../data/views'
+import { VIEW_TOKENS, type ViewId } from '../data/views'
 import { WENSHUI } from '../data/wenshuiData'
 import type { Lens } from '../lens'
 import { RISE } from '../motion'
 import { AMBIENT, ambientWeights, DAY_FROM, DAY_PRESETS, DAY_TO, hhmm } from '../daylight'
 import { HomeHero } from './HomeHero'
+import { ParkMap } from './ParkMap'
 import { Photo } from './Photo'
 import { ResearchStrip } from './ResearchStrip'
 import { SectionTitle } from './SectionTitle'
@@ -16,7 +17,7 @@ import { SectionTitle } from './SectionTitle'
 const PARK_CARDS: readonly ParkId[] = ['wuling', 'xuejian', 'guanwu']
 
 /**
- * 首頁（總覽）：四線光影畫布＋天光時刻微調器 → 四境卡片（汶水為樞紐）→ 跨區研究連線。
+ * 首頁（總覽）：四線光影畫布＋天光時刻微調器 → 園區位置圖 → 五區卡片（汶水為樞紐）→ 跨區研究連線。
  * 懸停卡片＝畫布那一條線亮起加粗、背景光暈預覽該區色調；點了切到那一區。
  */
 export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: ViewId) => void; onSpecies: (id: string) => void }) {
@@ -27,7 +28,7 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
   // 夜觀模式不動（夜觀有自己的光暈）；離開首頁時還原。
   useEffect(() => {
     const root = document.documentElement.style
-    const tokens = lens === 'night' || hovered === null || hovered === 'home' ? null : hovered === 'wenshui' ? WENSHUI.tokens : PARK_BY_ID[hovered].tokens
+    const tokens = lens === 'night' || hovered === null || hovered === 'home' ? null : hovered === 'wenshui' ? WENSHUI.tokens : hovered === 'alpine' ? VIEW_TOKENS.alpine : PARK_BY_ID[hovered].tokens
     if (tokens) {
       root.setProperty('--glow-a', tokens.glowA)
       root.setProperty('--glow-b', tokens.glowB)
@@ -57,7 +58,7 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
               一處起點，三座山林
             </h1>
             <p className="mt-4 text-[15px] leading-[1.95] text-ink-soft">
-              雪霸國家公園管理處設在苗栗汶水（不在國家公園範圍內），是認識雪霸的起點；園區裡有武陵、雪見、觀霧三個遊憩區。滑過或點選山巒與下方卡片，可以進入各區。
+              雪霸國家公園管理處設在苗栗汶水（不在國家公園範圍內），是認識雪霸的起點；園區裡有武陵、雪見、觀霧三個遊憩區，以及雪山主峰、圈谷一帶的高海拔區。滑過或點選山巒與下方卡片，可以進入各區。
             </p>
           </div>
           <DayDial minutes={minutes} onChange={setMinutes} />
@@ -68,10 +69,12 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
         </div>
       </section>
 
-      {/* 四境卡片 */}
+      <ParkMap hovered={hovered} onHover={setHovered} onGo={onGo} />
+
+      {/* 五區卡片 */}
       <section aria-labelledby="realms-title" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
-        <SectionTitle kicker="Four realms · 01" title="四境" id="realms-title">
-          管理處在園區外的汶水；三個遊憩區分布在不同的海拔與流域。卡片上是整個遊憩區的海拔範圍，上方山巒標的是各區遊客中心（觀霧為山椒魚生態中心）的標高。
+        <SectionTitle kicker="Five areas · 02" title="五區" id="realms-title">
+          管理處在園區外的汶水；三個遊憩區分布在不同的海拔與流域，雪山主峰一帶的高海拔區另成一區。卡片上是整個遊憩區的海拔範圍，上方山巒標的是各區遊客中心（觀霧為山椒魚生態中心）的標高。
         </SectionTitle>
         <div className="mt-8 grid gap-3 lg:grid-cols-12 lg:gap-4" onPointerLeave={() => setHovered(null)}>
           <motion.button
@@ -129,6 +132,28 @@ export function HomeView({ lens, onGo, onSpecies }: { lens: Lens; onGo: (id: Vie
               </motion.button>
             )
           })}
+
+          <motion.button
+            {...RISE}
+            type="button"
+            onClick={() => onGo('alpine')}
+            onPointerEnter={() => setHovered('alpine')}
+            onFocus={() => setHovered('alpine')}
+            onBlur={() => setHovered(null)}
+            className="group grid overflow-hidden rounded-tile text-left text-white sm:grid-cols-[1fr_18rem] lg:col-span-12"
+            style={{ backgroundColor: VIEW_TOKENS.alpine.primary }}
+          >
+            <span className="flex flex-col p-6 sm:p-8">
+              <span className="kicker text-white/75">Alpine · 3,000 m+</span>
+              <span className="mt-3 font-serif text-[1.75rem] font-semibold tracking-heading">高海拔區</span>
+              <span className="mt-1 text-[14px] text-white/80">雪山・圈谷・翠池：冰河地形、高山天氣、山屋與高山物種</span>
+              <span className="mt-auto inline-flex items-center gap-2 pt-5 text-[14px]">
+                進入高海拔區
+                <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />
+              </span>
+            </span>
+            <Photo id="alpine-cirque" zoomOnHover className="min-h-40" />
+          </motion.button>
         </div>
       </section>
 

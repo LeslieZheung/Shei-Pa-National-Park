@@ -3,6 +3,7 @@
 import { TAIEOL, type Source, type Species } from './sheipaData.ts'
 import type { SpeciesArea } from './speciesIndex.ts'
 import { WENSHUI_MORE } from './wenshuiSpecies.ts'
+import { ALPINE_MORE } from './alpineSpecies.ts'
 
 export type MoreItem = { name: string; scientificName: string; kind: Species['kind']; text: string; sources: readonly Source[] }
 
@@ -52,4 +53,5 @@ export const MORE_SPECIES: Partial<Record<SpeciesArea['id'], readonly MoreItem[]
   wenshui: WENSHUI_MORE,
   guanwu: GUANWU_MORE,
   xuejian: XUEJIAN_MORE,
+  alpine: ALPINE_MORE,
 }
