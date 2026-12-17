@@ -63,8 +63,9 @@ function WenshuiHero() {
 
   return (
     <section aria-labelledby="ws-title" className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14">
-      <div className="grid gap-3 lg:grid-cols-12 lg:gap-4">
-        <div className="relative min-h-[26rem] overflow-hidden rounded-tile sm:min-h-[32rem] lg:col-span-8 lg:row-span-2">
+      <div className="grid gap-3 xl:grid-cols-12 xl:grid-rows-[auto_1fr] xl:gap-4">
+        {/* 桌機：主視覺跟三個遊憩區一樣固定 50rem 高 */}
+        <div className="relative min-h-[26rem] overflow-hidden rounded-tile sm:min-h-[32rem] xl:col-span-8 xl:row-span-2 xl:min-h-[50rem]">
           <Photo id="wenshui-visitor-center" eager className="absolute inset-0" />
           <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/75 via-black/30 via-40% to-transparent" />
           {/* 天空很亮：右上角直排字底下再壓一層淡暗色 */}
@@ -92,12 +93,12 @@ function WenshuiHero() {
           </div>
         </div>
 
-        <div className="rounded-tile bg-deep p-6 text-white lg:col-span-4">
+        <div className="rounded-tile bg-deep p-6 text-white xl:col-span-4">
           <p className="kicker text-white/75">Gateway · 旅程起點</p>
           <p className="mt-4 text-[15px] leading-[1.95] text-white/90">{WENSHUI.outside.text}</p>
           <Cite fact={WENSHUI.outside} className="mt-3 text-white/70" />
         </div>
-        <div className="flex flex-col rounded-tile border border-hair bg-surface p-6 lg:col-span-4">
+        <div className="flex flex-col rounded-tile border border-hair bg-surface p-6 xl:col-span-4">
           <p className="kicker text-primary">Place · 位置</p>
           <p className="mt-3 font-serif text-[1.2rem] font-semibold tracking-heading">{WENSHUI.place}</p>
           <p className="mt-3 text-[14px] leading-[1.95] text-ink-soft">{WENSHUI.intro.text}</p>

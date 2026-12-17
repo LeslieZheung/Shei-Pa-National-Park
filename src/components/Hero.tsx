@@ -26,9 +26,10 @@ export function Hero({ park, weather, temps }: { park: Park; weather: Weather; t
   const heroId = park.photos.hero
   return (
     <section aria-labelledby="hero-title" className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14">
-      <div className="grid gap-3 lg:grid-cols-12 lg:gap-4">
+      {/* 寬螢幕（xl 以上才左右兩欄，lg 時右欄太窄會把照片撐高）：大照片固定 50rem 高（四區一樣大，使用者 2026/12/17）；右欄最後一張卡片撐滿剩下的高度 */}
+      <div className="grid gap-3 xl:grid-cols-12 xl:grid-rows-[auto_auto_1fr] xl:gap-4">
         {/* 大照片＋標題 */}
-        <div className="relative min-h-[26rem] overflow-hidden rounded-tile sm:min-h-[32rem] lg:col-span-8 lg:row-span-3 lg:min-h-0">
+        <div className="relative min-h-[26rem] overflow-hidden rounded-tile sm:min-h-[32rem] xl:col-span-8 xl:row-span-3 xl:min-h-[50rem]">
           <AnimatePresence initial={false}>
             <motion.div
               key={heroId}
@@ -70,7 +71,7 @@ export function Hero({ park, weather, temps }: { park: Park; weather: Weather; t
         </div>
 
         {/* 天氣（深色色塊） */}
-        <div className="rounded-tile bg-deep p-6 text-white lg:col-span-4">
+        <div className="rounded-tile bg-deep p-6 text-white xl:col-span-4">
           <p className="kicker text-white/75">Today · 今日天氣</p>
           <div className="mt-4">
             <WeatherNote park={park} {...weather} station={parkStationTemp(park.id, temps)} onDark />
@@ -78,7 +79,7 @@ export function Hero({ park, weather, temps }: { park: Park; weather: Weather; t
         </div>
 
         {/* 海拔（主色色塊） */}
-        <div className="grid grid-cols-2 rounded-tile bg-primary text-white lg:col-span-4">
+        <div className="grid grid-cols-2 rounded-tile bg-primary text-white xl:col-span-4">
           <div className="border-r border-white/15 p-6">
             <p className="kicker text-white/75">Elevation</p>
             <Mountain aria-hidden="true" strokeWidth={1.25} className="mt-4 size-6 text-white/80" />
@@ -105,7 +106,7 @@ export function Hero({ park, weather, temps }: { park: Park; weather: Weather; t
         </div>
 
         {/* 引言（白色色塊） */}
-        <div className="flex flex-col rounded-tile border border-hair bg-surface p-6 lg:col-span-4">
+        <div className="flex flex-col rounded-tile border border-hair bg-surface p-6 xl:col-span-4">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={park.id} {...swap}>
               <p className="text-[14px] leading-[1.95] text-ink-soft">{park.intro.text}</p>
