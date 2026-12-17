@@ -24,6 +24,8 @@ import { useForestWeather } from './hooks/useForestWeather'
 import { useStationTemps } from './hooks/useStationTemps'
 import { useLens } from './lens'
 import { useView } from './park'
+import { ALPINE_PAGES, type AlpinePage } from './data/routes'
+import { alpinePageOf } from './data/alpineSpecies'
 
 
 /** 頁面段落（放在園區切換鈕下面一列） */
@@ -40,13 +42,6 @@ const HOME_SECTIONS = [
   { id: 'research-title', name: '保育研究', short: '研究' },
   { id: 'sources', name: '資料來源', short: '來源' },
 ]
-const ALPINE_SECTIONS = [
-  { id: 'weather', name: '高山天氣', short: '天氣' },
-  { id: 'landform', name: '冰河地形', short: '地形' },
-  { id: 'huts', name: '高山與山屋', short: '山屋' },
-  { id: 'species', name: '代表物種', short: '物種' },
-  { id: 'sources', name: '資料來源', short: '來源' },
-]
 const WENSHUI_SECTIONS = [
   { id: 'research', name: '研究光桌', short: '研究' },
   { id: 'garden', name: '原生植物園區', short: '植物' },
@@ -60,12 +55,12 @@ const WENSHUI_SECTIONS = [
  * 照片、文字、稜線形變用 Framer Motion，時間與曲線一致。
  */
 export default function App() {
-  const { view, setView } = useView()
+  const { view, page, setView, setPage } = useView()
   const { lens, setLens } = useLens()
   const park = isParkId(view) ? PARK_BY_ID[view] : null
   const weather = useForestWeather()
   const temps = useStationTemps()
-  const SECTIONS = view === 'home' ? HOME_SECTIONS : view === 'wenshui' ? WENSHUI_SECTIONS : view === 'alpine' ? ALPINE_SECTIONS : PARK_SECTIONS
+  const SECTIONS = view === 'home' ? HOME_SECTIONS : view === 'wenshui' ? WENSHUI_SECTIONS : PARK_SECTIONS
 
   /** 換畫面：從頁面中段切過去時回到最上面 */
   const go = useCallback(
@@ -75,12 +70,21 @@ export default function App() {
     },
     [setView],
   )
+  /** 高海拔區換分頁：回到最上面 */
+  const goPage = useCallback(
+    (p: AlpinePage) => {
+      setPage(p)
+      window.scrollTo({ top: 0, behavior: window.scrollY > 200 ? 'smooth' : 'auto' })
+    },
+    [setPage],
+  )
   /** 從首頁、汶水跳到某一區的物種卡：先切到那一區，等代表物種掛上去再叫它打開 */
   const goSpecies = useCallback(
     (id: string) => {
       const hit = findAnySpecies(id)
       if (!hit) return
-      setView(hit.park.id)
+      if (hit.park.id === 'alpine') setPage(alpinePageOf(hit.species))
+      else setView(hit.park.id)
       // 換畫面有 0.4 秒淡出淡入：等代表物種區塊出現（最多 2 秒）
       const t0 = performance.now()
       const tick = () => {
@@ -89,7 +93,7 @@ export default function App() {
       }
       setTimeout(tick, 80)
     },
-    [setView],
+    [setView, setPage],
   )
 
   return (
@@ -111,20 +115,50 @@ export default function App() {
           <ParkSwitcher view={view} onChange={go} />
         </div>
         {/* 段落捷徑：一律放在園區切換鈕下面一列（使用者 2026/12/17：不要放在園區選項旁邊）；桌機置中對齊切換鈕，手機用短名稱 */}
+        {view === 'alpine' ? (
+          <nav aria-label="高海拔區分頁" className="mx-auto flex max-w-7xl gap-x-4 overflow-x-auto border-t border-ink/5 px-4 py-1.5 text-[12px] whitespace-nowrap text-ink-soft [scrollbar-width:none] sm:gap-x-6 sm:px-6 sm:text-[13px] lg:justify-center lg:gap-x-7 lg:px-10">
+            {ALPINE_PAGES.map((x) => (
+              <a
+                key={x.id}
+                href={x.id === 'overview' ? '#/alpine' : `#/alpine/${x.id}`}
+                aria-current={page === x.id ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault()
+                  goPage(x.id)
+                }}
+                className={`relative py-0.5 transition-colors duration-300 ${page === x.id ? 'text-ink' : 'hover:text-ink'}`}
+              >
+                {x.name}
+                {page === x.id && <motion.span layoutId="alpine-page-line" aria-hidden="true" className="absolute inset-x-0 -bottom-1.5 h-[1.5px] rounded-full bg-accent" transition={{ duration: 0.5, ease: EASE }} />}
+              </a>
+            ))}
+          </nav>
+        ) : (
         <nav aria-label="頁面段落" className="mx-auto flex max-w-7xl gap-x-4 border-t border-ink/5 px-4 py-1.5 text-[12px] whitespace-nowrap text-ink-soft sm:gap-x-6 sm:px-6 sm:text-[13px] lg:justify-center lg:gap-x-8 lg:px-10">
           {SECTIONS.map((x) => (
-            <a key={x.id} href={`#${x.id}`} className="py-0.5 transition-colors duration-300 hover:text-ink">
+            <a
+              key={x.id}
+              href={`#${x.id}`}
+              onClick={(e) => {
+                const el = document.getElementById(x.id)
+                if (!el) return
+                e.preventDefault()
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }}
+              className="py-0.5 transition-colors duration-300 hover:text-ink"
+            >
               <span className="sm:hidden">{x.short}</span>
               <span className="hidden sm:inline">{x.name}</span>
             </a>
           ))}
         </nav>
+        )}
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={park ? 'park' : view}
+            key={park ? 'park' : view === 'alpine' ? `alpine-${page}` : view}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -132,7 +166,7 @@ export default function App() {
           >
             {view === 'home' && <HomeView lens={lens} onGo={go} onSpecies={goSpecies} />}
             {view === 'wenshui' && <WenshuiView onGo={go} onSpecies={goSpecies} />}
-            {view === 'alpine' && <AlpineView temps={temps} onGo={go} />}
+            {view === 'alpine' && <AlpineView page={page} onPage={goPage} temps={temps} onGo={go} />}
             {park && (
               <>
                 <Hero park={park} weather={weather} temps={temps} />

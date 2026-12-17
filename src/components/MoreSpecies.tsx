@@ -2,12 +2,14 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { sourceLabel } from '../data/sheipaData'
 import { MORE_SPECIES } from '../data/moreSpecies'
+import type { Species } from '../data/sheipaData'
 import { AREAS, type SpeciesArea } from '../data/speciesIndex'
 import { RISE } from '../motion'
 
 /** 有官方原文證明在這一區、但還沒有可用授權照片的物種：文字＋出處 */
-export function MoreSpecies({ area }: { area: SpeciesArea['id'] }) {
-  const items = MORE_SPECIES[area]
+/** kinds：只列這幾個類群（高海拔區分植物、動物兩頁用） */
+export function MoreSpecies({ area, kinds }: { area: SpeciesArea['id']; kinds?: readonly Species['kind'][] }) {
+  const items = MORE_SPECIES[area]?.filter((m) => !kinds || kinds.includes(m.kind))
   if (!items?.length) return null
   const title = `${area}-more-title`
   const name = AREAS.find((a) => a.id === area)?.name ?? ''

@@ -48,7 +48,7 @@ export const ALPINE = {
   },
 } as const
 
-/* ---------- 高山氣候：雪山圈谷氣象站（2009 年起，雪霸處委託臺大設立） ---------- */
+/* ---------- 高山氣候：雪山圈谷氣象站（雪霸處 2009 年委託的整合研究設立，氣象由臺大負責） ---------- */
 
 export type ClimateFact = { label: string; value: string; unit: string; fact: AlpineFact }
 
@@ -134,7 +134,7 @@ export const CIRQUES: readonly Cirque[] = [
     id: 'no1',
     name: '雪山 1 號圈谷',
     figure: '長約 1,400 m・寬約 600 m',
-    text: '在雪山主峰東北方，開口朝東北，最高處是主峰 3,886 公尺、最低處約 3,350 公尺。雪霸處地質資源頁沿用早年鹿野忠雄的量法，寫長約 1,000 公尺；林業署採楊建夫（2000）把最低點定在黑森林下方瀑布群上緣，量得 1,400 公尺。',
+    text: '在雪山主峰東北方，開口朝東北，最高處是主峰 3,886 公尺。雪霸處地質資源頁（引楊建夫 1996）寫長約 1,000 公尺、最低處約 3,500 公尺（出黑森林處）；林業署採楊建夫（2000），把最低點定在黑森林山屋舊址下方瀑布群上緣、約 3,350 公尺，量得長 1,400 公尺（並說早年依鹿野忠雄調查推估為 1,000 公尺）。',
     source: forest('長約 1,400 公尺，寬約 600 公尺'),
     photo: 'alpine-cirque',
   },
@@ -163,10 +163,8 @@ export type AlpineRoute = {
   name: string
   /** 路線頁的標高字樣（原文） */
   peaks: readonly { name: string; elevation: number; quote: string }[]
-  /** 路線頁行程寫到的山屋（名稱要在 HUTS 裡） */
+  /** 沿線山屋：路線頁沒有逐一列出，依山屋位置推定（2026/12/17 專家複查後改註；名稱要在 HUTS 裡） */
   huts: readonly string[]
-  /** 雪霸處步道分級（0～5），取這條路線最難的一段 */
-  difficulty: number
 }
 
 export const ROUTES: readonly AlpineRoute[] = [
@@ -179,14 +177,12 @@ export const ROUTES: readonly AlpineRoute[] = [
       { name: '雪山東峰', elevation: 3201, quote: '雪山東峰3201公尺' },
     ],
     huts: ['七卡山莊'],
-    difficulty: 4,
   },
   {
     slug: 'holy-ridge-route',
     name: '聖稜線',
     peaks: [{ name: '雪山北峰', elevation: 3703, quote: '雪山北峰3703公尺' }],
-    huts: ['九九山莊', '霸南山屋', '素密達山屋', '雪北山屋', '翠池山屋', '七卡山莊'],
-    difficulty: 5,
+    huts: ['九九山莊', '霸南山屋', '素密達山屋', '雪北山屋', '七卡山莊'],
   },
   {
     slug: 'dabajian-route',
@@ -198,7 +194,6 @@ export const ROUTES: readonly AlpineRoute[] = [
       { name: '加利山', elevation: 3112, quote: '加利山3112公尺' },
     ],
     huts: ['九九山莊', '中霸山屋'],
-    difficulty: 3,
   },
   {
     slug: 'wuling-four-beauties-route',
@@ -206,11 +201,10 @@ export const ROUTES: readonly AlpineRoute[] = [
     peaks: [
       { name: '品田山', elevation: 3524, quote: '品田山3524公尺' },
       { name: '池有山', elevation: 3303, quote: '池有山3303公尺' },
-      { name: '桃山', elevation: 3133, quote: '桃山3133公尺' },
+      { name: '桃山', elevation: 3325, quote: '池有山(3,303公尺)、桃山(3,325公尺)與喀拉業山(3,133公尺)' },
       { name: '喀拉業山', elevation: 3133, quote: '喀拉業山3133公尺' },
     ],
     huts: ['新達山屋', '桃山山屋'],
-    difficulty: 4,
   },
   {
     slug: 'xuejian-route',
@@ -221,7 +215,6 @@ export const ROUTES: readonly AlpineRoute[] = [
       { name: '劍山（小劍山）', elevation: 3253, quote: '劍山(小劍山)3253公尺' },
     ],
     huts: [],
-    difficulty: 5,
   },
   {
     slug: 'xueshan-west-ridge-route',
@@ -233,14 +226,12 @@ export const ROUTES: readonly AlpineRoute[] = [
       { name: '中雪山', elevation: 3173, quote: '中雪山3173公尺' },
     ],
     huts: ['翠池山屋', '七卡山莊'],
-    difficulty: 5,
   },
   {
     slug: 'zhijiayang-route',
     name: '志佳陽線',
     peaks: [{ name: '志佳陽大山', elevation: 3289, quote: '志佳陽大山3289公尺' }],
     huts: ['七卡山莊'],
-    difficulty: 4,
   },
 ]
 

@@ -19,8 +19,9 @@
 export type PhotoCredit = {
   /** 拍攝者或提供機關 */
   by: string
-  source: 'agency' | 'commons'
-  license: 'CC BY 2.0' | 'CC BY 3.0' | 'CC BY 4.0' | 'CC BY-SA 2.0' | 'CC BY-SA 3.0' | 'CC BY-SA 4.0' | '政府網站資料開放宣告'
+  /** author＝網站作者提供（使用者 2026/12/17 確認有授權或自己拍的；沒有原始網頁，page、licenseUrl 留空） */
+  source: 'agency' | 'commons' | 'author'
+  license: 'CC BY 2.0' | 'CC BY 3.0' | 'CC BY 4.0' | 'CC BY-SA 2.0' | 'CC BY-SA 3.0' | 'CC BY-SA 4.0' | '政府網站資料開放宣告' | '已授權'
   licenseUrl: string
   /** 照片所在的原始頁面 */
   page: string
@@ -39,6 +40,9 @@ export type Photo = {
   tint: string
   credit: PhotoCredit
 }
+
+/** 網站作者提供、已授權的照片（使用者 2026/12/17） */
+const AUTHOR: PhotoCredit = { by: '網站作者提供', source: 'author', license: '已授權', licenseUrl: '', page: '' }
 
 const BY2 = 'https://creativecommons.org/licenses/by/2.0/'
 const BY3 = 'https://creativecommons.org/licenses/by/3.0/'
@@ -981,6 +985,26 @@ export const PHOTOS = {
     place: '桃山山屋',
     tint: '#83807d',
     credit: spnp('https://www.spnp.gov.tw/ch/mountaininfo/wuling-four-beauties-route'),
+  },
+  'sp-edelweiss': {
+    id: 'sp-edelweiss',
+    file: 'sp-edelweiss.jpg',
+    width: 850,
+    height: 569,
+    alt: '岩石邊一叢玉山薄雪草，白色星形的花序密生白毛',
+    place: null,
+    tint: '#657a6a',
+    credit: AUTHOR,
+  },
+  'sp-itzershan-gentian': {
+    id: 'sp-itzershan-gentian',
+    file: 'sp-itzershan-gentian.jpg',
+    width: 1500,
+    height: 1000,
+    alt: '兩朵向上開的伊澤山龍膽，淡黃色花冠內有細密的黃色斑點',
+    place: null,
+    tint: '#3a3922',
+    credit: AUTHOR,
   },
   'sp-swinhoe-lizard': {
     id: 'sp-swinhoe-lizard', file: 'sp-swinhoe-lizard.jpg', width: 1400, height: 931,

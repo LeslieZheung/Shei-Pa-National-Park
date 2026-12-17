@@ -32,7 +32,7 @@ export const ALPINE_SPECIES: readonly Species[] = [
     scientificName: 'Juniperus squamata',
     synonyms: ['Juniperus morrisonicola'],
     kind: '植物',
-    status: { taiwan: null, iucn: 'LC', redListTw: 'NLC', note: 'TaiCOL 把臺灣的玉山圓柏併入香青（Juniperus squamata），不列為臺灣特有種' },
+    status: { taiwan: null, iucn: 'LC', redListTw: 'NLC', note: 'TaiCOL 目前兩筆並存：香青 Juniperus squamata（LC／NLC），以及 2026 年新增的 Juniperus morrisonicola Hayata（尚無中文名與保育資料）；學名與特有性待確認' },
     elevation: { min: 3000, max: null, note: '海拔 3,000 公尺以上的山區（TaiEOL）' },
     ecology:
       '雪山 1 號圈谷的谷底與兩側山坡布滿碎石，碎石間是一叢叢玉山杜鵑與匍匐生長的玉山圓柏；西側的翠池周圍則是臺灣最大的玉山圓柏喬木純林。同一種樹，長在強風處就貼地匍匐，避風處才長成直立的大喬木。',
@@ -116,6 +116,35 @@ export const ALPINE_SPECIES: readonly Species[] = [
     ],
   },
   {
+    id: 'alpine-edelweiss',
+    name: '玉山薄雪草',
+    scientificName: 'Leontopodium microphyllum',
+    kind: '植物',
+    endemic: '特有種',
+    status: { taiwan: null, iucn: null, redListTw: 'NLC' },
+    elevation: null,
+    ecology: '臺灣特有種。雪霸處的物候專欄稱牠是冰河孑遺植物，和歐洲阿爾卑斯山的小白花（雪絨花）是近親；夏天盛開時像白雪鋪地，因此叫「薄雪草」。',
+    photo: 'sp-edelweiss',
+    hotspots: [{ id: 'flower', x: 63, y: 40, part: '白色花序', note: '夏季盛開時一片雪白，像白雪鋪在地上，因此叫「薄雪草」。', source: COL_PHENOLOGY('夏季盛放時，便如同白雪鋪地，因此名為「薄雪草」') }],
+    sources: [COL_PHENOLOGY('冰河孑遺植物玉山薄雪草'), taicol('Leontopodium microphyllum')],
+  },
+  {
+    id: 'alpine-itzershan-gentian',
+    name: '伊澤山龍膽',
+    scientificName: 'Gentiana itzershanensis',
+    kind: '植物',
+    endemic: '特有種',
+    status: { taiwan: null, iucn: null, redListTw: 'NNT' },
+    elevation: { min: 2900, max: 3800, note: '雪霸處物種頁' },
+    ecology: '臺灣特有種，只分布在雪山山脈的伊澤山、大霸尖山、雪山主東峰等海拔 2,900～3,800 公尺山區。和玉山龍膽一樣開黃花，差在花萼裂片是線形；盛夏常從箭竹叢或石縫間冒出來。',
+    photo: 'sp-itzershan-gentian',
+    hotspots: [
+      { id: 'flower', x: 30, y: 38, part: '花', note: '跟玉山龍膽一樣開黃花，最大的差別在花萼裂片是線形。', source: sp('plant-resources/436', '最大之區別點在於花萼裂片線形') },
+      { id: 'season', x: 62, y: 62, part: '花期', note: '盛夏時，常從步道旁的箭竹叢或石縫間鑽出來開花。', source: sp('plant-resources/436', '在盛夏時步道旁可能會從箭竹叢或石縫間鑽出頭來展現嬌美的花容') },
+    ],
+    sources: [sp('plant-resources/436', '海拔2,900~3,800公尺山區'), taicol('Gentiana itzershanensis')],
+  },
+  {
     id: 'alpine-rosefinch',
     name: '臺灣朱雀（酒紅朱雀）',
     scientificName: 'Carpodacus formosanus',
@@ -144,7 +173,7 @@ export const ALPINE_SPECIES: readonly Species[] = [
     scientificName: 'Trochalopteron morrisonianum',
     kind: '鳥類',
     endemic: '特有種',
-    status: { taiwan: null, iucn: 'LC', redListTw: null },
+    status: { taiwan: null, iucn: 'NT', redListTw: 'NNT' },
     elevation: null,
     ecology: '雪霸處的雪山鳥類專欄，照片寫「雪山常見的鳥類」，左邊就是牠（舊名金翼白眉）。觀霧那張卡寫的是牠在中海拔的樣子；這裡是同一種在雪山主峰一帶的紀錄。',
     photo: 'sp-laughingthrush',
@@ -256,7 +285,7 @@ export const ALPINE_SPECIES: readonly Species[] = [
     scientificName: 'Capricornis swinhoei',
     kind: '哺乳類',
     endemic: '特有種',
-    status: { taiwan: '三級', iucn: 'LC', redListTw: null },
+    status: { taiwan: '三級', iucn: 'LC', redListTw: 'NLC' },
     elevation: { min: null, max: 3500, note: '低海拔山麓到 3,500 公尺左右（TaiEOL）；雪山的自動相機拍到圈谷與翠池' },
     ecology: '雪山的自動相機在七卡山莊、3.6K、黑森林、圈谷與翠池都拍到牠，但七卡、3.6K 只有兩三張，雪霸處判斷牠明顯是分布在高海拔的物種；冬天較冷時，在較低處比較容易拍到，可能會隨季節上下移動。',
     photo: 'sp-serow',
@@ -275,9 +304,9 @@ export const ALPINE_SPECIES: readonly Species[] = [
     scientificName: 'Macaca cyclopis',
     kind: '哺乳類',
     endemic: '特有種',
-    status: { taiwan: null, iucn: 'LC', redListTw: null, note: '2019 年 1 月 9 日起調整為一般類野生動物' },
+    status: { taiwan: null, iucn: 'LC', redListTw: 'NLC', note: '2019 年 1 月 9 日起調整為一般類野生動物' },
     elevation: { min: null, max: 3600, note: '雪山圈谷約 3,600 公尺有相片紀錄，雪霸處說是已知最高的紀錄' },
-    ecology: '雪山的自動相機從登山口、七卡山莊、三六九山莊、黑森林一路拍到圈谷和翠池。圈谷海拔約 3,600 公尺，是目前已知臺灣獼猴分布的最高紀錄；1994 年的調查曾在圈谷聽到叫聲，這次才用照片證實。',
+    ecology: '雪山的自動相機從登山口、七卡山莊、三六九山莊、黑森林一路拍到圈谷和翠池。圈谷海拔約 3,600 公尺，是 2009 年調查時已知臺灣獼猴分布的最高紀錄；1994 年的調查曾在圈谷聽到叫聲，這次才用照片證實。',
     photo: 'sp-macaque',
     hotspots: HOTSPOTS.macaque,
     pairedWith: { id: 'formosan-macaque', note: '雪見也有臺灣獼猴；雪山這張的出處是雪山沿線的自動相機調查。' },
@@ -291,20 +320,6 @@ export const ALPINE_SPECIES: readonly Species[] = [
 
 /** 有原文證明在雪山一帶、但還沒有可用授權照片的高山物種（文字＋出處；型別同 moreSpecies.ts 的 MoreItem） */
 export const ALPINE_MORE: readonly { name: string; scientificName: string; kind: Species['kind']; text: string; sources: readonly Source[] }[] = [
-  {
-    name: '玉山薄雪草',
-    scientificName: 'Leontopodium microphyllum',
-    kind: '植物',
-    text: '臺灣特有種。雪霸處的物候專欄稱牠是冰河孑遺植物，和歐洲阿爾卑斯山的小白花（雪絨花）是近親；夏天盛開時像白雪鋪地，因此叫「薄雪草」。',
-    sources: [COL_PHENOLOGY('冰河孑遺植物玉山薄雪草'), taicol('Leontopodium microphyllum')],
-  },
-  {
-    name: '伊澤山龍膽',
-    scientificName: 'Gentiana itzershanensis',
-    kind: '植物',
-    text: '臺灣特有種，只分布在雪山山脈的伊澤山、大霸尖山、雪山主東峰等海拔 2,900～3,800 公尺山區。和玉山龍膽一樣開黃花，差在花萼裂片是線形；盛夏常從箭竹叢或石縫間冒出來。',
-    sources: [sp('plant-resources/436', '海拔2,900~3,800公尺山區'), sp('plant-resources/436', '最大之區別點在於花萼裂片線形'), taicol('Gentiana itzershanensis')],
-  },
   {
     name: '雪山藜蘆',
     scientificName: 'Veratrum shuehshanarum',
@@ -334,3 +349,9 @@ export const ALPINE_MORE: readonly { name: string; scientificName: string; kind:
     sources: [COL_MAMMAL_2010('我們在翠池捕獲台灣小黃鼠狼'), taicol('Mustela nivalis formosana')],
   },
 ]
+
+/** 高海拔區的物種卡分在「高山植物」「高山動物」兩個分頁（使用者 2026/12/17：高山切分頁） */
+export const ALPINE_PLANT_KINDS: readonly Species['kind'][] = ['植物', '地衣']
+export function alpinePageOf(s: Pick<Species, 'kind'>): 'plants' | 'animals' {
+  return ALPINE_PLANT_KINDS.includes(s.kind) ? 'plants' : 'animals'
+}

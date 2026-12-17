@@ -167,8 +167,11 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
     }
     assert.deepEqual(size, [ph.width, ph.height], ph.file)
     assert.ok(buf.length < 600 * 1024, `${ph.file} 太大`)
-    assert.match(ph.credit.page, /^https:\/\//)
-    assert.match(ph.credit.licenseUrl, /^https:\/\//)
+    if (ph.credit.source === 'author') assert.equal(ph.credit.license, '已授權', ph.id)
+    else {
+      assert.match(ph.credit.page, /^https:\/\//)
+      assert.match(ph.credit.licenseUrl, /^https:\/\//)
+    }
     assert.match(ph.tint, /^#[0-9a-f]{6}$/)
     assert.ok(ph.alt.length > 4)
     assert.ok(used.has(ph.id), `${ph.id} 沒有用到`)

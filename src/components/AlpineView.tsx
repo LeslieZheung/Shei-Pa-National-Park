@@ -1,8 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { ALPINE, ALPINE_CARE, ALPINE_STATIONS, CIRQUES, CLIMATE, HUT_SOURCE_URL, HUTS, PENDING_MOSS, ROUTES, routeSource, type AlpineFact, type Hut } from '../data/alpineData'
-import { sourceLabel, type Source } from '../data/sheipaData'
-import { ALPINE_AREA } from '../data/speciesIndex'
+import { sourceLabel, type Source, type Species } from '../data/sheipaData'
+import { ALPINE_AREA, type SpeciesArea } from '../data/speciesIndex'
+import { ALPINE_PLANT_KINDS, ALPINE_SPECIES, alpinePageOf } from '../data/alpineSpecies'
+import { ALPINE_PAGES, type AlpinePage } from '../data/routes'
+import { PeaksPage, ResearchSection, SafetySection, SurveySection, ZoneSection } from './AlpinePages'
 import { CWA_OPEN_DATA, freshStation, type StationTemps } from '../data/stations'
 import type { ViewId } from '../data/views'
 import { EASE, fmtInt, RISE } from '../motion'
@@ -29,23 +32,155 @@ function Cite({ source, className = '' }: { source: Source; className?: string }
 }
 
 /**
- * 高海拔區（雪山、圈谷、翠池與整個雪霸的高山）：主視覺 → 高山天氣（即時＋氣候）→ 冰斗圈谷三部曲 → 代表圈谷
- * → 高山與山屋 → 代表物種 → 保育提醒。版面節奏照汶水與三個遊憩區；每一句都有出處。
+ * 高海拔區（使用者 2026/12/17：高山切成很多分頁）：網址 #/alpine/<分頁>，分頁清單在 routes.ts。
+ * 總覽＝主視覺＋各分頁入口；其他分頁各自一個主題，最下面有上一頁／下一頁。每一句都有出處。
  */
-export function AlpineView({ temps, onGo }: { temps: StationTemps | null; onGo: (id: ViewId) => void }) {
+export function AlpineView({ page, onPage, temps, onGo }: { page: AlpinePage; onPage: (p: AlpinePage) => void; temps: StationTemps | null; onGo: (id: ViewId) => void }) {
   return (
     <>
-      <AlpineHero />
-      <WeatherSection temps={temps} />
-      <CirqueFormationSection />
-      <CirqueCards />
-      <HutSection />
-      <SpeciesSection park={ALPINE_AREA} onPark={onGo} />
-      <MoreSpecies area="alpine" />
-      <PendingMoss />
-      <CareSection />
+      {page === 'overview' && (
+        <>
+          <AlpineHero />
+          <PageCards onPage={onPage} />
+        </>
+      )}
+      {page !== 'overview' && <PageHead page={page} />}
+      {page === 'weather' && <WeatherSection temps={temps} />}
+      {page === 'landform' && (
+        <>
+          <CirqueFormationSection />
+          <CirqueCards />
+        </>
+      )}
+      {page === 'peaks' && <PeaksPage />}
+      {page === 'huts' && (
+        <>
+          <HutSection />
+          <SafetySection />
+        </>
+      )}
+      {page === 'plants' && (
+        <>
+          <ZoneSection />
+          <SpeciesSection park={PLANT_AREA} onPark={onGo} />
+          <MoreSpecies area="alpine" kinds={ALPINE_PLANT_KINDS} />
+          <PendingMoss />
+        </>
+      )}
+      {page === 'animals' && (
+        <>
+          <SpeciesSection park={ANIMAL_AREA} onPark={onGo} />
+          <MoreSpecies area="alpine" kinds={ANIMAL_KINDS} />
+          <SurveySection />
+        </>
+      )}
+      {page === 'care' && (
+        <>
+          <ResearchSection />
+          <CareSection />
+        </>
+      )}
+      <Pager page={page} onPage={onPage} />
     </>
   )
+}
+
+const PLANT_AREA: SpeciesArea = { ...ALPINE_AREA, name: '高山植物', species: ALPINE_SPECIES.filter((s) => alpinePageOf(s) === 'plants') }
+const ANIMAL_AREA: SpeciesArea = { ...ALPINE_AREA, name: '高山動物', species: ALPINE_SPECIES.filter((s) => alpinePageOf(s) === 'animals') }
+const ANIMAL_KINDS: readonly Species['kind'][] = ['魚類', '鳥類', '兩生類', '爬行類', '昆蟲', '哺乳類']
+
+/* ---------- 分頁標題、各分頁入口、上一頁／下一頁 ---------- */
+
+function PageHead({ page }: { page: AlpinePage }) {
+  const k = ALPINE_PAGES.findIndex((p) => p.id === page)
+  const p = ALPINE_PAGES[k]
+  return (
+    <section aria-labelledby="al-page-title" className="relative mx-auto max-w-7xl px-4 pt-10 pb-2 sm:px-6 lg:px-10 lg:pt-14">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-64">
+        <div className="absolute top-0 left-[10%] h-full w-1/2 rounded-full blur-[90px]" style={{ background: 'radial-gradient(circle, rgb(124 158 184 / 0.18), transparent 70%)' }} />
+      </div>
+      <p className="kicker text-primary">
+        高海拔區 · <span className="figure">{String(k).padStart(2, '0')}</span> · {p.en}
+      </p>
+      <h1 id="al-page-title" className="mt-3 text-[2.25rem] leading-[1.2] sm:text-[2.75rem]">
+        {p.name}
+      </h1>
+      <p className="mt-3 max-w-2xl text-[14px] leading-[1.95] text-ink-soft">{PAGE_BLURB[page]}</p>
+    </section>
+  )
+}
+
+function PageCards({ onPage }: { onPage: (p: AlpinePage) => void }) {
+  return (
+    <section aria-labelledby="al-pages-title" className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-10">
+      <SectionTitle kicker="Explore · 高海拔區" title="從這裡開始" id="al-pages-title">
+        高海拔區分成七個主題，點選進入。
+      </SectionTitle>
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {ALPINE_PAGES.filter((p) => p.id !== 'overview').map((p, k) => (
+          <motion.li {...RISE} key={p.id}>
+            <a
+              href={`#/alpine/${p.id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                onPage(p.id)
+              }}
+              className="group flex h-full flex-col rounded-tile border border-hair bg-surface p-5 transition-colors duration-700 ease-sp hover:border-accent"
+            >
+              <span className="figure text-[12px] text-accent">{String(k + 1).padStart(2, '0')}</span>
+              <span className="mt-2 font-serif text-[1.2rem] font-semibold tracking-heading text-ink">{p.name}</span>
+              <span className="mt-1 text-[11px] text-ink-soft">{p.en}</span>
+              <span className="mt-3 text-[13px] leading-[1.85] text-ink-soft">{PAGE_BLURB[p.id]}</span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13px] text-primary">
+                進入
+                <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />
+              </span>
+            </a>
+          </motion.li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Pager({ page, onPage }: { page: AlpinePage; onPage: (p: AlpinePage) => void }) {
+  const k = ALPINE_PAGES.findIndex((p) => p.id === page)
+  const prev = ALPINE_PAGES[k - 1]
+  const next = ALPINE_PAGES[k + 1]
+  const link = (p: (typeof ALPINE_PAGES)[number], dir: 'prev' | 'next') => (
+    <a
+      href={p.id === 'overview' ? '#/alpine' : `#/alpine/${p.id}`}
+      onClick={(e) => {
+        e.preventDefault()
+        onPage(p.id)
+      }}
+      className={`group flex flex-col gap-1 py-5 ${dir === 'next' ? 'items-end text-right' : ''}`}
+    >
+      <span className="kicker text-ink-soft">{dir === 'prev' ? '上一頁' : '下一頁'}</span>
+      <span className="inline-flex items-center gap-2 font-serif text-[1.15rem] font-semibold tracking-heading text-ink">
+        {dir === 'prev' && <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:-translate-x-1" />}
+        {p.name}
+        {dir === 'next' && <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-4 transition-transform duration-700 ease-sp group-hover:translate-x-1" />}
+      </span>
+    </a>
+  )
+  return (
+    <nav aria-label="高海拔區上一頁、下一頁" className="mx-auto mt-16 mb-20 grid max-w-7xl grid-cols-2 border-t border-hair px-4 sm:px-6 lg:px-10">
+      <div>{prev && link(prev, 'prev')}</div>
+      <div>{next && link(next, 'next')}</div>
+    </nav>
+  )
+}
+
+const PAGE_BLURB: Record<AlpinePage, string> = {
+  overview: '雪山主峰、圈谷與翠池一帶的高山世界。',
+  weather: '氣象署高山測站的即時觀測，以及雪霸處圈谷氣象站十多年的氣候紀錄。',
+  landform: '冰河怎麼在雪山鑿出圈谷，退去後又留下什麼。',
+  peaks: '雪霸國家公園的主要山峰：標高、所在路線與特徵。',
+  huts: '主要登山路線、山屋床位與入園、登山安全須知。',
+  plants: '從冷杉林到高山草原，依海拔分帶的高山植物。',
+  animals: '在三千公尺上下生活的哺乳類、鳥類與兩棲類，以及調查成果。',
+  care: '氣候變遷、遊客衝擊與雪霸處在高山的長期監測。',
 }
 
 /* ---------- 主視覺：雪山主峰＋白色細線稜線與海拔刻度 ---------- */
@@ -118,8 +253,8 @@ function obsLabel(iso: string) {
 
 function WeatherSection({ temps }: { temps: StationTemps | null }) {
   return (
-    <section aria-labelledby="weather-title" id="weather" className="mx-auto max-w-7xl scroll-mt-28 px-4 sm:px-6 lg:px-10">
-      <SectionTitle kicker="Weather · Live · 01" title="高山天氣" id="weather-title">
+    <section aria-labelledby="weather-title" id="weather" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-10 sm:px-6 lg:px-10">
+      <SectionTitle kicker="Live stations" title="即時觀測" id="weather-title">
         中央氣象署在雪山與桃山的三個自動氣象站，每小時更新一次。高山天氣變化快，出發前請再看氣象署的登山預報。
       </SectionTitle>
       <ul className="mt-8 grid gap-3 md:grid-cols-3">
@@ -304,15 +439,14 @@ function HutRow({ h }: { h: Hut }) {
 function HutSection() {
   const huts = [...HUTS].sort((a, b) => b.elevation - a.elevation)
   return (
-    <section aria-labelledby="huts-title" id="huts" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
-      <SectionTitle kicker="Peaks & huts · 03" title="雪霸的高山與山屋" id="huts-title">
+    <section aria-labelledby="huts-title" id="huts" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-10 sm:px-6 lg:px-10">
+      <SectionTitle kicker="Routes & huts" title="路線與山屋床位" id="huts-title">
         山名與標高照雪霸處各登山路線頁；山屋的床位、海拔照國家公園署「臺灣登山申請一站式服務網」。床位是固定的容量，不是即時剩餘名額。
       </SectionTitle>
 
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ROUTES.map((r) => (
           <motion.li {...RISE} key={r.slug} className="flex flex-col rounded-tile border border-hair bg-surface p-5">
-            <p className="kicker text-primary">難度 {r.difficulty} / 5</p>
             <p className="mt-2 font-serif text-[1.15rem] font-semibold tracking-heading">{r.name}</p>
             <ul className="mt-3 flex flex-col gap-1.5">
               {r.peaks.map((p) => (
@@ -322,14 +456,13 @@ function HutSection() {
                 </li>
               ))}
             </ul>
-            {r.huts.length > 0 && <p className="mt-3 text-[12px] leading-[1.8] text-ink-soft">住宿：{r.huts.join('、')}</p>}
+            {r.huts.length > 0 && <p className="mt-3 text-[12px] leading-[1.8] text-ink-soft">沿線山屋（依位置推定）：{r.huts.join('、')}</p>}
             <div className="mt-auto pt-3">
               <Cite source={routeSource(r, r.peaks[0].quote)} className="text-ink-soft" />
             </div>
           </motion.li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-ink-soft">難度是雪霸處步道分級（0～5），取這條路線最難的那一段。</p>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
@@ -391,7 +524,7 @@ function PendingMoss() {
 
 function CareSection() {
   return (
-    <section aria-labelledby="care-title" className="mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 lg:px-10 lg:pb-28">
+    <section aria-labelledby="care-title" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-10">
       <div className="rounded-tile bg-deep p-6 text-white sm:p-10">
         <SectionTitle kicker="Care · 脆弱的高山" title="上山之前" id="care-title" onDark />
         <ul className="mt-8 grid gap-6 md:grid-cols-2">

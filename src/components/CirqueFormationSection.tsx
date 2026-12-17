@@ -29,7 +29,7 @@ const GLOW = [
 const SUMMARY = [
   '低溫與積雪累積成冰河，冰體在冰斗裡旋轉、向下挖蝕，在岩壁上磨出擦痕，鑿出椅背狀的凹谷。',
   '氣候轉暖、冰河退去，留下冰磧壟；裸露的岩壁凍融風化崩成碎石，堆在谷坡與谷底。',
-  '冰坎後方的岩盆積水成冰斗湖；谷底長出玉山杜鵑、玉山圓柏等貼地灌叢、草本與苔蘚。',
+  '有些圈谷的岩盆積水成冰斗湖（如雪山西側的翠池）；谷底長出玉山杜鵑、玉山圓柏灌叢與草本植物。',
 ] as const
 
 function Cite({ fact, onDark = false }: { fact: AlpineFact; onDark?: boolean }) {
@@ -76,8 +76,8 @@ export function CirqueFormationSection() {
   const t = reduce ? { duration: 0 } : { duration: 1.0, ease: EASE }
 
   return (
-    <section aria-labelledby="landform-title" id="landform" className="relative mx-auto max-w-7xl scroll-mt-28 px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
-      <SectionTitle kicker="Landform · Glacial cirque · 02" title="冰斗圈谷形成三部曲" id="landform-title">
+    <section aria-labelledby="landform-title" id="landform" className="relative mx-auto max-w-7xl scroll-mt-28 px-4 pt-10 sm:px-6 lg:px-10">
+      <SectionTitle kicker="Glacial cirque · 三部曲" title="冰斗圈谷形成三部曲" id="landform-title">
         雪山主峰周圍的圈谷，是臺灣少見的冰河地形。點選三個階段，看冰河怎麼鑿出圈谷、退去後又留下什麼。
       </SectionTitle>
 
@@ -158,7 +158,7 @@ export function CirqueFormationSection() {
               </li>
             ))}
           </ul>
-          <figcaption className="mt-3 text-[11px] leading-relaxed text-ink-soft/80">冰河地形演變概念剖面示意（呈現雪山圈谷與高山水域相關地貌機制，非單一地點實測剖面）</figcaption>
+          <figcaption className="mt-3 text-[11px] leading-relaxed text-ink-soft/80">冰河地形演變概念剖面示意（呈現雪山圈谷與高山水域相關地貌機制，非單一地點實測剖面；1 號圈谷的岩盆底部是碎石，沒有積水）</figcaption>
         </figure>
 
         {/* 右側：階段說明（宋體標題＋兩行內說明）；出處收在下方 */}

@@ -12,7 +12,8 @@
     <!-- 開頁前先套用上次選的園區與日夜模式，避免畫面先閃一下預設色（鍵名、值跟 src/park.ts、src/lens.ts 一致） -->
     <script>
       try {
-        var t = localStorage.getItem('sp-park')
+        var h = /^#\/([a-z]+)/.exec(location.hash)
+        var t = h ? h[1] : localStorage.getItem('sp-park')
         if (t === 'home' || t === 'wenshui' || t === 'wuling' || t === 'guanwu' || t === 'xuejian' || t === 'alpine') document.documentElement.dataset.park = t
         var l = localStorage.getItem('sp-lens')
         if (l === 'night') document.documentElement.dataset.lens = l

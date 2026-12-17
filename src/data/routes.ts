@@ -1,0 +1,39 @@
+/* 分頁網址（使用者 2026/12/17：不再是一頁式，先從高海拔區切分頁）
+   用 hash 網址（#/alpine/weather）：GitHub Pages 沒有伺服器端路由，hash 重新整理不會 404，也能直接分享某一頁。
+   其他畫面也寫成 #/wuling 這種形式；不是 #/ 開頭的 hash（頁內錨點、舊連結）一律不理。 */
+import { isViewId, type ViewId } from './views.ts'
+
+export const ALPINE_PAGES = [
+  { id: 'overview', name: '總覽', en: 'Overview' },
+  { id: 'weather', name: '高山天氣', en: 'Weather' },
+  { id: 'landform', name: '冰河地形', en: 'Glacial landforms' },
+  { id: 'peaks', name: '山岳', en: 'Peaks' },
+  { id: 'huts', name: '登山與山屋', en: 'Routes & huts' },
+  { id: 'plants', name: '高山植物', en: 'Alpine plants' },
+  { id: 'animals', name: '高山動物', en: 'Alpine animals' },
+  { id: 'care', name: '保育與研究', en: 'Conservation' },
+] as const
+
+export type AlpinePage = (typeof ALPINE_PAGES)[number]['id']
+export const DEFAULT_ALPINE_PAGE: AlpinePage = 'overview'
+
+export function isAlpinePage(v: unknown): v is AlpinePage {
+  return typeof v === 'string' && ALPINE_PAGES.some((p) => p.id === v)
+}
+
+export type Route = { view: ViewId; page: AlpinePage }
+
+/** '#/alpine/weather' → { view: 'alpine', page: 'weather' }；看不懂（含頁內錨點 #species）回 null */
+export function parseHash(hash: string): Route | null {
+  const m = /^#\/(?:([a-z]+)(?:\/([a-z]+))?\/?)?$/.exec(hash)
+  if (!m) return null
+  const view = m[1] ?? 'home'
+  if (!isViewId(view)) return null
+  const page = view === 'alpine' && isAlpinePage(m[2]) ? m[2] : DEFAULT_ALPINE_PAGE
+  return { view, page }
+}
+
+export function formatHash(r: Route): string {
+  if (r.view === 'alpine') return r.page === DEFAULT_ALPINE_PAGE ? '#/alpine' : `#/alpine/${r.page}`
+  return r.view === 'home' ? '#/' : `#/${r.view}`
+}

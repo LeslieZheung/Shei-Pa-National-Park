@@ -104,13 +104,12 @@ test('高海拔物種：照片存在、標註點在照片內、至少一個出�
   assert.ok(!JSON.stringify({ ALPINE_SPECIES, ALPINE_MORE }).includes('棉苔'))
 })
 
-test('圈谷與路線：每個山名的標高都在原文裡；難度 0～5', () => {
+test('圈谷與路線：每個山名的標高都在原文裡', () => {
   for (const c of CIRQUES) {
     assert.match(c.source.url, /^https:\/\//)
     if (c.photo) assert.ok(PHOTOS[c.photo])
   }
   for (const r of ROUTES) {
-    assert.ok(r.difficulty >= 0 && r.difficulty <= 5, r.slug)
     assert.ok(r.peaks.length > 0, r.slug)
     for (const p of r.peaks) {
       assert.ok(p.quote.includes(String(p.elevation)) || p.quote.includes(p.elevation.toLocaleString('en')), `${r.slug} ${p.name} ${p.elevation} 不在原文「${p.quote}」`)
@@ -175,4 +174,59 @@ test('網站名稱：雪霸山林誌（使用者 2026/12/17 改名）', () => {
     assert.ok(read(f).includes('雪霸山林誌'), `${f} 沒有新名稱`)
     assert.ok(!read(f).includes('雪霸三境'), `${f} 還有舊名稱`)
   }
+})
+
+test('分頁網址：#/alpine/<分頁> 解析與組回；頁內錨點、亂打的不理', async () => {
+  const { ALPINE_PAGES, formatHash, parseHash } = await import('../src/data/routes.ts')
+  assert.equal(ALPINE_PAGES[0].id, 'overview')
+  assert.equal(new Set(ALPINE_PAGES.map((p) => p.id)).size, ALPINE_PAGES.length)
+  for (const p of ALPINE_PAGES) {
+    const r = { view: 'alpine' as const, page: p.id }
+    assert.deepEqual(parseHash(formatHash(r)), r, p.id)
+  }
+  assert.deepEqual(parseHash('#/wuling'), { view: 'wuling', page: 'overview' })
+  assert.deepEqual(parseHash('#/'), { view: 'home', page: 'overview' })
+  assert.equal(formatHash({ view: 'home', page: 'overview' }), '#/')
+  assert.deepEqual(parseHash('#/alpine/nope'), { view: 'alpine', page: 'overview' })
+  for (const bad of ['', '#species', '#/toString', '#/__proto__', '#/alpine/weather/x', '#/Alpine', 'alpine']) assert.equal(parseHash(bad), null, bad)
+})
+
+test('高海拔物種分到植物、動物兩頁，每一種都有歸屬', async () => {
+  const { alpinePageOf } = await import('../src/data/alpineSpecies.ts')
+  const plants = ALPINE_SPECIES.filter((s) => alpinePageOf(s) === 'plants')
+  const animals = ALPINE_SPECIES.filter((s) => alpinePageOf(s) === 'animals')
+  assert.equal(plants.length + animals.length, ALPINE_SPECIES.length)
+  assert.ok(plants.every((s) => s.kind === '植物'))
+  assert.ok(plants.length >= 4 && animals.length >= 8)
+})
+
+test('新分頁資料（山岳、安全、植群、花期、調查、研究）：官方出處、原文、山的標高在原文裡', async () => {
+  const M = await import('../src/data/alpineMore.ts')
+  const host = /(^|\.)(spnp\.gov\.tw|nps\.gov\.tw|forest\.gov\.tw|moi\.gov\.tw|hike\.taiwan\.gov\.tw|taicol\.tw|taieol\.tw|cwa\.gov\.tw|nmns\.edu\.tw|tesri\.gov\.tw|tfri\.gov\.tw)$/
+  const check = (f: { text: string; source: { url: string; quote?: string } }, where: string) => {
+    assert.ok(f.text.trim().length > 4, where)
+    assert.ok(host.test(new URL(f.source.url).hostname), `${where} 出處 ${f.source.url}`)
+    assert.ok((f.source.quote ?? '').trim().length >= 4, `${where} 沒有原文`)
+  }
+  assert.ok(M.PEAKS.length >= 10)
+  const names = new Set<string>()
+  for (const p of M.PEAKS) {
+    assert.ok(!names.has(p.name), `重複 ${p.name}`)
+    names.add(p.name)
+    assert.ok(p.elevation > 3000 && p.elevation < 3900, p.name)
+    const e = String(p.elevation)
+    const ec = `${e.slice(0, 1)},${e.slice(1)}`
+    assert.ok(p.facts.some((f) => (f.source.quote ?? '').includes(e) || (f.source.quote ?? '').includes(ec)), `${p.name} 標高不在原文`)
+    for (const f of p.facts) check(f, p.name)
+  }
+  // 桃山：路線頁資訊框寫 3133 是誤植，採介紹文的 3,325
+  assert.equal(M.PEAKS.find((p) => p.name === '桃山')?.elevation, 3325)
+  for (const g of [...M.SAFETY, ...M.RESEARCH_TOPICS]) for (const f of g.facts) check(f, g.topic)
+  for (const g of M.SURVEYS) for (const f of g.facts) check(f, g.group)
+  for (const z of M.ZONES) for (const f of z.facts) check(f, z.name)
+  for (const b of M.BLOOM) {
+    assert.ok(b.months.length > 0 && b.months.every((m) => Number.isInteger(m) && m >= 1 && m <= 12), b.name)
+    assert.ok((b.source.quote ?? '').length >= 4, b.name)
+  }
+  assert.ok(M.SAFETY.some((g) => g.facts.some((f) => f.text.includes('高山症'))))
 })

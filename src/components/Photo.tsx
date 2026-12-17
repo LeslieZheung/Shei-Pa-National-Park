@@ -54,6 +54,10 @@ export function PhotoCredit({ id, className = '' }: { id: PhotoId; className?: s
   return (
     <p className={`text-[11px] leading-relaxed text-ink-soft ${className}`}>
       {p.place && <span>{p.place}　</span>}
+      {c.source === 'author' ? (
+        <span>照片：{c.by}（{c.license}）</span>
+      ) : (
+        <>
       {c.source === 'agency' ? '照片：' : '攝影：'}
       <a href={c.page} target="_blank" rel="noopener noreferrer" className={link}>
         {c.by}
@@ -63,6 +67,8 @@ export function PhotoCredit({ id, className = '' }: { id: PhotoId; className?: s
         {c.license}
       </a>
       {c.source === 'commons' && '・Wikimedia Commons'}
+        </>
+      )}
     </p>
   )
 }
