@@ -6,6 +6,7 @@ import { elevationKicker } from '../data/derive'
 import type { Park } from '../data/sheipaData'
 import { EASE, fmtInt } from '../motion'
 import { Photo, PhotoCredit } from './Photo'
+import { NavLinks } from './NavLinks'
 import { WeatherNote } from './WeatherNote'
 
 const swap = {
@@ -84,12 +85,22 @@ export function Hero({ park, weather, temps }: { park: Park; weather: Weather; t
             <p className="mt-3 text-[13px] leading-relaxed">{park.elevation.text}</p>
           </div>
           <div className="p-6">
-            <p className="kicker text-white/75">Visitor center</p>
+            <p className="kicker text-white/75">Landmark</p>
             <p className="figure mt-4 text-3xl font-medium">
               {fmtInt.format(park.elevation.landmark.elevation)}
               <span className="ml-1 text-sm text-white/70">m</span>
             </p>
             <p className="mt-2 text-[13px] text-white/85">{park.elevation.landmark.name}</p>
+          </div>
+          {/* 武陵：官網同一頁寫地區 1,750 公尺以上、遊客中心約 1,717 公尺，照原文並列並說明（2026/12/17 獨立審查） */}
+          {park.elevation.min !== null && park.elevation.landmark.elevation < park.elevation.min && (
+            <p className="col-span-2 border-t border-white/15 px-6 py-3 text-[11px] leading-relaxed text-white/75">
+              雪霸處同一頁寫地區海拔 {fmtInt.format(park.elevation.min)} 公尺以上、{park.elevation.landmark.name}標高約 {fmtInt.format(park.elevation.landmark.elevation)} 公尺，兩個數字照原文並列。
+            </p>
+          )}
+          {/* Google 地圖導航（使用者 2026/12/17）：橫跨整個色塊，手機上不擠 */}
+          <div className="col-span-2 border-t border-white/15 px-6 py-4">
+            <NavLinks view={park.id} onDark />
           </div>
         </div>
 

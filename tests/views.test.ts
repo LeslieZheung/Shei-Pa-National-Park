@@ -139,3 +139,18 @@ test('山巒標註：沒有任何稜線穿過文字（桌機與手機兩種字�
     }
   }
 })
+
+test('Google 地圖導航：四個區都有，地址＝雪霸處原文，網址是 Google 地圖公開格式', async () => {
+  const { NAV, mapsDirUrl, ROAD_STATUS_URL } = await import('../src/data/navigation.ts')
+  assert.deepEqual(Object.keys(NAV).sort(), ['guanwu', 'wenshui', 'wuling', 'xuejian'])
+  for (const t of Object.values(NAV)) {
+    assert.equal(t.source.quote, t.address)
+    assert.ok(new URL(t.source.url).host.endsWith('spnp.gov.tw'))
+    const u = new URL(mapsDirUrl(t))
+    assert.equal(u.origin + u.pathname, 'https://www.google.com/maps/dir/')
+    assert.equal(u.searchParams.get('api'), '1')
+    assert.equal(u.searchParams.get('destination'), `${t.place} ${t.address}`)
+    assert.equal(u.searchParams.get('origin'), null, '起點交給使用者的裝置，不帶任何位置')
+  }
+  assert.ok(ROAD_STATUS_URL.startsWith('https://www.spnp.gov.tw/'))
+})

@@ -325,7 +325,7 @@ const HOTSPOTS = {
       x: 33,
       y: 27,
       part: '頭部',
-      note: '頭頂有明顯的角羽（耳羽簇）突出，眼睛黃色。',
+      note: '頭部有明顯的角羽（耳羽簇）突出。',
       source: { url: 'https://www.spnp.gov.tw/ch/titlelist/conservation-column/1648', quote: '頭部有明顯角羽突出', note: '雪霸生態專欄〈溪流梟雄 黃魚鴞〉' },
     },
     {
@@ -1019,7 +1019,7 @@ const GUANWU: Park = {
       pairedWith: { id: 'taiwan-sassafras', note: '寬尾鳳蝶幼蟲唯一的食草是臺灣檫樹，兩者的存續緊密相連，在觀霧都看得到。' },
       sources: [
         { url: G, quote: '最特殊的是台灣特有種列為國寶級的寬尾鳳蝶' },
-        { url: 'https://npgis.nps.gov.tw/public/Eco-Trip/index.aspx?p=SP003', quote: '唯一食草為台灣檫樹' },
+        { url: 'https://npgis.nps.gov.tw/public/Eco-Trip/index.aspx?p=SP003', quote: '母蝶產卵在台灣檫樹葉片中肋附近，這也是唯一的食草' },
         taicol('Papilio maraho'),
       ],
     },

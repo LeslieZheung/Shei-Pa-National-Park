@@ -6,6 +6,7 @@ import type { ViewId } from '../data/views'
 import { RESEARCH, researchJump, WENSHUI, WHERE_NAME, type Fact } from '../data/wenshuiData'
 import { EASE, RISE, fmtKm } from '../motion'
 import { Photo, PhotoCredit } from './Photo'
+import { NavLinks } from './NavLinks'
 import { SectionTitle } from './SectionTitle'
 
 /** 出處小連結：滑過看原文 */
@@ -96,6 +97,9 @@ function WenshuiHero() {
           <p className="mt-3 font-serif text-[1.2rem] font-semibold tracking-heading">{WENSHUI.place}</p>
           <p className="mt-3 text-[14px] leading-[1.95] text-ink-soft">{WENSHUI.intro.text}</p>
           <Cite fact={WENSHUI.intro} className="mt-3 text-ink-soft" />
+          <div className="mt-4">
+            <NavLinks view="wenshui" />
+          </div>
           {WENSHUI.elevation && (
             <div className="mt-auto pt-4 text-[12px] text-ink-soft">
               <p>
