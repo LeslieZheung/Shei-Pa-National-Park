@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowRightLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { BIRD_LAYERS, GUANWU_FB_BIRDS, findSpecies, sourceLabel, type Park, type ParkId, type Species } from '../data/sheipaData'
+import { BIRD_LAYERS, GUANWU_FB_BIRDS, sourceLabel, type Species } from '../data/sheipaData'
+import { findAnySpecies, type SpeciesArea } from '../data/speciesIndex'
+import type { ViewId } from '../data/views'
 import { habitatText } from '../data/derive'
 import { SHOW_SPECIES } from '../events'
 import { EASE } from '../motion'
@@ -15,10 +17,11 @@ const TW_STATUS: Record<string, string> = { 一級: '一級保育類（瀕臨絕
 
 /** 類群篩選的名稱與順序（只顯示這一區有的類群） */
 const KIND_LABEL: Record<Species['kind'], string> = {
-  魚類: '溪流魚類',
+  魚類: '魚類',
   哺乳類: '哺乳類',
   鳥類: '鳥類',
   兩生類: '兩棲類',
+  爬行類: '爬行類',
   昆蟲: '昆蟲類',
   植物: '代表植物',
 }
@@ -44,14 +47,15 @@ function statusChips(s: Species) {
   return out
 }
 
-type Props = { park: Park; onPark: (id: ParkId) => void }
+type AreaId = SpeciesArea['id']
+type Props = { park: SpeciesArea; onPark: (id: ViewId) => void }
 
 
 /** 代表物種：類群篩選＋名錄縮圖、照片與標註點、對照物種（可跳到另一區）；「生態觀察筆記」打開側邊抽屜 */
 export function SpeciesSection({ park, onPark }: Props) {
   // 選到哪一種、篩哪一類都記著是哪一區的；換區就回到第一種、全部類群（用推導，不在 effect 裡重設）
-  const [pick, setPick] = useState<{ park: ParkId; id: string | null }>({ park: park.id, id: null })
-  const [filter, setFilter] = useState<{ park: ParkId; kind: Species['kind'] | 'all' }>({ park: park.id, kind: 'all' })
+  const [pick, setPick] = useState<{ park: AreaId; id: string | null }>({ park: park.id, id: null })
+  const [filter, setFilter] = useState<{ park: AreaId; kind: Species['kind'] | 'all' }>({ park: park.id, kind: 'all' })
   const [drawer, setDrawer] = useState(false)
 
   const kind = filter.park === park.id ? filter.kind : 'all'
@@ -63,7 +67,7 @@ export function SpeciesSection({ park, onPark }: Props) {
   const shown = groups.flatMap((g) => g.items)
   const pickedId = pick.park === park.id ? pick.id : null
   const sp = shown.find((s) => s.id === pickedId) ?? shown[0] ?? park.species[0]
-  const pair = sp.pairedWith ? findSpecies(sp.pairedWith.id) : null
+  const pair = sp.pairedWith ? findAnySpecies(sp.pairedWith.id) : null
 
   const choose = (id: string) => {
     setPick({ park: park.id, id })
@@ -238,7 +242,7 @@ export function SpeciesSection({ park, onPark }: Props) {
 }
 
 /** 對照物種：縮圖＋兩種的關係＋一鍵切過去（跨園區時連主題色一起換） */
-function PairTile({ from, pair, current, onJump }: { from: Species; pair: { species: Species; park: Park }; current: ParkId; onJump: () => void }) {
+function PairTile({ from, pair, current, onJump }: { from: Species; pair: { species: Species; park: SpeciesArea }; current: AreaId; onJump: () => void }) {
   const cross = pair.park.id !== current
   return (
     <AnimatePresence mode="wait" initial={false}>

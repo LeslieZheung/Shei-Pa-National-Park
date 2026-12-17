@@ -14,13 +14,9 @@ const ABOUT = 'https://www.spnp.gov.tw/ch/titlelist/about-shei-pa/135'
 const VISITOR = 'https://www.spnp.gov.tw/ch/mountaininfo/wenshui-visitor-center'
 const NEWS_ACCESS = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/2842'
 const EVENT_ACCESS = 'https://www.spnp.gov.tw/ch/titlelist/events-calendar/1603'
-const NEWS_NEST = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/2353'
 const NEWS_BEAR = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/3834'
 const NEWS_HYNOBIUS = 'https://www.spnp.gov.tw/ch/specialreport/latest-news/2851'
 const SALMON_HABITAT = 'https://www.spnp.gov.tw/ch/titlelist/habitat-ecology/127'
-/** 雪霸處 98 年自行研究報告《雪霸國家公園汶水地區及周邊鳥類生態行為調查》 */
-const BIRD_REPORT = 'https://public-ws.nps.gov.tw/001/upload/oldfile_spnp/resultreport/9828雪霸國家公園汶水地區及周邊鳥類生態調查_m.pdf'
-const BIRD_NOTE = '雪霸處 98 年研究報告：汶水地區及周邊鳥類生態行為調查'
 
 export type Wenshui = {
   name: string
@@ -34,8 +30,6 @@ export type Wenshui = {
   outside: Fact
   facts: readonly { label: string; value: string; unit?: string; fact: Fact }[]
   trail: { name: string; km: number; fact: Fact }
-  /** 園區裡官方記錄過的物種（文字清單；沒有照片與熱點） */
-  wildlife: readonly { group: string; names: readonly string[]; fact: Fact }[]
 }
 
 export const WENSHUI: Wenshui = {
@@ -89,32 +83,7 @@ export const WENSHUI: Wenshui = {
       source: { url: EVENT_ACCESS, quote: '內圈為葫蘆形的環湖步道、外圈則為聯外道路，各出入口皆有步道連接' },
     },
   },
-  wildlife: [
-    {
-      group: '猛禽',
-      names: ['大冠鷲', '鳳頭蒼鷹'],
-      fact: {
-        text: '雪霸處調查汶水地區鳥類時記錄到大冠鷲、鳳頭蒼鷹等猛禽。',
-        source: { url: BIRD_REPORT, note: BIRD_NOTE, quote: '大冠鷲(Spilornis cheela)、鳳頭蒼鷹' },
-      },
-    },
-    {
-      group: '樹上的巢',
-      names: ['黑枕藍鶲'],
-      fact: {
-        text: '雪霸處在汶水園區的樹上發現一對正在育雛的黑枕藍鶲。',
-        source: { url: NEWS_NEST, quote: '雪霸處在汶水園區的樹上發現一對正在育雛的黑枕藍鶲' },
-      },
-    },
-    {
-      group: '生態池的原生魚',
-      names: ['纓口臺鰍', '中華花鰍'],
-      fact: {
-        text: '生態池的原生魚受到外來魚排擠，雪霸處正在移除外來種。',
-        source: { url: NEWS_POND, quote: '已嚴重排擠纓口臺鰍、中華花鰍等本土原生魚類的生存空間' },
-      },
-    },
-  ],
+
 }
 
 /** 國家公園範圍的海拔（首頁用）：大安溪河谷 760 公尺到雪山主峰 3,886 公尺 */

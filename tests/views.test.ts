@@ -49,7 +49,6 @@ test('汶水：每一個事實都有雪霸處出處與原文；海拔＝遊客�
   checkFact(WENSHUI.trail.fact, 'trail')
   checkFact(PARK_SPAN, 'PARK_SPAN')
   for (const f of WENSHUI.facts) checkFact(f.fact, f.label)
-  for (const w of WENSHUI.wildlife) checkFact(w.fact, w.group)
   // 數字跟原文對得上
   assert.ok(WENSHUI.trail.fact.source.quote.includes('葫蘆形'))
   assert.equal(WENSHUI.trail.km, 0.96)

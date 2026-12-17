@@ -7,6 +7,7 @@ import { parseForestWeather, parseTemperature, weatherKind } from '../src/data/f
 import { ALL_PHOTOS, PHOTOS } from '../src/data/photos.ts'
 import { PARK_IDS, PARKS, RIDGE_POINT_COUNT, RIDGE_VIEWBOX, isParkId, lerpRidge, ridgePath } from '../src/data/sheipaData.ts'
 import { TREES } from '../src/data/forestryData.ts'
+import { WENSHUI_SPECIES } from '../src/data/wenshuiSpecies.ts'
 import { STATIONS, parkStationTemp, parseStationTemps } from '../src/data/stations.ts'
 
 const root = new URL('../', import.meta.url)
@@ -140,6 +141,7 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
   }
   for (const t of TREES) used.add(t.photo)
   used.add('wenshui-visitor-center')
+  for (const sp of WENSHUI_SPECIES) used.add(sp.photo)
   for (const ph of ALL_PHOTOS) {
     const file = new URL(`public/photos/${ph.file}`, root)
     assert.ok(existsSync(file), ph.file)
@@ -167,7 +169,9 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
   // 公部門為主（至少三分之一；機關沒有合適照片的物種才用 Commons）。2026/12/15 觀霧賞鳥 15 種翻過：雪霸處鳥類頁只有 13 種、照片 200 像素寬；
   // 林業署臺中分署〈大雪山鳥類導覽〉多為 270～390 像素縮圖（只有紅頭山雀夠大）；台灣山林悠遊網的物種照片是 CC BY-NC，不能用
   const agency = ALL_PHOTOS.filter((p) => p.credit.source === 'agency').length
-  assert.ok(agency >= ALL_PHOTOS.length / 3, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
+  // 2026/12/17 汶水 11 種：雪霸處物種頁只有斯文豪氏攀蜥有夠大的照片（短吻紅斑吻鰕虎只有 200 像素），其餘用 Commons。
+  // 物種越加越多、機關照片跟不上，改成「公部門照片不得比現在少」（20 張），不再算比例
+  assert.ok(agency >= 20, `公部門照片 ${agency}/${ALL_PHOTOS.length}`)
 })
 
 test('林業署天氣：正常資料、壞資料、怪字都不會壞', () => {

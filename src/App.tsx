@@ -12,7 +12,8 @@ import { SpeciesSection } from './components/SpeciesSection'
 import { showSpecies } from './events'
 import { TrailSection } from './components/TrailSection'
 import { VerticalTransect } from './components/VerticalTransect'
-import { findSpecies, isParkId, PARK_BY_ID } from './data/sheipaData'
+import { isParkId, PARK_BY_ID } from './data/sheipaData'
+import { findAnySpecies } from './data/speciesIndex'
 import type { ViewId } from './data/views'
 import { HomeView } from './components/HomeView'
 import { WenshuiView } from './components/WenshuiView'
@@ -67,7 +68,7 @@ export default function App() {
   /** 從首頁、汶水跳到某一區的物種卡：先切到那一區，等代表物種掛上去再叫它打開 */
   const goSpecies = useCallback(
     (id: string) => {
-      const hit = findSpecies(id)
+      const hit = findAnySpecies(id)
       if (!hit) return
       setView(hit.park.id)
       // 換畫面有 0.4 秒淡出淡入：等代表物種區塊出現（最多 2 秒）

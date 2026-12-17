@@ -610,6 +610,73 @@ export const PHOTOS = {
     tint: '#ababa3',
     credit: { by: 'Jiashiang', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}Exterior_view_of_Wenshui_Visitor_Center.jpg` },
   },
+  /* ---- 2026/12/17 汶水代表物種（Commons 只用 CC BY／CC BY-SA；照片都在臺灣拍的） ---- */
+  'sp-goshawk': {
+    id: 'sp-goshawk', file: 'sp-goshawk.jpg', width: 1400, height: 933,
+    alt: '停在木樁上的鳳頭蒼鷹，灰色頭部、胸前赤褐色縱紋、腹部橫紋',
+    place: '彰化縣', tint: '#aaaa80',
+    credit: { by: '尹若宇', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Taiwan_Crested_Goshawk,_台灣彰化縣_imported_from_iNaturalist_photo_117212584.jpg` },
+  },
+  'sp-monarch': {
+    id: 'sp-monarch', file: 'sp-monarch.jpg', width: 1400, height: 933,
+    alt: '黑枕藍鶲雄鳥停在杯狀巢邊，巢裡有幼鳥；天藍色頭部、頭後黑斑、腹部白色',
+    place: '南投縣集集鎮（特有生物研究保育中心）', tint: '#95955e',
+    credit: { by: 'LiCheng Shih', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}Hypothymis_azurea_oberholseri_adult_and_juveniles_at_Endemic_Species_Research_Institute_2021-04-20.jpg` },
+  },
+  'sp-black-bulbul': {
+    id: 'sp-black-bulbul', file: 'sp-black-bulbul.jpg', width: 1400, height: 933,
+    alt: '兩隻紅嘴黑鵯停在樹枝上，全身黑色、嘴與腳鮮紅',
+    place: '臺灣', tint: '#8b8a62',
+    credit: { by: 'Cataloging Nature', source: 'commons', license: 'CC BY 2.0', licenseUrl: BY2, page: `${C}2014-04-05_Hypsipetes_leucocephalus_nigerrimus_(Black_Bulbul).jpg` },
+  },
+  'sp-bulbul': {
+    id: 'sp-bulbul', file: 'sp-bulbul.jpg', width: 1400, height: 934,
+    alt: '停在枯枝上的白頭翁，頭頂到後頭白色、兩頰黑色',
+    place: '臺灣', tint: '#99a0af',
+    credit: { by: 'Charles J. Sharp', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Light-vented_bulbul_(Pycnonotus_sinensis_formosae)_Shuangyu.jpg` },
+  },
+  'sp-drongo': {
+    id: 'sp-drongo', file: 'sp-drongo.jpg', width: 1400, height: 933,
+    alt: '停在電線上的大卷尾，全身烏黑、長尾末端分叉',
+    place: '臺灣', tint: '#7992bb',
+    credit: { by: 'Charles J. Sharp', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Black_drongo_(Dicrurus_macrocercus_harterti)_Shuangyu.jpg` },
+  },
+  'sp-waxwing': {
+    id: 'sp-waxwing', file: 'sp-waxwing.jpg', width: 1152, height: 864,
+    alt: '在榕樹上吃榕果的朱連雀，有冠羽與黑色過眼線，尾端紅色',
+    place: '臺北市', tint: '#a9a5a2',
+    credit: { by: '孫鋒 林', source: 'commons', license: 'CC BY-SA 2.0', licenseUrl: BYSA2, page: `${C}Bombycilla_japonica,_Taipei,_Taiwan_1.jpg` },
+  },
+  'sp-hillstream-loach': {
+    id: 'sp-hillstream-loach', file: 'sp-hillstream-loach.jpg', width: 1400, height: 1050,
+    alt: '觀察缸裡的纓口臺鰍，身體扁平、斑紋細密',
+    place: '臺灣', tint: '#687a85',
+    credit: { by: '如此甚好', source: 'commons', license: 'CC BY 4.0', licenseUrl: BY4, page: `${C}Formosania_lacustris_-_如此甚好_-_591234956.jpeg` },
+  },
+  'sp-candidia': {
+    id: 'sp-candidia', file: 'sp-candidia.jpg', width: 1400, height: 935,
+    alt: '觀察盒裡的臺灣鬚鱲，體側一條藍黑色縱帶',
+    place: '臺灣', tint: '#90b0b7',
+    credit: { by: 'Yung-Lun Lin', source: 'commons', license: 'CC BY 4.0', licenseUrl: BY4, page: `${C}Candidia_barbata_298292334.jpg` },
+  },
+  'sp-goby': {
+    id: 'sp-goby', file: 'sp-goby.jpg', width: 1400, height: 823,
+    alt: '石頭上的短吻紅斑吻鰕虎雄魚，身上密布紅褐色小斑點',
+    place: null, tint: '#7a766d',
+    credit: { by: 'Andrewbogott', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}Rhinogobius_rubromaculatus_male.jpg` },
+  },
+  'sp-black-firefly': {
+    id: 'sp-black-firefly', file: 'sp-black-firefly.jpg', width: 1400, height: 933,
+    alt: '夜裡停在草葉上發光的黑翅螢，橙黃色前胸、黑色翅鞘',
+    place: '臺灣', tint: '#172c14',
+    credit: { by: 'Junyu-K', source: 'commons', license: 'CC BY-SA 4.0', licenseUrl: BYSA4, page: `${C}202505_黑翅螢發光特寫_01.jpg` },
+  },
+  'sp-swinhoe-lizard': {
+    id: 'sp-swinhoe-lizard', file: 'sp-swinhoe-lizard.jpg', width: 1400, height: 931,
+    alt: '攀在樹幹上的斯文豪氏攀蜥雄蜥，體側黃綠色縱帶、尾巴細長',
+    place: null, tint: '#374746',
+    credit: spnp('https://www.spnp.gov.tw/ch/florafauna/reptiles/464'),
+  },
 } as const satisfies Record<string, Photo>
 
 export type PhotoId = keyof typeof PHOTOS

@@ -8,6 +8,10 @@ import { EASE, RISE, fmtKm } from '../motion'
 import { Photo, PhotoCredit } from './Photo'
 import { NavLinks } from './NavLinks'
 import { SectionTitle } from './SectionTitle'
+import { TrailMap } from './TrailMap'
+import { SpeciesSection } from './SpeciesSection'
+import { WENSHUI_AREA } from '../data/speciesIndex'
+import { WENSHUI_MORE } from '../data/wenshuiSpecies'
 
 /** 出處小連結：滑過看原文 */
 function Cite({ fact, className = '' }: { fact: Fact; className?: string }) {
@@ -36,7 +40,9 @@ export function WenshuiView({ onGo, onSpecies }: { onGo: (id: ViewId) => void; o
       <WenshuiHero />
       <FactStrip />
       <ResearchTable onGo={onGo} onSpecies={onSpecies} />
-      <TrailAndWildlife />
+      <TrailSection />
+      <SpeciesSection park={WENSHUI_AREA} onPark={onGo} />
+      <MoreSpecies />
     </>
   )
 }
@@ -228,45 +234,65 @@ function ResearchTable({ onGo, onSpecies }: { onGo: (id: ViewId) => void; onSpec
 
 /* ---------- 步道與園區物種 ---------- */
 
-function TrailAndWildlife() {
+function TrailSection() {
   const t = WENSHUI.trail
   return (
-    <section id="trails" aria-labelledby="ws-trail-title" className="mx-auto max-w-7xl scroll-mt-32 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <SectionTitle kicker="Wenshui · Trail · 02" title="園區無障礙步道" id="ws-trail-title" />
-          <motion.div {...RISE} className="mt-8 rounded-tile border border-hair bg-surface p-6">
-            <p className="kicker text-primary">Accessible · 無障礙</p>
-            <h3 className="mt-2 text-[1.35rem]">{t.name}</h3>
-            <p className="figure mt-3 text-[2rem] font-medium">
-              {fmtKm.format(t.km)}
-              <span className="ml-1 text-sm text-ink-soft">公里</span>
-            </p>
-            {/* 葫蘆形環湖示意 */}
-            <svg aria-hidden="true" viewBox="0 0 320 120" className="mt-4 w-full text-primary">
-              <path d="M40 60 C40 20 120 20 130 50 C138 70 160 72 172 52 C190 20 280 22 280 60 C280 100 190 102 172 72 C160 52 138 54 130 72 C120 102 40 100 40 60 Z" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeWidth="1.25" />
-              <path d="M12 60 C12 0 308 0 308 60 C308 120 12 120 12 60 Z" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="6 6" strokeWidth="1" />
-            </svg>
-            <p className="mt-3 text-[14px] leading-[1.95] text-ink-soft">{t.fact.text}</p>
-            <Cite fact={t.fact} className="mt-2 text-ink-soft" />
-            <p className="mt-3 text-[11px] text-ink-soft">圖是示意：實線＝葫蘆形環湖步道，虛線＝外圈聯外道路。</p>
-          </motion.div>
+    <section id="trails" aria-labelledby="ws-trail-title" className="mx-auto max-w-7xl scroll-mt-32 px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
+      <SectionTitle kicker="Wenshui · Trail · 02" title="園區無障礙步道" id="ws-trail-title" />
+      <motion.div {...RISE} className="mt-8 grid gap-6 rounded-tile border border-hair bg-surface p-6 lg:grid-cols-12 lg:gap-10 lg:p-8">
+        <div className="lg:col-span-4">
+          <p className="kicker text-primary">Accessible · 無障礙</p>
+          <h3 className="mt-2 text-[1.35rem]">{t.name}</h3>
+          <p className="figure mt-3 text-[2rem] font-medium">
+            {fmtKm.format(t.km)}
+            <span className="ml-1 text-sm text-ink-soft">公里</span>
+          </p>
+          <p className="mt-4 text-[14px] leading-[1.95] text-ink-soft">{t.fact.text}</p>
+          <Cite fact={t.fact} className="mt-2 text-ink-soft" />
         </div>
+        <div className="mx-auto w-full max-w-xl lg:col-span-8">
+          <TrailMap />
+        </div>
+      </motion.div>
+    </section>
+  )
+}
 
-        <div id="species">
-          <SectionTitle kicker="Wenshui · Wildlife · 03" title="園區裡的生物" />
-          <ul className="mt-8 border-t border-hair">
-            {WENSHUI.wildlife.map((w) => (
-              <motion.li {...RISE} key={w.group} className="border-b border-hair py-5">
-                <p className="kicker text-primary">{w.group}</p>
-                <p className="mt-1 font-serif text-[1.2rem] font-semibold tracking-heading">{w.names.join('・')}</p>
-                <p className="mt-2 text-[13px] leading-[1.85] text-ink-soft">{w.fact.text}</p>
-                <Cite fact={w.fact} className="mt-1 text-ink-soft" />
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-      </div>
+/** 汶水也有、但還沒有可用授權照片的物種：文字＋出處 */
+function MoreSpecies() {
+  return (
+    <section aria-labelledby="ws-more-title" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-10 lg:pb-24">
+      <h3 id="ws-more-title" className="text-[1.15rem]">
+        汶水也記錄過
+        <span className="ml-2 align-middle text-[12px] font-normal tracking-normal text-ink-soft">尚無可用授權的照片，先列文字與出處</span>
+      </h3>
+      <ul className="mt-4 grid gap-3 md:grid-cols-3">
+        {WENSHUI_MORE.map((m) => (
+          <motion.li {...RISE} key={m.name} className="rounded-tile border border-hair bg-surface p-5">
+            <p className="kicker text-primary">{m.kind}</p>
+            <p className="mt-1 font-serif text-[1.15rem] font-semibold tracking-heading">{m.name}</p>
+            <p className="font-figure text-[12px] text-ink-soft italic">{m.scientificName}</p>
+            <p className="mt-2 text-[13px] leading-[1.85] text-ink-soft">{m.text}</p>
+            <ul className="mt-2 flex flex-col gap-1">
+              {m.sources.map((src) => (
+                <li key={src.url + src.quote}>
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`原文：「${src.quote}」`}
+                    className="inline-flex items-center gap-0.5 text-[11px] text-ink-soft underline decoration-current/25 underline-offset-2 hover:decoration-current"
+                  >
+                    {sourceLabel(src)}
+                    <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3" />
+                    <span className="sr-only">（另開新視窗）</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.li>
+        ))}
+      </ul>
     </section>
   )
 }

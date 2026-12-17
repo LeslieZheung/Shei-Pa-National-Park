@@ -92,7 +92,7 @@ export type Species = {
   scientificName: string
   /** 同義名、官網寫法不同時列在這裡 */
   synonyms?: readonly string[]
-  kind: '魚類' | '鳥類' | '兩生類' | '昆蟲' | '植物' | '哺乳類'
+  kind: '魚類' | '鳥類' | '兩生類' | '爬行類' | '昆蟲' | '植物' | '哺乳類'
   status: ConservationStatus
   /** 棲息海拔（公尺）；官方沒有就留 null */
   elevation: { min: number | null; max: number | null; note?: string } | null
@@ -204,7 +204,7 @@ const gwBirds = (quote: string): Source => ({
 })
 const TFRI_CYPRESS =
   'https://ws.tfri.gov.tw/001/Upload/OldFile/files/06.105-18_%E8%87%BA%E7%81%A3%E6%AA%9C%E6%9C%A8%E4%B9%8B%E5%88%86%E5%B8%83%E8%88%87%E7%89%B9%E5%BE%B5%E6%AF%94%E8%BC%83_1797168401.pdf'
-const taicol = (name: string): Source => ({
+export const taicol = (name: string): Source => ({
   url: `https://api.taicol.tw/v2/taxon?scientific_name=${encodeURIComponent(name)}`,
   note: 'TaiCOL 臺灣物種名錄：保育等級、IUCN、臺灣紅皮書',
 })
@@ -283,7 +283,7 @@ function profile(anchors: readonly Anchor[]): ProfileNode[] {
    座標＝照片上的百分比位置（2026/12/14 在照片上加 10% 格線量的，鉤吻鮭、藍腹鷴、山椒魚、檫樹、黑熊、無尾葉鼻蝠是公部門照片）；換照片要重新量。
    特徵文字依出處改寫；只標照片上看得到的部位。 */
 
-const TAIEOL = (page: number, note?: string): Source => ({ url: `https://taieol.tw/pages/${page}`, note: note ?? 'TaiEOL 臺灣生命大百科' })
+export const TAIEOL = (page: number, note?: string): Source => ({ url: `https://taieol.tw/pages/${page}`, note: note ?? 'TaiEOL 臺灣生命大百科' })
 
 /** 雪霸處委託研究報告（PDF）；雪見官網沒寫到的物種，以這幾份報告的雪見調查紀錄為園區證據（2026/12/15 使用者要求找官方出處） */
 const XJ_BIRDSONG_2009: Source = {
@@ -300,7 +300,7 @@ const XJ_MAMMALS_2021: Source = {
 }
 const spnpPage = (path: string, quote: string): Source => ({ url: `https://www.spnp.gov.tw/ch/florafauna/${path}`, quote })
 
-const HOTSPOTS = {
+export const HOTSPOTS = {
   salmon: [
     {
       id: 'parr-marks',
