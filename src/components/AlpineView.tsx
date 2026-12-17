@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { useIsMobile } from '../useIsMobile'
 import { ALPINE, ALPINE_CARE, ALPINE_STATIONS, CIRQUES, CLIMATE, HUT_SOURCE_URL, HUTS, PENDING_MOSS, ROUTES, routeSource, type AlpineFact, type Hut } from '../data/alpineData'
 import { sourceLabel, type Source, type Species } from '../data/sheipaData'
 import { ALPINE_AREA, type SpeciesArea } from '../data/speciesIndex'
@@ -374,9 +376,91 @@ const MAP_W = 600
 const MAP_H = Math.round((MAP_W * (BOX.lat1 - BOX.lat0)) / ((BOX.lon1 - BOX.lon0) * Math.cos((24.4 * Math.PI) / 180)))
 const px = (lon: number, lat: number) => [((lon - BOX.lon0) / (BOX.lon1 - BOX.lon0)) * MAP_W, ((BOX.lat1 - lat) / (BOX.lat1 - BOX.lat0)) * MAP_H] as const
 
-function HutMap() {
+/** 山屋圖卡（使用者 2026/12/17：點地圖上的山屋，浮出白色圖卡；手機從下方滑上來） */
+function HutCard({ h, onClose, style, sheet }: { h: Hut; onClose: () => void; style?: CSSProperties; sheet: boolean }) {
+  const routes = ROUTES.filter((r) => r.huts.includes(h.name)).map((r) => r.name)
+  const body = (
+    <>
+      <button type="button" onClick={onClose} aria-label="關閉山屋圖卡" className="absolute top-2.5 right-2.5 z-10 flex size-8 items-center justify-center rounded-full border border-hair bg-surface/90 text-ink">
+        <X aria-hidden="true" strokeWidth={1.5} className="size-4" />
+      </button>
+      {h.photo && <Photo id={h.photo} className={sheet ? 'aspect-[16/9]' : 'aspect-[4/3]'} />}
+      <div className="p-4 sm:p-5">
+        {routes.length > 0 && <p className="pr-8 text-[11px] tracking-[0.18em] text-primary uppercase">Hut・{routes.join('、')}</p>}
+        <h3 id="hut-card-title" className="mt-1.5 pr-8 font-serif text-[1.2rem] font-semibold tracking-heading">
+          {h.name}
+        </h3>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+          <dt className="text-ink-soft">海拔</dt>
+          <dd className="figure text-right">{fmtInt.format(h.elevation)} m</dd>
+          <dt className="text-ink-soft">床位</dt>
+          <dd className="figure text-right">{h.beds} 床</dd>
+          <dt className="text-ink-soft">落成年份</dt>
+          <dd className={`text-right ${h.built ? 'figure' : 'text-ink-soft'}`}>{h.built ? `${h.built.year} 年` : '待查證'}</dd>
+        </dl>
+        {h.built && <p className="mt-2 text-[12px] leading-[1.8] text-ink-soft">{h.built.text}</p>}
+        {h.notice && <p className="mt-2 text-[12px] leading-[1.8] text-ink-soft">{h.notice}</p>}
+        <div className="mt-3 flex flex-col gap-1">
+          <Cite source={{ url: HUT_SOURCE_URL, quote: h.quote }} className="text-ink-soft" />
+          {h.built && <Cite source={h.built.source} className="text-ink-soft" />}
+          {h.photo && <PhotoCredit id={h.photo} />}
+        </div>
+      </div>
+    </>
+  )
+  if (sheet) {
+    return (
+      <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="hut-card-title">
+        <button type="button" aria-label="關閉" tabIndex={-1} className="absolute inset-0 bg-ink/25" onClick={onClose} />
+        <motion.div
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-hair bg-base bg-[linear-gradient(var(--bg-surface),var(--bg-surface))]"
+        >
+          <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-ink/15" aria-hidden="true" />
+          <div className="relative">{body}</div>
+        </motion.div>
+      </div>
+    )
+  }
   return (
-    <figure className="relative">
+    <motion.div
+      role="dialog"
+      aria-labelledby="hut-card-title"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: EASE }}
+      style={style}
+      className="absolute z-20 w-72 overflow-hidden rounded-tile border border-hair bg-base bg-[linear-gradient(var(--bg-surface),var(--bg-surface))] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)]"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {body}
+    </motion.div>
+  )
+}
+
+function HutMap() {
+  const [sel, setSel] = useState<string | null>(null)
+  const mobile = useIsMobile()
+  const hut = HUTS.find((h) => h.name === sel) ?? null
+  useEffect(() => {
+    if (!sel) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSel(null)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [sel])
+  let cardStyle: CSSProperties | undefined
+  if (hut) {
+    const [x, y] = px(hut.lon, hut.lat)
+    const fx = (x / MAP_W) * 100
+    const fy = (y / MAP_H) * 100
+    // 點在左半邊＝圖卡放右邊，右半邊＝放左邊；上下以點為中心、不超出地圖
+    cardStyle = fx < 55 ? { left: `calc(${fx}% + 18px)` } : { right: `calc(${100 - fx}% + 18px)` }
+    cardStyle.top = `clamp(0px, calc(${fy}% - 9rem), calc(100% - 26rem))`
+  }
+  return (
+    <figure className="relative" onClick={() => setSel(null)}>
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label="雪霸高山山屋與高山氣象站的相對位置示意圖（依經緯度）" className="h-auto w-full">
         <defs>
           <radialGradient id="hut-glow" cx="50%" cy="50%" r="60%">
@@ -400,8 +484,27 @@ function HutMap() {
           const [x, y] = px(h.lon, h.lat)
           const r = 3 + Math.sqrt(h.beds) * 0.6
           return (
-            <g key={h.name}>
-              <circle cx={x} cy={y} r={r} fill="var(--color-primary)" fillOpacity={h.notice ? 0.25 : 0.7} stroke="var(--color-primary)" strokeWidth="1" />
+            <g
+              key={h.name}
+              role="button"
+              tabIndex={0}
+              aria-label={`${h.name}，看照片、海拔與床位`}
+              aria-pressed={sel === h.name}
+              className="cursor-pointer outline-none [&:focus-visible_circle]:stroke-[2.5]"
+              onClick={(e) => {
+                e.stopPropagation()
+                setSel(sel === h.name ? null : h.name)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSel(sel === h.name ? null : h.name)
+                }
+              }}
+            >
+              <circle cx={x} cy={y} r={Math.max(r + 8, 16)} fill="transparent" />
+              {sel === h.name && <circle cx={x} cy={y} r={r + 6} fill="var(--color-accent)" fillOpacity="0.25" />}
+              <circle cx={x} cy={y} r={r} fill={sel === h.name ? 'var(--color-accent)' : 'var(--color-primary)'} fillOpacity={h.notice ? 0.25 : 0.7} stroke={sel === h.name ? 'var(--color-accent)' : 'var(--color-primary)'} strokeWidth="1" />
               <text x={x + r + 5} y={y} dominantBaseline="central" className="fill-ink text-[12px]" style={{ paintOrder: 'stroke', stroke: 'var(--bg-base)', strokeWidth: 3 }}>
                 {h.name.replace(/山屋|山莊/, '')}
               </text>
@@ -409,6 +512,7 @@ function HutMap() {
           )
         })}
       </svg>
+      {hut && <HutCard key={hut.name} h={hut} sheet={mobile} style={cardStyle} onClose={() => setSel(null)} />}
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-soft">
         <span className="flex items-center gap-1.5">
           <span className="inline-block size-2.5 rounded-full bg-primary/70" />
@@ -418,7 +522,7 @@ function HutMap() {
           <span className="inline-block size-2 rotate-45 bg-accent" />
           高山氣象站
         </span>
-        <span>依官方公布的經緯度標點，示意相對位置，不含地形。</span>
+        <span>依官方公布的經緯度標點，示意相對位置，不含地形。點山屋可看照片、海拔、床位。</span>
       </figcaption>
     </figure>
   )

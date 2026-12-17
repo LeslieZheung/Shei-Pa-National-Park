@@ -13,6 +13,7 @@
    林業署的列冊資料與 1998 年起的雪霸處委託研究則確認雪山 1 號圈谷是末次冰期冰河作用的結果。
    ========================================================================= */
 import type { Source } from './sheipaData.ts'
+import type { PhotoId } from './photos.ts'
 import { FOREST_CIRQUE } from './alpineSpecies.ts'
 
 const SP = 'https://www.spnp.gov.tw/ch/'
@@ -250,6 +251,10 @@ export type Hut = {
   quote: string
   /** 目前停止申請、整修中等（原文） */
   notice?: string
+  /** 落成（啟用、重建）年份：只放官方原文查得到的；沒有＝圖卡寫「待查證」 */
+  built?: { year: number; text: string; source: Source }
+  /** 圖卡照片（photos.ts 的 id） */
+  photo?: PhotoId
 }
 
 export const HUTS: readonly Hut[] = [
@@ -262,7 +267,7 @@ export const HUTS: readonly Hut[] = [
   { name: '中霸山屋', beds: 12, elevation: 3295, lon: 121.251286, lat: 24.464724, quote: '海拔:3295M。' },
   { name: '九九山莊', beds: 70, elevation: 2699, lon: 121.208353, lat: 24.468835, quote: '海拔:2699M。', notice: '配合林保署新竹分署辦理「九九山莊建物及設施整體改善工程」，調整入園申請及住宿容宿量。' },
   { name: '新達山屋', beds: 34, elevation: 3175, lon: 121.278751, lat: 24.429789, quote: '海拔:3175M。' },
-  { name: '桃山山屋', beds: 19, elevation: 3275, lon: 121.302476, lat: 24.433048, quote: '海拔:3275M。' },
+  { name: '桃山山屋', beds: 19, elevation: 3275, lon: 121.302476, lat: 24.433048, quote: '海拔:3275M。', photo: 'alpine-taoshan-hut' },
   { name: '瓢簞山屋', beds: 15, elevation: 3135, lon: 121.25488, lat: 24.35571, quote: '海拔:3135M。' },
   { name: '油婆蘭山屋', beds: 15, elevation: 3270, lon: 121.20623, lat: 24.32371, quote: '海拔:3270M。' },
 ]

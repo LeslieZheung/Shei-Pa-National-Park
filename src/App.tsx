@@ -1,3 +1,4 @@
+import { BackToTop } from './components/BackToTop'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { useCallback } from 'react'
 import { Altimeter } from './components/Altimeter'
@@ -182,6 +183,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <BackToTop />
 
       <SiteFooter />
       {park && <Altimeter park={park} />}
