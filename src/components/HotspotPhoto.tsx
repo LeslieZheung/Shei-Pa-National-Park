@@ -34,8 +34,6 @@ export function HotspotPhoto({ species, eager = false }: { species: Pick<Species
       <Photo id={species.photo} eager={eager} className="absolute inset-0 rounded-sm" />
       {species.hotspots.map((h, i) => {
         const active = open === h.id
-        const left = h.x > 58
-        const up = h.y > 62
         return (
           <div key={h.id} className="absolute" style={{ left: `${h.x}%`, top: `${h.y}%` }}>
             <button
@@ -59,36 +57,48 @@ export function HotspotPhoto({ species, eager = false }: { species: Pick<Species
                 <span className="size-1.5 rounded-full bg-white" />
               </span>
             </button>
-            <AnimatePresence>
-              {active && (
-                <motion.div
-                  id={`${uid}-${h.id}`}
-                  role="note"
-                  initial={{ opacity: 0, y: up ? 6 : -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                  onClick={(e) => e.stopPropagation()}
-                  className={`glass absolute z-10 w-[min(17rem,62vw)] p-4 ${left ? 'right-4' : 'left-4'} ${up ? 'bottom-4' : 'top-4'}`}
-                >
-                  <p className="kicker text-[10px] text-primary">
-                    Feature {String(i + 1).padStart(2, '0')} · {h.part}
-                  </p>
-                  <p className="mt-2 text-[13px] leading-[1.9] text-ink">{h.note}</p>
-                  <a
-                    href={h.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block text-[11px] text-ink-soft underline decoration-ink/20 underline-offset-2 hover:decoration-primary"
-                  >
-                    出處：{sourceLabel(h.source)}
-                  </a>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         )
       })}
+      {/* 說明卡：放在照片這一層（不放在標註點裡），手機上左右貼齊照片、不會超出畫面（使用者 2026/12/17：圖卡跑出視窗、畫面可以左右移動）；
+          640px 以上才跟著標註點靠左或靠右 */}
+      <AnimatePresence>
+        {species.hotspots.map((h, i) => {
+          if (open !== h.id) return null
+          const left = h.x > 58
+          const up = h.y > 62
+          const vars = { ['--hx' as string]: `${h.x}%`, ['--hy' as string]: `${h.y}%` }
+          return (
+            <motion.div
+              key={h.id}
+              id={`${uid}-${h.id}`}
+              role="note"
+              initial={{ opacity: 0, y: up ? 6 : -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5, ease: EASE }}
+              onClick={(e) => e.stopPropagation()}
+              style={vars}
+              className={`glass absolute inset-x-2 z-10 p-4 sm:inset-x-auto sm:w-[min(17rem,62vw)] ${
+                left ? 'sm:right-[calc(100%-var(--hx)+1rem)]' : 'sm:left-[calc(var(--hx)+1rem)]'
+              } ${up ? 'bottom-[calc(100%-var(--hy)+1rem)]' : 'top-[calc(var(--hy)+1rem)]'}`}
+            >
+              <p className="kicker text-[10px] text-primary">
+                Feature {String(i + 1).padStart(2, '0')} · {h.part}
+              </p>
+              <p className="mt-2 text-[13px] leading-[1.9] text-ink">{h.note}</p>
+              <a
+                href={h.source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-block text-[11px] text-ink-soft underline decoration-ink/20 underline-offset-2 hover:decoration-primary"
+              >
+                出處：{sourceLabel(h.source)}
+              </a>
+            </motion.div>
+          )
+        })}
+      </AnimatePresence>
     </div>
   )
 }
