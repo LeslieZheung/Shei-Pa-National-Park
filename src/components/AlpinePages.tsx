@@ -57,10 +57,14 @@ function PeakPhoto({ p }: { p: Peak }) {
   if (!p.photo) return null
   return (
     <div className="border-b border-hair">
-      <motion.div initial={false} animate={{ height: open ? 'auto' : 0 }} transition={{ duration: 0.6, ease: EASE }} className="overflow-hidden" id={id} hidden={!open}>
-        <Photo id={p.photo} className="aspect-[4/3]" />
-        <PhotoCredit id={p.photo} className="px-5 pt-2" />
-      </motion.div>
+      <div id={id} hidden={!open}>
+        {open && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, ease: EASE }}>
+            <Photo id={p.photo} className="aspect-[4/3]" />
+            <PhotoCredit id={p.photo} className="px-5 pt-2" />
+          </motion.div>
+        )}
+      </div>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-5 py-2.5 text-[12px] text-primary">
         {open ? '收起照片' : '看照片'}
         <ChevronDown aria-hidden="true" strokeWidth={1.5} className={`size-4 transition-transform duration-500 ${open ? 'rotate-180' : ''}`} />

@@ -13,6 +13,7 @@ export type Bloom = { name: string; months: readonly number[]; label: string; so
 export const PEAKS: readonly Peak[] = [
   {
     name: '雪山主峰',
+    photo: 'peak-xueshan',
     elevation: 3886,
     route: '雪山主峰線（雪東線）、聖稜線、雪劍線',
     facts: [
@@ -26,6 +27,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '雪山北峰',
+    photo: 'peak-xueshan-beifeng',
     elevation: 3703,
     route: '聖稜線（雪山主峰線頁亦列）',
     facts: [
@@ -35,6 +37,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '大霸尖山',
+    photo: 'peak-dabajianshan',
     elevation: 3492,
     route: '大霸線、大霸北稜線、聖稜線',
     facts: [
@@ -51,6 +54,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '小霸尖山',
+    photo: 'peak-xiaobajianshan',
     elevation: 3418,
     route: '大霸線',
     facts: [
@@ -60,6 +64,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '品田山',
+    photo: 'peak-pintianshan',
     elevation: 3524,
     route: '武陵四秀線、聖稜線',
     facts: [
@@ -70,6 +75,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '桃山',
+    photo: 'peak-taoshan',
     elevation: 3325,
     route: '武陵四秀線',
     facts: [
@@ -80,6 +86,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '池有山',
+    photo: 'peak-chiyoushan',
     elevation: 3303,
     route: '武陵四秀線',
     facts: [
@@ -89,6 +96,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '喀拉業山',
+    photo: 'peak-kalayeshan',
     elevation: 3133,
     route: '武陵四秀線',
     facts: [
@@ -98,6 +106,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '志佳陽大山',
+    photo: 'peak-zhijiayang',
     elevation: 3345,
     route: '志佳陽線',
     facts: [
@@ -108,6 +117,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '大劍山',
+    photo: 'peak-dajianshan',
     elevation: 3594,
     route: '雪劍線',
     facts: [
@@ -118,6 +128,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '劍山（小劍山）',
+    photo: 'peak-jianshan',
     elevation: 3253,
     route: '雪劍線',
     facts: [
@@ -127,6 +138,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '雪山東峰',
+    photo: 'peak-xueshan-dongfeng',
     elevation: 3201,
     route: '雪山主峰線',
     facts: [
@@ -137,6 +149,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '火石山',
+    photo: 'peak-huoshishan',
     elevation: 3310,
     route: '雪山西稜線',
     facts: [
@@ -146,6 +159,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '頭鷹山',
+    photo: 'peak-touyingshan',
     elevation: 3510,
     route: '雪山西稜線',
     facts: [
@@ -155,6 +169,7 @@ export const PEAKS: readonly Peak[] = [
   },
   {
     name: '大雪山',
+    photo: 'peak-daxueshan',
     elevation: 3530,
     route: '雪山西稜線',
     facts: [

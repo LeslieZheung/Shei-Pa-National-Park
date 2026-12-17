@@ -9,7 +9,8 @@ import { PARK_IDS, PARKS, RIDGE_POINT_COUNT, RIDGE_VIEWBOX, isParkId, lerpRidge,
 import { TREES } from '../src/data/forestryData.ts'
 import { WENSHUI_SPECIES } from '../src/data/wenshuiSpecies.ts'
 import { ALPINE_SPECIES } from '../src/data/alpineSpecies.ts'
-import { CIRQUES } from '../src/data/alpineData.ts'
+import { CIRQUES, HUTS } from '../src/data/alpineData.ts'
+import { PEAKS } from '../src/data/alpineMore.ts'
 import { WENSHUI } from '../src/data/wenshuiData.ts'
 import { STATIONS, parkStationTemp, parseStationTemps } from '../src/data/stations.ts'
 
@@ -148,6 +149,8 @@ test('照片：檔案都在 public/photos、尺寸對得上、授權與出處齊
   for (const sp of WENSHUI_SPECIES) used.add(sp.photo)
   for (const sp of ALPINE_SPECIES) used.add(sp.photo)
   for (const c of CIRQUES) if (c.photo) used.add(c.photo)
+  for (const x of PEAKS) if (x.photo) used.add(x.photo)
+  for (const h of HUTS) if (h.photo) used.add(h.photo)
   for (const id of ['alpine-summit-snow', 'alpine-daba', 'alpine-taoshan-hut']) used.add(id)
   for (const ph of ALL_PHOTOS) {
     const file = new URL(`public/photos/${ph.file}`, root)
