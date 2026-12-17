@@ -1216,16 +1216,7 @@ export const PHOTOS = {
     tint: '#7e8589',
     credit: spnp("https://www.spnp.gov.tw/ch/mountaininfo/xuejian-recreation-area"),
   },
-  'xuejian-xj-bamboo-shoots': {
-    id: 'xuejian-xj-bamboo-shoots',
-    file: 'xuejian-xj-bamboo-shoots.jpg',
-    width: 1000,
-    height: 667,
-    alt: "部落族人以大鍋悶煮桂竹筍",
-    place: null,
-    tint: '#6e675a',
-    credit: spnp("https://www.spnp.gov.tw/ch/specialreport/latest-news/2714"),
-  },
+
   'xuejian-xj-park-sign': {
     id: 'xuejian-xj-park-sign',
     file: 'xuejian-xj-park-sign.jpg',
