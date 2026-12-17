@@ -1,9 +1,11 @@
 /* 高海拔區新分頁的資料（使用者 2026/12/17：高山切分頁、照官網加深加廣）：山岳、登山安全、植群帶、花期、動物調查、保育研究。
    只用官方網站，每一句都有出處與一字不差的原文；查不到的不寫。 */
+import type { PhotoId } from './photos.ts'
 import type { AlpineFact } from './alpineData.ts'
 import type { Source } from './sheipaData.ts'
 
-export type Peak = { name: string; elevation: number; route: string; facts: readonly AlpineFact[] }
+/** photo：點卡片才展開的照片（使用者 2026/12/17：文字按下去要有照片） */
+export type Peak = { name: string; elevation: number; route: string; facts: readonly AlpineFact[]; photo?: PhotoId }
 export type FactGroup = { topic: string; facts: readonly AlpineFact[] }
 export type Zone = { name: string; range: string; plants: readonly string[]; facts: readonly AlpineFact[] }
 export type Bloom = { name: string; months: readonly number[]; label: string; source: Source }

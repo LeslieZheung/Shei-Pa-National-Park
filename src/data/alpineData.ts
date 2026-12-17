@@ -252,24 +252,24 @@ export type Hut = {
   /** 目前停止申請、整修中等（原文） */
   notice?: string
   /** 落成（啟用、重建）年份：只放官方原文查得到的；沒有＝圖卡寫「待查證」 */
-  built?: { year: number; text: string; source: Source }
+  built?: { year: number; label: string; text: string; source: Source }
   /** 圖卡照片（photos.ts 的 id） */
   photo?: PhotoId
 }
 
 export const HUTS: readonly Hut[] = [
   { name: '七卡山莊', beds: 106, elevation: 2510, lon: 121.286072, lat: 24.383429, quote: '海拔:2510M。 穩定水源及太陽能照明。' },
-  { name: '三六九山莊', beds: 106, elevation: 3150, lon: 121.254574, lat: 24.392298, quote: '海拔:3150M。', notice: '本處為興建三六九山莊，於112年5月20日起停止三六九山莊之申請。' },
+  { name: '三六九山莊', beds: 106, elevation: 3150, lon: 121.254574, lat: 24.392298, quote: '海拔:3150M。', notice: '本處為興建三六九山莊，於112年5月20日起停止三六九山莊之申請。', built: { year: 1969, label: '興建', text: '民國 58 年興建；目前改建中。', source: { url: 'https://ws.moi.gov.tw/001/Upload/438/relfile/12582/313018/93d35a8f-05d2-4e5f-a411-b9c4a662bb65.pdf', quote: '此山莊興建於民國 58 年，山莊床位編號總共有 132 號' } } },
   { name: '翠池山屋', beds: 12, elevation: 3510, lon: 121.222801, lat: 24.385388, quote: '海拔:3510M。 有翠池水源可使用' },
   { name: '雪北山屋', beds: 25, elevation: 3595, lon: 121.242809, lat: 24.411513, quote: '海拔:3595M。' },
   { name: '素密達山屋', beds: 24, elevation: 3485, lon: 121.250721, lat: 24.423256, quote: '海拔:3485M。' },
-  { name: '霸南山屋', beds: 15, elevation: 3105, lon: 121.260944, lat: 24.450776, quote: '海拔:3105M。' },
+  { name: '霸南山屋', beds: 15, elevation: 3105, lon: 121.260944, lat: 24.450776, quote: '海拔:3105M。', built: { year: 2012, label: '新址完工', text: '2012 年 7 月 15 日新址山屋完工。', source: { url: 'https://nppw.nps.gov.tw/excellent-engineering-case/detail?id=9', quote: '完工時間 2012年7月15日' } } },
   { name: '中霸山屋', beds: 12, elevation: 3295, lon: 121.251286, lat: 24.464724, quote: '海拔:3295M。' },
-  { name: '九九山莊', beds: 70, elevation: 2699, lon: 121.208353, lat: 24.468835, quote: '海拔:2699M。', notice: '配合林保署新竹分署辦理「九九山莊建物及設施整體改善工程」，調整入園申請及住宿容宿量。' },
+  { name: '九九山莊', beds: 70, elevation: 2699, lon: 121.208353, lat: 24.468835, quote: '海拔:2699M。', notice: '配合林保署新竹分署辦理「九九山莊建物及設施整體改善工程」，調整入園申請及住宿容宿量。', built: { year: 1971, label: '開始興建', text: '民國 60 年起興建，之後陸續整建。', source: { url: 'https://99online.forest.gov.tw/basic/?mode=detail&node=28', quote: '自民國60年起興建，並陸續整建迄今' } } },
   { name: '新達山屋', beds: 34, elevation: 3175, lon: 121.278751, lat: 24.429789, quote: '海拔:3175M。' },
   { name: '桃山山屋', beds: 19, elevation: 3275, lon: 121.302476, lat: 24.433048, quote: '海拔:3275M。', photo: 'alpine-taoshan-hut' },
-  { name: '瓢簞山屋', beds: 15, elevation: 3135, lon: 121.25488, lat: 24.35571, quote: '海拔:3135M。' },
-  { name: '油婆蘭山屋', beds: 15, elevation: 3270, lon: 121.20623, lat: 24.32371, quote: '海拔:3270M。' },
+  { name: '瓢簞山屋', beds: 15, elevation: 3135, lon: 121.25488, lat: 24.35571, quote: '海拔:3135M。', built: { year: 2023, label: '改善後開放', text: '改善工程完工，2023 年 4 月 12 日起開放申請（不是最早的興建年份）。', source: { url: 'https://hike.taiwan.gov.tw/news_0_HISmain.aspx?id=3847', quote: '本處預計於112年4月12日早上7點起開放兩座山屋供山友申請使用' } } },
+  { name: '油婆蘭山屋', beds: 15, elevation: 3270, lon: 121.20623, lat: 24.32371, quote: '海拔:3270M。', built: { year: 2023, label: '改善後開放', text: '改善工程完工，2023 年 4 月 12 日起開放申請（不是最早的興建年份）。', source: { url: 'https://hike.taiwan.gov.tw/news_0_HISmain.aspx?id=3847', quote: '本處預計於112年4月12日早上7點起開放兩座山屋供山友申請使用' } } },
 ]
 
 /* ---------- 即時高山天氣：中央氣象署自動氣象站（座標、海拔照氣象署測站清單，2026/12/17 讀取） ---------- */

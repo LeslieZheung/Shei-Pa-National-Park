@@ -395,7 +395,7 @@ function HutCard({ h, onClose, style, sheet }: { h: Hut; onClose: () => void; st
           <dd className="figure text-right">{fmtInt.format(h.elevation)} m</dd>
           <dt className="text-ink-soft">床位</dt>
           <dd className="figure text-right">{h.beds} 床</dd>
-          <dt className="text-ink-soft">落成年份</dt>
+          <dt className="text-ink-soft">{h.built ? h.built.label : '興建年份'}</dt>
           <dd className={`text-right ${h.built ? 'figure' : 'text-ink-soft'}`}>{h.built ? `${h.built.year} 年` : '待查證'}</dd>
         </dl>
         {h.built && <p className="mt-2 text-[12px] leading-[1.8] text-ink-soft">{h.built.text}</p>}
