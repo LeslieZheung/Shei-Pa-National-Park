@@ -5,6 +5,7 @@ import { useId, useState } from 'react'
 import { BLOOM, PEAKS, RESEARCH_TOPICS, SAFETY, SURVEYS, ZONES, type Peak } from '../data/alpineMore'
 import { sourceLabel, type Source } from '../data/sheipaData'
 import { EASE, fmtInt, RISE } from '../motion'
+import { smoothLine } from '../layers'
 import { Expand } from './Expand'
 import { Photo, PhotoCredit } from './Photo'
 import { SectionTitle } from './SectionTitle'
@@ -63,48 +64,53 @@ const CP_SKY = 96
 
 const cpY = (m: number) => CP_GROUND - ((m - CP_BASE) / (CP_TOP - CP_BASE)) * (CP_GROUND - CP_SKY)
 
-/** 側視山形：指令結構固定（M C C C C L L Z），換山時可以平滑形變 */
-function ridgeD(cx: number, top: number, half: number) {
+/** 側視山形（像首頁的層巒）：主峰兩側帶肩稜與小起伏，每座山依序號有一點不同，不是對稱的三角形 */
+const RIDGE_X = [-1, -0.78, -0.58, -0.4, -0.24, -0.1, 0, 0.12, 0.28, 0.46, 0.66, 0.84, 1]
+const RIDGE_H = [0, 0.2, 0.42, 0.55, 0.72, 0.9, 1, 0.86, 0.74, 0.62, 0.4, 0.18, 0]
+function ridgeD(cx: number, top: number, half: number, seed = 0) {
   const g = CP_GROUND + 40
   const h = g - top
-  return [
-    `M${cx - half} ${g}`,
-    `C${cx - half * 0.72} ${g - h * 0.28} ${cx - half * 0.52} ${top + h * 0.46} ${cx - half * 0.32} ${top + h * 0.3}`,
-    `C${cx - half * 0.18} ${top + h * 0.2} ${cx - half * 0.08} ${top + 6} ${cx} ${top}`,
-    `C${cx + half * 0.1} ${top + 8} ${cx + half * 0.22} ${top + h * 0.22} ${cx + half * 0.4} ${top + h * 0.38}`,
-    `C${cx + half * 0.6} ${top + h * 0.55} ${cx + half * 0.8} ${g - h * 0.25} ${cx + half} ${g}`,
-    `L${cx + half} ${CP_H}`,
-    `L${cx - half} ${CP_H}`,
-    'Z',
-  ].join(' ')
+  const pts = RIDGE_X.map((fx, i) => {
+    const wob = i === 0 || i === 6 || i === 12 ? 0 : Math.sin((i + 1) * 1.7 + seed * 2.3) * 0.06
+    const fh = Math.min(0.97, RIDGE_H[i] + (i === 6 ? 0 : wob))
+    return [Math.round(cx + fx * half), Math.round(g - h * (i === 6 ? 1 : fh))] as [number, number]
+  })
+  return `${smoothLine(pts)} L${cx + half} ${CP_H} L${cx - half} ${CP_H} Z`
 }
 
 function PeakCompare({ peaks }: { peaks: readonly Peak[] }) {
   const gid = useId().replace(/:/g, '')
   const reduce = useReducedMotion()
+  const [sel, setSel] = useState(peaks[0].name)
+  const [hover, setHover] = useState<string | null>(null)
+  const show = hover ?? sel
+  const p = peaks.find((x) => x.name === show) ?? peaks[0]
   const snow = peaks[0]
-  const [sel, setSel] = useState(peaks[1]?.name ?? snow.name)
-  const p = peaks.find((x) => x.name === sel) ?? snow
-  const same = p.name === snow.name
-  const ySnow = cpY(snow.elevation)
+  // 全部疊在一起：高的在後、矮的在前，最高的放中間、往兩側錯開一點
+  const order: Peak[] = []
+  peaks.forEach((x, i) => (i % 2 === 0 ? order.push(x) : order.unshift(x)))
+  const span = 460
+  const cxOf = new Map(order.map((x, i) => [x.name, 380 - span / 2 + (i * span) / (order.length - 1)]))
+  const grid = [3000, 3200, 3400, 3600, 3800]
+  const t = { duration: reduce ? 0 : 0.6, ease: EASE }
   const yP = cpY(p.elevation)
+  const cxP = cxOf.get(p.name) ?? 380
   const diff = snow.elevation - p.elevation
-  const t = { duration: reduce ? 0 : 0.9, ease: EASE }
-  const snowX = same ? 400 : 330
-  const label = same
-    ? `${snow.name} ${snow.elevation} 公尺，雪霸國家公園最高峰`
-    : `${p.name} ${p.elevation} 公尺，比${snow.name}（${snow.elevation} 公尺）低 ${diff} 公尺`
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:gap-10">
-      <ol className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1" aria-label="選一座山，和雪山比高">
+      <ol className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1" aria-label="選一座山，在右邊的剖面圖標出來">
         {peaks.map((x) => {
-          const on = x.name === sel
+          const on = x.name === show
           return (
             <li key={x.name}>
               <button
                 type="button"
-                aria-pressed={on}
+                aria-pressed={x.name === sel}
                 onClick={() => setSel(x.name)}
+                onPointerEnter={() => setHover(x.name)}
+                onPointerLeave={() => setHover(null)}
+                onFocus={() => setHover(x.name)}
+                onBlur={() => setHover(null)}
                 className={`flex w-full items-baseline justify-between gap-3 border-b border-hair py-2 text-left text-[13px] transition-colors duration-300 ${on ? 'text-primary' : 'text-ink hover:text-primary'}`}
               >
                 <span className="flex items-center gap-2 font-serif font-semibold tracking-heading">
@@ -118,74 +124,70 @@ function PeakCompare({ peaks }: { peaks: readonly Peak[] }) {
         })}
       </ol>
       <figure className="lg:sticky lg:top-32 lg:col-span-8 lg:self-start">
-        <div
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)',
-          }}
-        >
-          <svg viewBox={`0 0 ${CP_W} ${CP_H}`} className="block h-auto w-full" role="img" aria-label={label}>
-            <defs>
-              <linearGradient id={`${gid}-snow`} gradientUnits="userSpaceOnUse" x1="0" y1={CP_SKY} x2="0" y2={CP_H}>
-                <stop offset="0" stopColor="#9CB4C2" stopOpacity="0.55" />
-                <stop offset="0.5" stopColor="#9CB4C2" stopOpacity="0.22" />
-                <stop offset="1" stopColor="var(--bg-base)" stopOpacity="1" />
-              </linearGradient>
-              <linearGradient id={`${gid}-pick`} gradientUnits="userSpaceOnUse" x1="0" y1={CP_SKY} x2="0" y2={CP_H}>
-                <stop offset="0" style={{ stopColor: 'var(--color-primary)' }} stopOpacity="0.85" />
-                <stop offset="0.55" style={{ stopColor: 'var(--color-primary)' }} stopOpacity="0.3" />
-                <stop offset="1" stopColor="var(--bg-base)" stopOpacity="1" />
-              </linearGradient>
-              <filter id={`${gid}-fog`} x="-20%" y="-80%" width="140%" height="260%">
-                <feGaussianBlur stdDeviation="18" />
-              </filter>
-            </defs>
+        <svg viewBox={`0 0 ${CP_W} ${CP_H}`} className="block h-auto w-full" role="img" aria-label={`${p.name} ${p.elevation} 公尺${diff > 0 ? `，比${snow.name}低 ${diff} 公尺` : '，雪霸國家公園最高峰'}`}>
+          <defs>
+            <linearGradient id={`${gid}-m`} gradientUnits="userSpaceOnUse" x1="0" y1={CP_SKY} x2="0" y2={CP_H}>
+              <stop offset="0" stopColor="#9CB4C2" stopOpacity="0.5" />
+              <stop offset="0.55" stopColor="#6A8A92" stopOpacity="0.16" />
+              <stop offset="1" stopColor="var(--bg-base)" stopOpacity="1" />
+            </linearGradient>
+            <linearGradient id={`${gid}-on`} gradientUnits="userSpaceOnUse" x1="0" y1={CP_SKY} x2="0" y2={CP_H}>
+              <stop offset="0" style={{ stopColor: 'var(--color-accent)' }} stopOpacity="0.85" />
+              <stop offset="0.55" style={{ stopColor: 'var(--color-accent)' }} stopOpacity="0.28" />
+              <stop offset="1" stopColor="var(--bg-base)" stopOpacity="1" />
+            </linearGradient>
+            <filter id={`${gid}-fog`} x="-20%" y="-80%" width="140%" height="260%">
+              <feGaussianBlur stdDeviation="18" />
+            </filter>
+          </defs>
 
-            {/* 雪山：基準，淡色在後 */}
-            <motion.path initial={false} animate={{ d: ridgeD(snowX, ySnow, 300) }} transition={t} fill={`url(#${gid}-snow)`} />
-            <motion.path initial={false} animate={{ d: ridgeD(snowX, ySnow, 300) }} transition={t} fill="none" stroke="#ffffff" strokeOpacity="0.8" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* 海拔橫線（在山的後面：山會蓋過去） */}
+          {grid.map((m) => (
+            <g key={m} aria-hidden="true">
+              <line x1="64" x2={CP_W} y1={cpY(m)} y2={cpY(m)} stroke="var(--color-ink)" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
+              <text x="56" y={cpY(m) + 4} textAnchor="end" className="figure fill-ink-soft" fontSize="12">
+                {fmtInt.format(m)}
+              </text>
+            </g>
+          ))}
 
-            {/* 選的山：主題色在前（選雪山本身時退到雪山後面、看不到） */}
-            <motion.g initial={false} animate={{ opacity: same ? 0 : 1 }} transition={t}>
-              <motion.path initial={false} animate={{ d: ridgeD(540, same ? ySnow : yP, 250) }} transition={t} fill={`url(#${gid}-pick)`} />
-              <motion.path initial={false} animate={{ d: ridgeD(540, same ? ySnow : yP, 250) }} transition={t} fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            </motion.g>
+          {/* 全部的山：高的在後 */}
+          {peaks.map((x) => {
+            const cx = cxOf.get(x.name) ?? 380
+            const on = x.name === show
+            return (
+              <motion.g
+                key={x.name}
+                initial={false}
+                animate={{ opacity: on ? 0 : 1 }}
+                transition={t}
+                aria-hidden="true"
+              >
+                <path d={ridgeD(cx, cpY(x.elevation), 300, peaks.indexOf(x))} fill={`url(#${gid}-m)`} />
+                <path d={ridgeD(cx, cpY(x.elevation), 300, peaks.indexOf(x))} fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+              </motion.g>
+            )
+          })}
 
-            <ellipse cx="400" cy={CP_GROUND - 10} rx="420" ry="26" fill="var(--bg-base)" opacity="0.65" filter={`url(#${gid}-fog)`} />
+          <ellipse cx="400" cy={CP_GROUND - 6} rx="430" ry="22" fill="var(--bg-base)" opacity="0.6" filter={`url(#${gid}-fog)`} />
 
-            {/* 高度線：雪山 */}
-            <motion.g initial={false} animate={{ x: snowX - 330 }} transition={t}>
-              <line x1="20" x2="330" y1={ySnow} y2={ySnow} stroke="var(--color-ink)" strokeOpacity="0.35" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-              <circle cx="330" cy={ySnow} r="3.5" fill="var(--color-ink)" />
-            </motion.g>
-            <text x="20" y={ySnow - 10} className="fill-ink font-serif" fontSize="15" fontWeight="600">
-              {snow.name}
+          {/* 選的山：浮到最前面、往上浮一點 */}
+          <motion.g key={p.name} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: -6 }} transition={{ duration: reduce ? 0 : 0.7, ease: EASE }}>
+            <path d={ridgeD(cxP, yP, 300, peaks.indexOf(p))} fill={`url(#${gid}-on)`} />
+            <path d={ridgeD(cxP, yP, 300, peaks.indexOf(p))} fill="none" stroke="#ffffff" strokeOpacity="0.95" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+            <line x1="64" x2={cxP} y1={yP} y2={yP} stroke="var(--color-accent)" strokeOpacity="0.8" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
+            <circle cx={cxP} cy={yP} r="4" fill="var(--color-accent)" />
+            <text x={cxP + 12} y={yP - 10} className="fill-ink font-serif" fontSize="16" fontWeight="600">
+              {p.name}
               <tspan className="figure fill-ink-soft" fontSize="13" fontWeight="400" dx="8">
-                {fmtInt.format(snow.elevation)} m
+                {fmtInt.format(p.elevation)} m
               </tspan>
             </text>
-
-            {/* 高度線：選的山＋差多少 */}
-            <motion.g initial={false} animate={{ opacity: same ? 0 : 1 }} transition={t}>
-              <motion.line initial={false} animate={{ y1: yP, y2: yP }} transition={t} x1="540" x2={CP_W - 20} stroke="var(--color-accent)" strokeOpacity="0.7" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-              <motion.circle initial={false} animate={{ cy: yP }} transition={t} cx="540" r="4" fill="var(--color-accent)" />
-              <motion.line initial={false} animate={{ y2: yP }} transition={t} x1={CP_W - 60} x2={CP_W - 60} y1={ySnow} stroke="var(--color-ink)" strokeOpacity="0.4" vectorEffect="non-scaling-stroke" />
-              <line x1={CP_W - 66} x2={CP_W - 54} y1={ySnow} y2={ySnow} stroke="var(--color-ink)" strokeOpacity="0.4" vectorEffect="non-scaling-stroke" />
-              <motion.text initial={false} animate={{ y: yP + 22 }} transition={t} x={CP_W - 20} textAnchor="end" className="fill-ink font-serif" fontSize="15" fontWeight="600">
-                {p.name}
-                <tspan className="figure fill-ink-soft" fontSize="13" fontWeight="400" dx="8">
-                  {fmtInt.format(p.elevation)} m
-                </tspan>
-              </motion.text>
-              <motion.text initial={false} animate={{ y: (ySnow + yP) / 2 + 4 }} transition={t} x={CP_W - 70} textAnchor="end" className="figure fill-ink-soft" fontSize="12">
-                {same ? '' : `低 ${fmtInt.format(diff)} m`}
-              </motion.text>
-            </motion.g>
-          </svg>
-        </div>
+          </motion.g>
+        </svg>
         <figcaption className="mt-2 text-[12px] leading-[1.8] text-ink-soft">
-          {same ? `${snow.name}是雪霸國家公園的最高峰。` : `${p.name}比${snow.name}低 ${fmtInt.format(diff)} 公尺。`}
-          山形是示意，高度照標高畫（2,600 公尺為底）。
+          {diff > 0 ? `${p.name}比${snow.name}低 ${fmtInt.format(diff)} 公尺。` : `${snow.name}是雪霸國家公園的最高峰。`}
+          山形是示意，高度照標高畫（2,600 公尺為底），左右排列不是實際方位。
         </figcaption>
       </figure>
     </div>
@@ -218,8 +220,8 @@ export function PeaksPage() {
   return (
     <>
       <section aria-labelledby="peaks-bars-title" className={wrap}>
-        <SectionTitle kicker="Compare" title="和雪山比高" id="peaks-bars-title">
-          點左邊的山，右邊畫出它和雪山主峰的高度差。標高照雪霸處各登山路線頁、地質景觀頁的原文。
+        <SectionTitle kicker="Skyline" title="群峰高度" id="peaks-bars-title">
+          點或滑過左邊的山名，右邊的剖面圖會把那座山浮出來。標高照雪霸處各登山路線頁、地質景觀頁的原文。
         </SectionTitle>
         <PeakCompare peaks={sorted} />
       </section>
